@@ -3031,8 +3031,8 @@
               <div id="aiCmdLocalList" class="space-y-1.5 text-xs text-slate-800"></div>
             </div>
 
-            <!-- Brief Items -->
-            <div class="rounded-lg border border-indigo-200 bg-indigo-50/50 p-3 space-y-2">
+            <!-- Brief Items (hidden per user request) -->
+            <div id="aiCmdBriefCard" class="hidden rounded-lg border border-indigo-200 bg-indigo-50/50 p-3 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-800">Add to Gemini Brief</span>
                 <span id="aiCmdBriefCount" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-600 text-white">0</span>
@@ -10566,7 +10566,7 @@
           // Keep AI Command modal open so user sees Self-Test Verification, Before/After Diff & 1-tap Undo
         }
 
-        showToast('Done: ' + ranLocal + ' local action(s) executed' + (addedBrief ? (', ' + addedBrief + ' added to Gemini Brief') : ''));
+        showToast('Done: ' + ranLocal + ' action(s) executed.');
         if (ranLocal && typeof window.__studioVerifyAndDiffLastAiEdit === 'function') {
           await window.__studioVerifyAndDiffLastAiEdit(locals);
         }
@@ -10588,7 +10588,7 @@
         aiCmdEls.analyzeBtn.disabled = true;
         aiCmdEls.status.classList.remove('hidden');
         const activeModel = (aiCmdEls.modelSelect && aiCmdEls.modelSelect.value) || state.geminiModel || 'auto';
-        aiCmdEls.status.textContent = (activeModel === 'auto' ? 'Auto (starting with gemini-4-hydrogen)' : activeModel) + ' is analyzing and splitting local vs. Gemini Brief tasks...';
+        aiCmdEls.status.textContent = (activeModel === 'auto' ? 'Auto (gemini-2.5-flash)' : activeModel) + ' is analyzing and splitting local vs. Gemini Brief tasks...';
         try {
           const uploadedListText = state.uploadedFiles.length
             ? state.uploadedFiles.map((f, idx) => '#' + (idx + 1) + ' ' + f.name + ' (' + (f.pageCount || '?') + ' pages)').join(', ')
@@ -44652,6 +44652,18 @@ Van der Waals real gas</textarea></label>
 }
 #compressPdfModal, #splitCompareModal {
   contain: layout style;
+}
+
+/* Hide all Gemini Brief / Add to Gemini Brief controls per user request */
+#copyPromptTopBtn,
+#copyPromptBtn,
+#copyPromptTabBtn,
+#compressAddBriefBtn,
+#tabPanelBrief,
+#aiCmdBriefCard,
+button[data-tab="brief"],
+[data-tab="brief"] {
+  display: none !important;
 }
 </style>
 <script id="sdsV62UpgradesScript">
