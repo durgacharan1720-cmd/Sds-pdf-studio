@@ -1033,6 +1033,10 @@
         <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
         <span class="hidden lg:inline">Tools</span>
       </button>
+      <button id="freshRefreshTopBtn" type="button" aria-label="Fresh Start" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer" title="Complete Refresh: clear current session and return to the fresh Upload home page">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        <span class="hidden lg:inline">Fresh</span>
+      </button>
       <button id="s2MoreMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="s2MoreMenuPopover" aria-label="More Studio Tools" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold transition cursor-pointer relative" title="More tools: New PDF, Paste, Synergy, Recent, Compress, Compare, Pro, AI, Pause Code, Ctrl+K">
         <i data-lucide="more-horizontal" class="w-3.5 h-3.5"></i>
         <span class="hidden sm:inline">More</span>
@@ -44497,6 +44501,34 @@ Van der Waals real gas</textarea></label>
       return { ok: false, reason: (err && err.name) || 'QuotaExceededError' };
     }
   }
+
+
+    // E. 1-Tap Complete Refresh ("Fresh Start" -> clean first page with Upload option)
+    var freshBtn = document.getElementById('freshRefreshTopBtn');
+    if (freshBtn && !freshBtn.dataset.sdsFreshBound) {
+      freshBtn.dataset.sdsFreshBound = '1';
+      freshBtn.addEventListener('click', async function () {
+        var hasLoaded = false;
+        try {
+          if (window.__sdsPdfBridge && window.__sdsPdfBridge.state && window.__sdsPdfBridge.state.pdfDoc) hasLoaded = true;
+        } catch (_) {}
+        if (hasLoaded && window.__sdsDialog && typeof window.__sdsDialog.confirm === 'function') {
+          var ok = await window.__sdsDialog.confirm('Start a completely fresh session? This closes the current document and returns to the clean Upload home page.', 'Start Fresh');
+          if (!ok) return;
+        }
+        try { if (window.__sdsR4 && typeof window.__sdsR4.freeRamNow === 'function') window.__sdsR4.freeRamNow(); } catch (_) {}
+        try { sessionStorage.clear(); } catch (_) {}
+        try {
+          if (window.location && window.location.protocol && window.location.protocol.indexOf('http') === 0) {
+            window.location.replace(window.location.pathname + '?fresh=' + Date.now());
+          } else {
+            window.location.reload();
+          }
+        } catch (_) {
+          window.location.reload();
+        }
+      });
+    }
 
   var api = {
     parseHumanPageRange: parseHumanPageRange,
