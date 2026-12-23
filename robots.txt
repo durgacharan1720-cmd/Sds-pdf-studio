@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://durgacharan1720-cmd.github.io/Sds-pdf-studio/sitemap.xml
