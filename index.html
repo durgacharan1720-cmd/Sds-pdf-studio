@@ -25828,7 +25828,7 @@
           row.forEach((cellVal, c) => {
             const cell = document.createElement(r === 0 ? 'th' : 'td');
             cell.textContent = cellVal == null ? '' : String(cellVal);
-            if (isInteractive) {
+            if (isInteractive && S.editingElId === el.id) {
               cell.contentEditable = 'true';
               cell.addEventListener('pointerdown', (ev) => {
                 ev.stopPropagation();
@@ -25840,6 +25840,9 @@
                 if (!cellUndo) { pushUndo(); cellUndo = true; }
                 el.rows[r][c] = cell.innerText;
                 scheduleSave();
+              });
+              cell.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Escape') { ev.preventDefault(); S.editingElId = null; renderStageOnly(); }
               });
             }
             tr.appendChild(cell);
@@ -25903,10 +25906,14 @@
         node.addEventListener('dblclick', (ev) => {
           ev.stopPropagation();
           if (el.locked) { toast('Element is locked (Ctrl+L to unlock)'); return; }
-          if (el.type === 'text' || el.type === 'shape') {
+          if (el.type === 'text' || el.type === 'shape' || el.type === 'table') {
             S.selectedElId = el.id;
+            S.selectedElIds = [el.id];
             S.editingElId = el.id;
             renderStageOnly();
+            syncToolbarState();
+            const edTarget = byId('s7Stage')?.querySelector('.s7-el.is-editing [contenteditable="true"]');
+            if (edTarget) { try { edTarget.focus(); } catch (_) {} }
           }
         });
 
@@ -25980,12 +25987,18 @@
     if (ev.isPrimary === false) return;
     if (ev.pointerType === 'mouse' && ev.button !== 0) return;
     ev.stopPropagation();
-    if (ev.pointerType !== 'mouse' && (el.type === 'text' || el.type === 'shape')) {
+    if (ev.pointerType !== 'mouse' && (el.type === 'text' || el.type === 'shape' || el.type === 'table')) {
       const now = Date.now();
-      if (_s7LastTap.id === el.id && (now - _s7LastTap.t) < 340 && Math.hypot(ev.clientX - _s7LastTap.x, ev.clientY - _s7LastTap.y) < 16) {
+      if (_s7LastTap.id === el.id && (now - _s7LastTap.t) < 400 && Math.hypot(ev.clientX - _s7LastTap.x, ev.clientY - _s7LastTap.y) < 24) {
         _s7LastTap = { id: null, t: 0, x: 0, y: 0 };
-        S.selectedElId = el.id; S.editingElId = el.id;
+        if (el.locked) { toast('Element is locked (Ctrl+L to unlock)'); return; }
+        ev.preventDefault();
+        S.selectedElId = el.id;
+        S.selectedElIds = [el.id];
+        S.editingElId = el.id;
         renderStageOnly(); syncToolbarState();
+        const edTarget = byId('s7Stage')?.querySelector('.s7-el.is-editing [contenteditable="true"]');
+        if (edTarget) { try { edTarget.focus(); } catch (_) {} }
         return;
       }
       _s7LastTap = { id: el.id, t: now, x: ev.clientX, y: ev.clientY };
@@ -26911,9 +26924,11 @@
     const dk = activeDeck(), sl = activeSlide(); if (!dk || !sl) return;
     const t = C.THEMES[dk.themeKey] || C.THEMES.clean_light;
     pushUndo();
-    const el = C.createElement('text', { x: 160, y: 180, w: 520, h: 120, color: t.textColor, text: 'Double-click to edit text' });
+    const el = C.createElement('text', { x: 160, y: 180, w: 520, h: 120, color: t.textColor, text: 'Double-tap to edit text' });
     sl.elements.push(el);
     S.selectedElId = el.id;
+    S.selectedElIds = [el.id];
+    S.editingElId = null;
     scheduleSave(); renderAll();
   });
 
