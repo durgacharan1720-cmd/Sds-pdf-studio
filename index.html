@@ -51836,6 +51836,8 @@ html, body {
 
   function purgeScanBuffers() {
     if (scanQueue && typeof scanQueue.purge === 'function') scanQueue.purge();
+    var inp = document.getElementById('v85ScanFileInput');
+    if (inp) inp.value = '';
   }
 
   function downloadBlobSafe(blob, filename) {
@@ -51967,6 +51969,7 @@ html, body {
         };
         reader.readAsDataURL(f);
       });
+      e.target.value = '';
     });
 
     modal.querySelector('#v85ScanExportBtn').addEventListener('click', function () {
