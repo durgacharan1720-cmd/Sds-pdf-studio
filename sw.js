@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'sds-pdf-studio-shell-v8.0-r9';
-const CDN_CACHE = 'sds-pdf-studio-cdn-v8.0-r9';
+const SHELL_CACHE = 'sds-pdf-studio-shell-v8.0-r15';
+const CDN_CACHE = 'sds-pdf-studio-cdn-v8.0-r15';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -33,8 +33,9 @@ self.addEventListener('install', (event) => {
       caches.open(CDN_CACHE).then((cache) =>
         Promise.allSettled(
           CDN_PRECACHE_URLS.map((u) =>
-            fetch(new Request(u, { mode: 'cors' })).catch(() => fetch(new Request(u, { mode: 'no-cors' })))
-              .then((res) => { if (res && (res.status === 200 || res.type === 'opaque')) return cache.put(u, res); })
+            fetch(new Request(u, { mode: 'cors' }))
+              .then((res) => { if (res && res.ok && res.status === 200) return cache.put(u, res); })
+              .catch(() => {})
           )
         )
       )
@@ -56,13 +57,13 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // 1. Network-first for HTML navigations so GitHub Pages updates appear immediately on first reload
+  // 1. Network-first (no-store) for HTML navigations so GitHub Pages updates appear immediately on iPadOS Safari
   if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
-      fetch(req).then((res) => {
-        if (res && res.status === 200) {
+      fetch(req, { cache: 'no-store' }).then((res) => {
+        if (res && res.ok && res.status === 200) {
           const clone = res.clone();
-          caches.open(SHELL_CACHE).then((c) => c.put(req, clone));
+          event.waitUntil(caches.open(SHELL_CACHE).then((c) => c.put(req, clone)).catch(() => {}));
         }
         return res;
       }).catch(() => caches.match(req).then((m) => m || caches.match('./index.html')))
@@ -70,36 +71,44 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Cache-first + background refresh for CDN scripts so Tailwind, Lucide, pdf.js, pdf-lib, fontkit, JSZip work 100% offline
+  // 2. Cache-first + background refresh (waitUntil) for CDN scripts so Tailwind, Lucide, pdf.js, pdf-lib, fontkit, JSZip work 100% offline
   if (CDN_HOSTS.has(url.hostname)) {
     event.respondWith(
       caches.open(CDN_CACHE).then((cache) =>
         cache.match(req).then((cached) => {
           const fetched = fetch(req).then((res) => {
-            if (res && (res.status === 200 || res.type === 'opaque')) {
-              cache.put(req, res.clone());
+            if (res && res.ok && res.status === 200) {
+              return cache.put(req, res.clone()).catch(() => {}).then(() => res);
             }
             return res;
-          }).catch(() => cached);
-          return cached || fetched;
+          }).catch(() => cached || Response.error());
+          if (cached) {
+            event.waitUntil(fetched);
+            return cached;
+          }
+          return fetched;
         })
       )
     );
     return;
   }
 
-  // 3. Same-origin static assets: stale-while-revalidate
+  // 3. Same-origin static assets: stale-while-revalidate with event.waitUntil
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.open(SHELL_CACHE).then((cache) =>
         cache.match(req).then((cached) => {
           const fetched = fetch(req).then((res) => {
             if (res && res.status === 200 && res.type === 'basic') {
-              cache.put(req, res.clone());
+              return cache.put(req, res.clone()).catch(() => {}).then(() => res);
             }
             return res;
-          }).catch(() => cached);
-          return cached || fetched;
+          }).catch(() => cached || Response.error());
+          if (cached) {
+            event.waitUntil(fetched);
+            return cached;
+          }
+          return fetched;
         })
       )
     );
