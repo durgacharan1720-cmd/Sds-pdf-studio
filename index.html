@@ -94,8 +94,8 @@
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
     }
-    /* Prevent iOS auto-zoom ONLY on narrow phones (<=640px) for plain text inputs; never enlarge iPad dropdowns or contenteditable text */
-    @media (max-width: 640px) {
+    /* Prevent iOS/iPadOS auto-zoom on touch/coarse-pointer plain text inputs; never enlarge compact <select> dropdowns */
+    @media (max-width: 640px), (pointer: coarse) {
       input[type="text"], input[type="search"], input[type="email"], input[type="password"], input[type="number"], textarea {
         font-size: 16px;
       }
@@ -465,7 +465,12 @@
     .s5-col-hdr.is-sel { background: #e0e7ff; color: #3730a3; }
     .s5-col-resizer {
       position: absolute; right: -2px; top: 0; width: 5px; height: 100%;
-      cursor: col-resize; z-index: 25;
+      cursor: col-resize; z-index: 25; touch-action: none;
+    }
+    @media (pointer: coarse) {
+      .s5-col-resizer { right: -7px; width: 14px; }
+      .s5-row-resizer { bottom: -7px; height: 14px; }
+      #s5FillHandle { right: -10px; bottom: -10px; width: 20px; height: 20px; border-radius: 4px; }
     }
     .s5-row-hdr {
       position: absolute; left: 0; width: 48px; z-index: 20;
@@ -476,7 +481,7 @@
     .s5-row-hdr.is-sel { background: #e0e7ff; color: #3730a3; }
     .s5-row-resizer {
       position: absolute; bottom: -2px; left: 0; width: 100%; height: 5px;
-      cursor: row-resize; z-index: 25;
+      cursor: row-resize; z-index: 25; touch-action: none;
     }
     .s5-cell {
       position: absolute; box-sizing: border-box;
@@ -502,7 +507,7 @@
     #s5FillHandle {
       position: absolute; right: -5px; bottom: -5px; width: 10px; height: 10px;
       background: #4f46e5; border: 2px solid #ffffff; border-radius: 2px;
-      cursor: crosshair; pointer-events: auto;
+      cursor: crosshair; pointer-events: auto; touch-action: none;
     }
     #s5InlineEditor {
       position: absolute; z-index: 28; box-sizing: border-box;
@@ -699,6 +704,12 @@
       position: absolute; top: -26px; left: calc(50% - 7px); width: 14px; height: 14px;
       border-radius: 999px; background: #4f46e5; border: 2px solid #ffffff;
       cursor: grab; z-index: 22; box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+      touch-action: none;
+    }
+    @media (pointer: coarse) {
+      .s7-handle::after, .s7-rot-handle::after {
+        content: ''; position: absolute; inset: -12px;
+      }
     }
     .s7-guide-v {
       position: absolute; top: 0; bottom: 0; width: 1.5px; background: #ec4899;
@@ -3414,7 +3425,7 @@
       }
       function _flushPersistStateNow() {
         if (_persistTimer) { clearTimeout(_persistTimer); _persistTimer = null; }
-        const sig = state.fileName + '|' + state.currentPage + '|' + (state.marks ? state.marks.length : 0) + '|' + (state.rangeEdits ? state.rangeEdits.length : 0) + '|' + JSON.stringify(state.marks || []).length;
+        const sig = state.fileName + '|' + state.currentPage + '|' + JSON.stringify(state.marks || []) + '|' + JSON.stringify(state.rangeEdits || []);
         if (sig === _lastPersistSig) return;
         _lastPersistSig = sig;
         const snapshot = {
@@ -4001,7 +4012,11 @@
           const dpr = Math.max(0.75, Math.min(rawDpr, Math.sqrt(MAX_PX / Math.max(1, vw * vh))));
 
           const useOffscreen = forceAtomic || hasLiveCanvas;
-          const targetCanvas = useOffscreen ? document.createElement('canvas') : entry.pdfCanvas;
+          var _w3TargetCanvas = useOffscreen ? document.createElement('canvas') : entry.pdfCanvas;
+          var _w3UseOffscreen = useOffscreen;
+          var _w3Swapped = false;
+          var _w3RTask = null;
+          const targetCanvas = _w3TargetCanvas;
           if (useOffscreen && entry.pdfCanvas) targetCanvas.className = entry.pdfCanvas.className;
           targetCanvas.width = Math.round(vw * dpr);
           targetCanvas.height = Math.round(vh * dpr);
@@ -4017,9 +4032,10 @@
           }
           if (entry._renderTask && entry._renderTask.cancel) { try { entry._renderTask.cancel(); } catch (_) {} }
           const rTask = page.render({ canvasContext: ctx, viewport });
+          _w3RTask = rTask;
           entry._renderTask = rTask;
           await rTask.promise;
-          entry._renderTask = null;
+          if (entry._renderTask === rTask) entry._renderTask = null;
           if (myEpoch !== _studioRenderEpoch) {
             if (useOffscreen) { targetCanvas.width = 0; targetCanvas.height = 0; }
             state.renderingPages.delete(pno);
@@ -4034,6 +4050,7 @@
             const prevCanvas = entry.pdfCanvas;
             prevCanvas.replaceWith(targetCanvas);
             entry.pdfCanvas = targetCanvas;
+            _w3Swapped = true;
             prevCanvas.width = 0;
             prevCanvas.height = 0;
           }
@@ -4124,7 +4141,12 @@
           if (err && (err.name === 'RenderingCancelledException' || String(err.message || '').includes('Rendering cancelled'))) return;
           showToast('Error rendering page ' + pno + ': ' + err.message);
         } finally {
-          if (myEpoch === _studioRenderEpoch) {
+          if (_w3UseOffscreen && !_w3Swapped && _w3TargetCanvas) {
+            _w3TargetCanvas.width = 0;
+            _w3TargetCanvas.height = 0;
+          }
+          if (myEpoch === _studioRenderEpoch && (!entry._renderTask || entry._renderTask === _w3RTask)) {
+            if (entry._renderTask === _w3RTask) entry._renderTask = null;
             state.renderingPages.delete(pno);
             entry.loader.classList.add('hidden');
           }
@@ -4443,8 +4465,9 @@
       function handlePointerMove(e) {
         if (state.isPanning) {
           e.preventDefault();
-          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          const touchPt = (e.touches && e.touches.length) ? e.touches[0] : e;
+          const clientX = touchPt.clientX;
+          const clientY = touchPt.clientY;
           _pendingPanX = state.panScrollLeft - (clientX - state.panStartX);
           _pendingPanY = state.panScrollTop - (clientY - state.panStartY);
           if (!_panRafId) {
@@ -5830,16 +5853,21 @@
         }
         if (!entry.pdfCanvas.width || !entry.overlayCanvas.width) { showToast('Page is still rendering. Please try again.'); return; }
         const tmp = document.createElement('canvas');
-        tmp.width = entry.overlayCanvas.width;
-        tmp.height = entry.overlayCanvas.height;
-        const ctx = tmp.getContext('2d');
-        ctx.drawImage(entry.pdfCanvas, 0, 0, tmp.width, tmp.height);
-        ctx.drawImage(entry.overlayCanvas, 0, 0, tmp.width, tmp.height);
-        const a = document.createElement('a');
-        a.href = tmp.toDataURL('image/png');
-        a.download = 'marked_page_' + state.currentPage + '.png';
-        a.click();
-        showToast('Saved marked_page_' + state.currentPage + '.png');
+        try {
+          tmp.width = entry.overlayCanvas.width;
+          tmp.height = entry.overlayCanvas.height;
+          const ctx = tmp.getContext('2d');
+          ctx.drawImage(entry.pdfCanvas, 0, 0, tmp.width, tmp.height);
+          ctx.drawImage(entry.overlayCanvas, 0, 0, tmp.width, tmp.height);
+          const a = document.createElement('a');
+          a.href = tmp.toDataURL('image/png');
+          a.download = 'marked_page_' + state.currentPage + '.png';
+          a.click();
+          showToast('Saved marked_page_' + state.currentPage + '.png');
+        } finally {
+          tmp.width = 0;
+          tmp.height = 0;
+        }
       }
 
       // --- Gemini API Smart Modifications Engine ---
@@ -6753,8 +6781,10 @@
         });
       });
 
-      // Allow grab-panning on empty background around pages when Hand mode is active
-      els.canvasStage.addEventListener('mousedown', (e) => {
+      // Allow grab-panning on empty background around pages when Hand mode is active (mouse + touch)
+      els.canvasStage.addEventListener('pointerdown', (e) => {
+        if (e.isPrimary === false) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
         if (isPanMode() && !e.target.closest('button, input, textarea')) {
           e.preventDefault();
           startStagePan(e.clientX, e.clientY);
@@ -9414,8 +9444,10 @@
         if (!target) { showToast('Enter a target URL or destination page number.'); return; }
         state.tkLinks.push({
           type: tkExt.linkType.value, page: clampPage(tkExt.linkPage.value),
-          x: Number(tkExt.linkX.value) || 10, y: Number(tkExt.linkY.value) || 12,
-          w: Number(tkExt.linkW.value) || 35, h: Number(tkExt.linkH.value) || 5,
+          x: (tkExt.linkX.value !== '' && Number.isFinite(Number(tkExt.linkX.value))) ? Number(tkExt.linkX.value) : 10,
+          y: (tkExt.linkY.value !== '' && Number.isFinite(Number(tkExt.linkY.value))) ? Number(tkExt.linkY.value) : 12,
+          w: (tkExt.linkW.value !== '' && Number.isFinite(Number(tkExt.linkW.value))) ? Number(tkExt.linkW.value) : 35,
+          h: (tkExt.linkH.value !== '' && Number.isFinite(Number(tkExt.linkH.value))) ? Number(tkExt.linkH.value) : 5,
           target, style: tkExt.linkStyle.value, label: tkExt.linkLabel.value.trim(),
         });
         tkExt.linkTarget.value = ''; tkExt.linkLabel.value = '';
@@ -9444,8 +9476,9 @@
       let sigRect = null;
       function getSigPt(e) {
         const r = (sigRect && sigRect.width > 0 && sigRect.height > 0) ? sigRect : tkExt.sigPad.getBoundingClientRect();
-        const cx = e.touches ? e.touches[0].clientX : e.clientX;
-        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        const tPt = (e.touches && e.touches.length) ? e.touches[0] : e;
+        const cx = tPt.clientX;
+        const cy = tPt.clientY;
         return { x: ((cx - r.left) / r.width) * tkExt.sigPad.width, y: ((cy - r.top) / r.height) * tkExt.sigPad.height };
       }
       const endSigDraw = () => { sigDrawing = false; sigRect = null; };
@@ -9482,11 +9515,12 @@
           return;
         }
         const basePage = Math.max(1, clampPage(Number(tkExt.mediaPage && tkExt.mediaPage.value) || state.currentPage || 1));
-        const baseX = Math.max(2, Math.min(80, Number(tkExt.mediaX && tkExt.mediaX.value) || 12));
-        const baseY = Math.max(2, Math.min(80, Number(tkExt.mediaY && tkExt.mediaY.value) || 12));
-        const baseW = Math.max(5, Math.min(90, Number(tkExt.mediaW && tkExt.mediaW.value) || 28));
-        const baseH = Math.max(5, Math.min(90, Number(tkExt.mediaH && tkExt.mediaH.value) || 22));
-        const baseOp = Math.max(10, Math.min(100, Number(tkExt.mediaOpacity && tkExt.mediaOpacity.value) || 100));
+        const numOr = (el, def) => (el && el.value !== '' && Number.isFinite(Number(el.value))) ? Number(el.value) : def;
+        const baseX = Math.max(0, Math.min(95, numOr(tkExt.mediaX, 12)));
+        const baseY = Math.max(0, Math.min(95, numOr(tkExt.mediaY, 12)));
+        const baseW = Math.max(5, Math.min(100, numOr(tkExt.mediaW, 28)));
+        const baseH = Math.max(5, Math.min(100, numOr(tkExt.mediaH, 22)));
+        const baseOp = Math.max(0, Math.min(100, numOr(tkExt.mediaOpacity, 100)));
         const results = new Array(picked.length).fill(null);
         let done = 0;
         let failed = 0;
@@ -9564,10 +9598,20 @@
               const el = new Image();
               el.onload = () => {
                 const c = document.createElement('canvas');
-                c.width = el.naturalWidth || el.width || 300;
-                c.height = el.naturalHeight || el.height || 150;
-                c.getContext('2d').drawImage(el, 0, 0);
-                resolve(c.toDataURL('image/png'));
+                try {
+                  const nw = el.naturalWidth || el.width || 300;
+                  const nh = el.naturalHeight || el.height || 150;
+                  const sc = Math.min(1, 2400 / Math.max(1, nw, nh));
+                  c.width = Math.max(1, Math.round(nw * sc));
+                  c.height = Math.max(1, Math.round(nh * sc));
+                  c.getContext('2d').drawImage(el, 0, 0, c.width, c.height);
+                  resolve(c.toDataURL('image/png'));
+                } catch (err) {
+                  reject(err);
+                } finally {
+                  c.width = 0;
+                  c.height = 0;
+                }
               };
               el.onerror = () => reject(new Error('Unsupported image format in signature/image list.'));
               el.src = it.dataUrl;
@@ -9578,7 +9622,7 @@
           const isSwap = pr.rot === 90 || pr.rot === 270;
           const dw = isSwap ? pr.height : pr.width;
           const dh = isSwap ? pr.width : pr.height;
-          const imgDrawOpts = { x: pr.x, y: pr.y, width: dw, height: dh, opacity: (it.opacity || 100) / 100 };
+          const imgDrawOpts = { x: pr.x, y: pr.y, width: dw, height: dh, opacity: (Number.isFinite(Number(it.opacity)) ? Number(it.opacity) : 100) / 100 };
           if (pr.rot === 90) { imgDrawOpts.x = pr.x + pr.width; imgDrawOpts.rotate = PDFLib.degrees(90); }
           else if (pr.rot === 180) { imgDrawOpts.x = pr.x + pr.width; imgDrawOpts.y = pr.y + pr.height; imgDrawOpts.rotate = PDFLib.degrees(180); }
           else if (pr.rot === 270) { imgDrawOpts.y = pr.y + pr.height; imgDrawOpts.rotate = PDFLib.degrees(270); }
@@ -9591,8 +9635,12 @@
         if (!state.tkPendingMediaDataUrl) { showToast('Upload an image or click "Use Sign" first.'); return; }
         state.tkMediaItems.push({
           name: state.tkPendingMediaName || 'Image', dataUrl: state.tkPendingMediaDataUrl,
-          page: clampPage(tkExt.mediaPage.value), x: Number(tkExt.mediaX.value) || 60, y: Number(tkExt.mediaY.value) || 78,
-          w: Number(tkExt.mediaW.value) || 28, h: Number(tkExt.mediaH.value) || 10, opacity: Number(tkExt.mediaOpacity.value) || 100,
+          page: clampPage(tkExt.mediaPage.value),
+          x: (tkExt.mediaX.value !== '' && Number.isFinite(Number(tkExt.mediaX.value))) ? Number(tkExt.mediaX.value) : 60,
+          y: (tkExt.mediaY.value !== '' && Number.isFinite(Number(tkExt.mediaY.value))) ? Number(tkExt.mediaY.value) : 78,
+          w: (tkExt.mediaW.value !== '' && Number.isFinite(Number(tkExt.mediaW.value))) ? Number(tkExt.mediaW.value) : 28,
+          h: (tkExt.mediaH.value !== '' && Number.isFinite(Number(tkExt.mediaH.value))) ? Number(tkExt.mediaH.value) : 10,
+          opacity: (tkExt.mediaOpacity.value !== '' && Number.isFinite(Number(tkExt.mediaOpacity.value))) ? Number(tkExt.mediaOpacity.value) : 100,
         });
         renderMediaList();
       });
@@ -9613,10 +9661,15 @@
         const t = Math.max(0, Number(topMm) || 0) * MM_TO_PT, b = Math.max(0, Number(bottomMm) || 0) * MM_TO_PT, l = Math.max(0, Number(leftMm) || 0) * MM_TO_PT, r = Math.max(0, Number(rightMm) || 0) * MM_TO_PT;
         for (let i = 0; i < doc.getPageCount(); i++) {
           const pg = doc.getPage(i);
-          const mb = typeof pg.getMediaBox === 'function' ? pg.getMediaBox() : { x: 0, y: 0, width: pg.getSize().width, height: pg.getSize().height };
+          const mb = (typeof pg.getCropBox === 'function' && pg.getCropBox()) || (typeof pg.getMediaBox === 'function' ? pg.getMediaBox() : { x: 0, y: 0, width: pg.getSize().width, height: pg.getSize().height });
+          const rot = (((pg.getRotation && pg.getRotation().angle) || 0) % 360 + 360) % 360;
+          let mt = t, mb_ = b, ml = l, mr = r;
+          if (rot === 90) { ml = t; mr = b; mt = r; mb_ = l; }
+          else if (rot === 180) { ml = r; mr = l; mt = b; mb_ = t; }
+          else if (rot === 270) { ml = b; mr = t; mt = l; mb_ = r; }
           const maxLR = Math.max(0, mb.width - 72), maxTB = Math.max(0, mb.height - 72);
-          const cl = Math.min(l, maxLR), cr = Math.min(r, Math.max(0, maxLR - cl));
-          const cb = Math.min(b, maxTB), ct = Math.min(t, Math.max(0, maxTB - cb));
+          const cl = Math.min(ml, maxLR), cr = Math.min(mr, Math.max(0, maxLR - cl));
+          const cb = Math.min(mb_, maxTB), ct = Math.min(mt, Math.max(0, maxTB - cb));
           const newW = Math.max(72, mb.width - cl - cr), newH = Math.max(72, mb.height - ct - cb);
           pg.setCropBox(mb.x + cl, mb.y + cb, newW, newH); pg.setMediaBox(mb.x + cl, mb.y + cb, newW, newH);
         }
@@ -9723,25 +9776,34 @@
       async function renderPageToCanvas(pno, dpi) {
         const scale = (Number(dpi) || 150) / 72;
         const c = document.createElement('canvas');
-        const ctx = c.getContext('2d');
-        if (!state.isDemo && state.pdfDoc) {
-          const pg = await state.pdfDoc.getPage(pno);
-          const vp = pg.getViewport({ scale });
-          c.width = Math.max(1, Math.round(vp.width));
-          c.height = Math.max(1, Math.round(vp.height));
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, c.width, c.height);
-          await pg.render({ canvasContext: ctx, viewport: vp }).promise;
-        } else {
-          await ensurePageRendered(pno);
-          const entry = state.pageElements[pno];
-          c.width = Math.max(1, Math.round(state.basePageWidth * scale));
-          c.height = Math.max(1, Math.round(state.basePageHeight * scale));
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, c.width, c.height);
-          if (entry && entry.pdfCanvas) ctx.drawImage(entry.pdfCanvas, 0, 0, c.width, c.height);
+        try {
+          const ctx = c.getContext('2d');
+          if (!state.isDemo && state.pdfDoc) {
+            const pg = await state.pdfDoc.getPage(pno);
+            const rawVp = pg.getViewport({ scale });
+            const capRatio = Math.min(1, 2400 / Math.max(1, rawVp.width, rawVp.height));
+            const vp = capRatio < 1 ? pg.getViewport({ scale: scale * capRatio }) : rawVp;
+            c.width = Math.max(1, Math.round(vp.width));
+            c.height = Math.max(1, Math.round(vp.height));
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, c.width, c.height);
+            await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+          } else {
+            await ensurePageRendered(pno);
+            const entry = state.pageElements[pno];
+            const rawW = state.basePageWidth * scale, rawH = state.basePageHeight * scale;
+            const capRatio = Math.min(1, 2400 / Math.max(1, rawW, rawH));
+            c.width = Math.max(1, Math.round(rawW * capRatio));
+            c.height = Math.max(1, Math.round(rawH * capRatio));
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, c.width, c.height);
+            if (entry && entry.pdfCanvas) ctx.drawImage(entry.pdfCanvas, 0, 0, c.width, c.height);
+          }
+          return c;
+        } catch (err) {
+          c.width = 0; c.height = 0;
+          throw err;
         }
-        return c;
       }
 
       tkExt.stripMetaBtn.addEventListener('click', async () => {
@@ -9858,16 +9920,18 @@
           const img = new Image();
           img.onload = () => {
             const c = document.createElement('canvas');
-            const w = img.naturalWidth || 800;
-            const h = img.naturalHeight || 600;
+            const rawW = img.naturalWidth || 800;
+            const rawH = img.naturalHeight || 600;
+            const capRatio = Math.min(1, 2400 / Math.max(1, rawW, rawH));
+            const w = Math.max(1, Math.round(rawW * capRatio));
+            const h = Math.max(1, Math.round(rawH * capRatio));
             c.width = w;
             c.height = h;
             try {
               const ctx = c.getContext('2d');
               ctx.fillStyle = '#ffffff';
               ctx.fillRect(0, 0, w, h);
-              ctx.drawImage(img, 0, 0);
-              try { URL.revokeObjectURL(url); } catch (_) {}
+              ctx.drawImage(img, 0, 0, w, h);
               const scanEl = document.getElementById('scanCleanPhotosToggle');
               if (scanCleanOpt || (scanEl && scanEl.checked)) {
                 applyScanCleanToCanvas(ctx, w, h);
@@ -9875,7 +9939,10 @@
               const usePng = (ext === 'png' && !(scanCleanOpt || (scanEl && scanEl.checked)));
               const dataUrl = usePng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.9);
               resolve({ bytes: dataUrlToUint8Array(dataUrl), isPng: usePng, width: w, height: h });
+            } catch (err) {
+              reject(err);
             } finally {
+              try { URL.revokeObjectURL(url); } catch (_) {}
               c.width = 0;
               c.height = 0;
             }
@@ -9919,8 +9986,11 @@
           const timer = setTimeout(() => finish(new Error('Timed out extracting frame from ' + ext.toUpperCase())), 12000);
 
           const captureFrame = () => {
-            const w = video.videoWidth || 1080;
-            const h = video.videoHeight || 1440;
+            const rawW = video.videoWidth || 1080;
+            const rawH = video.videoHeight || 1440;
+            const capRatio = Math.min(1, 2400 / Math.max(1, rawW, rawH));
+            const w = Math.max(1, Math.round(rawW * capRatio));
+            const h = Math.max(1, Math.round(rawH * capRatio));
             const c = document.createElement('canvas');
             c.width = w;
             c.height = h;
@@ -9940,10 +10010,14 @@
           };
 
           const finalizeCapture = (cap) => {
-            const scanEl = document.getElementById('scanCleanPhotosToggle');
-            if (scanEl && scanEl.checked) applyScanCleanToCanvas(cap.ctx, cap.w, cap.h);
-            const dataUrl = cap.c.toDataURL('image/jpeg', 0.92);
-            finish(null, { bytes: dataUrlToUint8Array(dataUrl), isPng: false, width: cap.w, height: cap.h });
+            try {
+              const scanEl = document.getElementById('scanCleanPhotosToggle');
+              if (scanEl && scanEl.checked) applyScanCleanToCanvas(cap.ctx, cap.w, cap.h);
+              const dataUrl = cap.c.toDataURL('image/jpeg', 0.92);
+              finish(null, { bytes: dataUrlToUint8Array(dataUrl), isPng: false, width: cap.w, height: cap.h });
+            } finally {
+              if (cap && cap.c) { cap.c.width = 0; cap.c.height = 0; }
+            }
           };
 
           video.addEventListener('loadeddata', async () => {
@@ -9959,7 +10033,9 @@
                     await video.play();
                     await new Promise((r) => setTimeout(r, 180));
                     video.pause();
+                    const prevCap = cap;
                     cap = captureFrame();
+                    if (prevCap && prevCap.c) { prevCap.c.width = 0; prevCap.c.height = 0; }
                   } catch (_) {}
                 }
                 finalizeCapture(cap);
@@ -10022,6 +10098,7 @@
           const mime = String(f.mime || f.type || '').toLowerCase();
           if (ext === 'pdf' || mime === 'application/pdf') {
             const src = await PDFDocument.load(f.bytes, { ignoreEncryption: true });
+            if (src.isEncrypted) throw new Error('"' + (f.name || 'PDF') + '" is password-encrypted. Unlock it first before combining.');
             const copied = await outDoc.copyPages(src, src.getPageIndices());
             copied.forEach((p) => outDoc.addPage(p));
           } else if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'svg', 'heic', 'heif', 'avif', 'jfif'].includes(ext) || mime.startsWith('image/')) {
@@ -10332,7 +10409,8 @@
             pageTexts.map((pt) => '{\\b Page ' + pt.page + '}\\par ' + rtfEsc(pt.text) + '\\par\\par ').join('') + '}';
           triggerBlobDownload(new Blob([rtf], { type: 'application/rtf' }), baseName + '.rtf');
         } else if (fmt === 'tex') {
-          const texEsc = (s) => String(s || '').replace(/\\/g, '\\textbackslash{}').replace(/([&%$#_{}])/g, '\\$1');
+          const _texMap = { '\\': '\\textbackslash{}', '&': '\\&', '%': '\\%', '$': '\\$', '#': '\\#', '_': '\\_', '{': '\\{', '}': '\\}', '~': '\\textasciitilde{}', '^': '\\textasciicircum{}' };
+          const texEsc = (s) => String(s || '').replace(/[\\&%$#_{}~^]/g, (ch) => _texMap[ch] || ch);
           const tex = '\\documentclass[11pt]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[margin=1in]{geometry}\n\\title{' + texEsc(baseName) + '}\n\\begin{document}\n\\maketitle\n' +
             pageTexts.map((pt) => '\\section*{Page ' + pt.page + '}\n' + texEsc(pt.text)).join('\n\n') + '\n\\end{document}\n';
           triggerBlobDownload(new Blob([tex], { type: 'application/x-tex;charset=utf-8' }), baseName + '.tex');
@@ -10590,8 +10668,10 @@
 
         // 1. Add brief items first
         briefs.forEach((b) => {
-          const s = clampPage(b.startPage || 1);
-          const e = clampPage(b.endPage || s);
+          const rawS = clampPage(b.startPage || 1);
+          const rawE = clampPage(b.endPage || rawS);
+          const s = Math.min(rawS, rawE);
+          const e = Math.max(rawS, rawE);
           const type = (b.type === 'insert_after' || b.type === 'delete_range') ? b.type : 'modify_range';
           state.rangeEdits.push({
             id: 'r_ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
@@ -10612,7 +10692,8 @@
         let _aiBatchArchived = false;
         let _aiPendingBytes = null;
         let _aiPendingReason = 'Before AI Edit';
-        const _aiOrigBytes = state.pdfBytes;
+        let _aiOrigBytes = state.pdfBytes;
+        let _aiOrigTotalPages = state.totalPages;
         const _commitAiBatch = async () => {
           if (!_aiPendingBytes) return;
           const bytesToCommit = _aiPendingBytes;
@@ -10667,6 +10748,9 @@
               renderUploadedFilesList();
               if (typeof saveFileToTempBackup === 'function') saveFileToTempBackup(newEntry);
               await openUploadedFileById(id);
+              _aiOrigBytes = state.pdfBytes;
+              _aiOrigTotalPages = state.totalPages;
+              _aiBatchArchived = false;
               ranLocal++;
             }
             continue;
@@ -11556,7 +11640,7 @@
             'Content-Type: application/pdf\r\n\r\n';
           const endPart = '\r\n--' + boundary + '--';
           const bodyBlob = new Blob([metaPart, uploadBytes, endPart], { type: 'multipart/related; boundary=' + boundary });
-          const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink', {
+          const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id,name,webViewLink', {
             method: 'POST',
             headers: {
               Authorization: 'Bearer ' + gdState.accessToken,
@@ -13332,6 +13416,7 @@
             try {
               const prevScroll = document.getElementById('canvasStage') ? document.getElementById('canvasStage').scrollTop : 0;
               const curPage = state.currentPage || 1;
+              if (!latest.bytes || !latest.bytes.length) throw new Error('Snapshot bytes are missing or empty.');
               const restoredBytes = latest.bytes.slice();
               const newDoc = await pdfjsLib.getDocument({ data: restoredBytes.slice() }).promise;
               state.uploadedFiles = state.uploadedFiles.filter((f) => f.id !== latest.id);
@@ -13353,6 +13438,7 @@
               if (typeof window.__pdfDocLruPut === 'function') window.__pdfDocLruPut(active.id, state.pdfDoc, state.basePageWidth, state.basePageHeight);
               state.totalPages = state.pdfDoc.numPages;
               active.pageCount = state.totalPages;
+              state.currentPage = Math.max(1, Math.min(state.totalPages, curPage));
               if (typeof B.saveTempBackup === 'function') B.saveTempBackup(active);
               B.buildPagesStack();
               renderUploadedFilesList();
@@ -13472,7 +13558,7 @@
               }
             }
           }
-          if (pastedFiles.length) {
+          if (pastedFiles.length && !inEditable) {
             e.preventDefault();
             showToast('Pasting ' + pastedFiles.length + ' file(s)...');
             const norm = [];
@@ -13517,6 +13603,7 @@
                     const blob = await item.getType(fileType);
                     const ext = (fileType === 'application/pdf' || fileType === 'com.adobe.pdf') ? 'pdf'
                       : fileType === 'application/zip' ? 'zip'
+                      : fileType.includes('wordprocessingml') ? 'docx'
                       : (fileType.split('/')[1] || 'bin').replace('jpeg', 'jpg');
                     const rawFile = new File([blob], 'Pasted_' + Date.now() + '_' + iIdx + '.' + ext, { type: fileType === 'com.adobe.pdf' ? 'application/pdf' : fileType });
                     files.push(await normalizePastedFileMagic(rawFile, iIdx++));
@@ -13567,13 +13654,20 @@
         async function renderPageOffscreenCanvas(pno, scale = 1.5) {
           if (!state.pdfDoc) return null;
           const pg = await state.pdfDoc.getPage(pno);
-          const vp = pg.getViewport({ scale });
+          const rawVp = pg.getViewport({ scale });
+          const capRatio = Math.min(1, 2400 / Math.max(1, rawVp.width, rawVp.height));
+          const vp = capRatio < 1 ? pg.getViewport({ scale: scale * capRatio }) : rawVp;
           const c = document.createElement('canvas');
-          c.width = Math.max(1, Math.round(vp.width));
-          c.height = Math.max(1, Math.round(vp.height));
-          const ctx = c.getContext('2d', { willReadFrequently: true });
-          await pg.render({ canvasContext: ctx, viewport: vp }).promise;
-          return { canvas: c, ctx, width: c.width, height: c.height };
+          try {
+            c.width = Math.max(1, Math.round(vp.width));
+            c.height = Math.max(1, Math.round(vp.height));
+            const ctx = c.getContext('2d', { willReadFrequently: true });
+            await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+            return { canvas: c, ctx, width: c.width, height: c.height };
+          } catch (err) {
+            c.width = 0; c.height = 0;
+            throw err;
+          }
         }
 
         function sampleInkAndBgFromCanvas(canvas, xPct, yPct, wPct, hPct) {
@@ -14084,7 +14178,10 @@
             if (Array.isArray(a.pages) && !a.pages.length) {
           throw new Error('No valid pages matched the requested page range.');
         }
-        const pages = Array.isArray(a.pages) ? a.pages.map(Number) : Array.from({ length: state.totalPages }, (_, i) => i + 1);
+        const pages = Array.isArray(a.pages)
+          ? Array.from(new Set(a.pages.map((p) => Math.trunc(Number(p))).filter((p) => Number.isFinite(p) && p >= 1 && p <= state.totalPages)))
+          : Array.from({ length: state.totalPages }, (_, i) => i + 1);
+        if (!pages.length) throw new Error('No valid pages matched the requested page range.');
             const esc = findStr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             const rx = new RegExp(esc, 'i');
             for (const p of pages) {
@@ -14111,7 +14208,8 @@
               if (typeof fld.setText === 'function') {
                 fld.setText(String(v ?? ''));
               } else if (typeof fld.check === 'function') {
-                (v ? fld.check() : fld.uncheck());
+                const boolVal = (typeof v === 'string') ? !['false', '0', 'no', 'off', ''].includes(v.trim().toLowerCase()) : Boolean(v);
+                (boolVal ? fld.check() : fld.uncheck());
               } else if (PDFLib.PDFRadioGroup && fld instanceof PDFLib.PDFRadioGroup) {
                 const pick = Array.isArray(v) ? (v[0] || '') : String(v ?? '');
                 if (pick) fld.select(pick);
@@ -14157,12 +14255,17 @@
           if (!subAction || !targets.length) return 0;
           const origId = state.activeFileId;
           let count = 0;
-          for (const f of targets) {
-            await openUploadedFileById(f.id);
-            await B.executeAiCmdPlan([subAction], []);
-            count++;
+          try {
+            for (const f of targets) {
+              await openUploadedFileById(f.id);
+              await B.executeAiCmdPlan([subAction], []);
+              count++;
+            }
+          } finally {
+            if (origId && origId !== state.activeFileId) {
+              try { await openUploadedFileById(origId); } catch (_) {}
+            }
           }
-          if (origId && origId !== state.activeFileId) await openUploadedFileById(origId);
           return count;
         };
 
@@ -14652,6 +14755,7 @@
         const cmpRightPane = byId('cmpRightPane');
         function clearPaneCanvases(pane) {
           if (!pane) return;
+          pane._cmpRenderToken = (pane._cmpRenderToken || 0) + 1;
           pane.querySelectorAll('canvas').forEach((c) => { c.width = 0; c.height = 0; });
           pane.innerHTML = '';
         }
@@ -14759,9 +14863,14 @@
             try {
               const bytes = await getWorkingPdfBytesOrBuildDemo();
               const doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+              if (doc.isEncrypted) {
+                showToast('Cannot scan forms on an encrypted PDF. Unlock a copy first.');
+                return;
+              }
               const form = doc.getForm();
               const fields = form.getFields();
               scannedFormFields = fields.map((f) => {
+                try {
                 const name = f.getName();
                 if (typeof f.isChecked === 'function') {
                   return { name, kind: 'checkbox', val: f.isChecked(), options: [], multiple: false };
@@ -14796,7 +14905,8 @@
                   options: [],
                   multiple: false,
                 };
-              });
+                } catch (_) { return null; }
+              }).filter(Boolean);
               const box = byId('psFormFieldsList');
               if (!scannedFormFields.length) {
                 box.innerHTML = '<div class="text-slate-500 p-2 bg-slate-50 rounded">No interactive AcroForm fields found. Use the 1-Tap Stamps above or Tap-to-Type for flat forms!</div>';
@@ -15004,6 +15114,7 @@
                 } finally {
                   rend.canvas.width = 0; rend.canvas.height = 0;
                 }
+                if (ocrCancelRequested) break;
                 const cw = rend.width, ch = rend.height;
                 const page = doc.getPage(pno - 1);
                 const { width: pw, height: ph } = page.getSize();
@@ -15017,6 +15128,7 @@
                   page.drawText(clean, { x, y, size: sz, font, opacity: 0.001 });
                 });
               }
+              if (ocrCancelRequested) { st.textContent = 'OCR cancelled.'; return; }
               const outBytes = await doc.save({ useObjectStreams: true });
               st.textContent = 'OCR complete on ' + pages.length + ' page(s)! Searchable text layer embedded.';
               await replaceActiveFileBytesInPlace(outBytes, 'Before OCR');
@@ -15111,12 +15223,17 @@
         }
 
         // Drive Quick-Sync (Update in place or Save _v2)
+        let _quickSyncBusy = false;
         async function quickSyncToDrive(inPlace) {
+          if (_quickSyncBusy) return;
           const st = byId('psDriveSyncStatus');
           const token = (B.gdState && B.gdState.accessToken) || '';
           if (!token) { showToast('Sign in to Google Drive first.'); byId('googleDriveTopBtn')?.click(); return; }
           const active = state.uploadedFiles.find((f) => f.id === state.activeFileId);
           if (!active || !active.bytes) { showToast('No active PDF to sync.'); return; }
+          _quickSyncBusy = true;
+          const b1 = byId('psDriveSyncInPlaceBtn'), b2 = byId('psDriveSyncV2Btn');
+          if (b1) b1.disabled = true; if (b2) b2.disabled = true;
           st.classList.remove('hidden'); st.textContent = 'Uploading to Google Drive...';
           try {
             const driveId = active.driveFileId || '';
@@ -15128,7 +15245,7 @@
               throw new Error('Could not build valid PDF bytes for Drive upload.');
             }
             if (canOverwrite) {
-              resp = await fetch('https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(driveId) + '?uploadType=media', {
+              resp = await fetch('https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(driveId) + '?uploadType=media&supportsAllDrives=true', {
                 method: 'PATCH',
                 headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/pdf' },
                 body: new Blob([uploadBytes], { type: 'application/pdf' }),
@@ -15139,7 +15256,7 @@
               const form = new FormData();
               form.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
               form.append('file', new Blob([uploadBytes], { type: 'application/pdf' }));
-              resp = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+              resp = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true', {
                 method: 'POST',
                 headers: { Authorization: 'Bearer ' + token },
                 body: form,
@@ -15168,6 +15285,10 @@
             st.textContent = 'Synced to Google Drive! (' + (data.name || active.name) + ')';
             showToast(inPlace && !canOverwrite && driveId ? 'Saved as new PDF (original is not a native PDF).' : 'Synced to Google Drive!');
           } catch (err) { st.textContent = 'Sync error: ' + err.message; }
+          finally {
+            _quickSyncBusy = false;
+            if (b1) b1.disabled = false; if (b2) b2.disabled = false;
+          }
         }
         if (byId('psDriveSyncInPlaceBtn')) byId('psDriveSyncInPlaceBtn').addEventListener('click', () => quickSyncToDrive(true));
         if (byId('psDriveSyncV2Btn')) byId('psDriveSyncV2Btn').addEventListener('click', () => quickSyncToDrive(false));
@@ -15306,6 +15427,7 @@
               const m = byId(id);
               if (m && !m.classList.contains('hidden')) {
                 if (id === 'compressPdfModal') state.compressCancelRequested = true;
+                if (id === 'splitCompareModal') { clearPaneCanvases(cmpLeftPane); clearPaneCanvases(cmpRightPane); }
                 if (id === 'directEditTextModal' && typeof window.__studioCloseDetModal === 'function') { window.__studioCloseDetModal(); return; }
                 if (id === 'tapTypeModal' && typeof window.__studioCloseTapModal === 'function') { window.__studioCloseTapModal(); return; }
                 if ((id === 's2SynergyModal' || id === 's2RecentModal') && typeof window.__s2CloseModalWithFocus === 'function') { window.__s2CloseModalWithFocus(m); return; }
@@ -18009,7 +18131,16 @@
       async function deleteDocFromDb(id) {
         try {
           const db = await openWordDb();
-          if (!db) return;
+          if (!db) {
+            try {
+              const raw = localStorage.getItem('sds_word_fallback_docs');
+              if (raw) {
+                const arr = JSON.parse(raw).filter((d) => d && d.id !== id);
+                localStorage.setItem('sds_word_fallback_docs', JSON.stringify(arr));
+              }
+            } catch (_) {}
+            return;
+          }
           await new Promise((res) => {
             const tx = db.transaction(STORE, 'readwrite');
             tx.objectStore(STORE).delete(id);
@@ -18179,6 +18310,7 @@
         const target = state.docs.find((d) => d.id === docId);
         if (!target) return;
         state.activeDocId = target.id;
+        state.findHits = []; state.findIdx = -1;
         const editor = byId('s3WordEditor');
         if (editor) editor.innerHTML = sanitizeWordHtml(target.html || '<p><br></p>');
         state.history = createHistoryStack(100);
@@ -18250,7 +18382,7 @@
         const textNodes = [];
         let node;
         while ((node = walker.nextNode())) {
-          if (node.parentElement && node.parentElement.closest('script,style')) continue;
+          if (node.parentElement && node.parentElement.closest('script,style,[contenteditable="false"]')) continue;
           textNodes.push(node);
         }
         const hits = [];
@@ -18433,7 +18565,7 @@
       });
       bindClick('s3WordDupDocBtn', async () => {
         const doc = getActiveDoc(); if (!doc) return;
-        const copy = Object.assign({}, doc, { id: 'wdoc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), title: doc.title + ' (Copy)', updatedAt: Date.now() });
+        const copy = Object.assign({}, doc, { id: 'wdoc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), title: doc.title + ' (Copy)', updatedAt: Date.now(), snapshots: Array.isArray(doc.snapshots) ? JSON.parse(JSON.stringify(doc.snapshots)) : [] });
         state.docs.unshift(copy); await saveDocToDb(copy); switchDoc(copy.id);
       });
       bindClick('s3WordDelDocBtn', async () => {
@@ -18455,9 +18587,11 @@
       });
       if (byId('s3FontSelect')) byId('s3FontSelect').addEventListener('change', (e) => execFormat('fontName', e.target.value));
       if (byId('s3SizeSelect')) byId('s3SizeSelect').addEventListener('change', (e) => {
+        const editor = byId('s3WordEditor');
         const sel = window.getSelection();
-        if (sel && sel.rangeCount && !sel.isCollapsed) {
+        if (editor && sel && sel.rangeCount && !sel.isCollapsed) {
           const range = sel.getRangeAt(0);
+          if (!editor.contains(range.commonAncestorContainer)) return;
           const span = document.createElement('span'); span.style.fontSize = e.target.value;
           const frag = range.extractContents();
           span.appendChild(frag);
@@ -18593,7 +18727,11 @@
           return;
         }
         const reader = new FileReader();
-        reader.onload = () => insertHtmlAtCursor('<figure class="w-img-wrap"><img src="' + escapeHtml(String(reader.result || '')) + '" style="width:75%" alt="Inserted image" /></figure><p><br></p>');
+        reader.onerror = () => window.__sdsDialog.alert('Could not read the selected image file.');
+        reader.onload = () => {
+          if (!reader.result) return;
+          insertHtmlAtCursor('<figure class="w-img-wrap"><img src="' + escapeHtml(String(reader.result)) + '" style="width:75%" alt="Inserted image" /></figure><p><br></p>');
+        };
         reader.readAsDataURL(f);
       });
       document.querySelectorAll('#s3WordImgToolbar [data-img-w]').forEach((b) => b.addEventListener('click', () => { if (state.selectedImg) { state.selectedImg.style.width = b.getAttribute('data-img-w'); scheduleAutoSave(); } }));
@@ -18617,8 +18755,11 @@
       bindClick('s3FindPrevBtn', () => { if (!state.findHits.length) return; state.findIdx = (state.findIdx - 1 + state.findHits.length) % state.findHits.length; updateActiveFindHit(); });
       bindClick('s3ReplaceOneBtn', () => {
         if (state.findIdx < 0 || !state.findHits[state.findIdx]) return;
+        const prevIdx = state.findIdx;
         state.findHits[state.findIdx].replaceWith(document.createTextNode(byId('s3ReplaceInput')?.value || ''));
-        pushHistorySnapshot(); runFindHighlight(); refreshStatsAndOutline(); scheduleAutoSave();
+        pushHistorySnapshot(); runFindHighlight();
+        if (state.findHits.length) { state.findIdx = Math.min(prevIdx, state.findHits.length - 1); updateActiveFindHit(); }
+        refreshStatsAndOutline(); scheduleAutoSave();
       });
       bindClick('s3ReplaceAllBtn', () => {
         if (!state.findHits.length) return;
@@ -19579,13 +19720,16 @@
       bind('s4MergeRightBtn', () => {
         if (!getActiveTable() || !activeCell || !activeCell.nextElementSibling) return;
         const next = activeCell.nextElementSibling;
+        const r1 = Math.max(1, parseInt(activeCell.getAttribute('rowspan'), 10) || 1);
+        const r2 = Math.max(1, parseInt(next.getAttribute('rowspan'), 10) || 1);
+        if (r1 !== r2) return;
         const s1 = Math.max(1, parseInt(activeCell.getAttribute('colspan'), 10) || 1);
         const s2 = Math.max(1, parseInt(next.getAttribute('colspan'), 10) || 1);
         activeCell.setAttribute('colspan', String(s1 + s2));
-        const nextTxt = next.textContent.trim();
-        if (nextTxt) {
-          const curTxt = activeCell.textContent.trim();
-          activeCell.textContent = curTxt ? (curTxt + ' ' + nextTxt) : nextTxt;
+        const nextHtml = next.innerHTML.trim();
+        if (nextHtml && nextHtml !== '<br>') {
+          const curHtml = activeCell.innerHTML.trim();
+          activeCell.innerHTML = (curHtml && curHtml !== '<br>') ? (curHtml + ' ' + nextHtml) : nextHtml;
         }
         next.remove(); notifyEditorChanged();
       });
@@ -19747,7 +19891,10 @@
           if (s3 && typeof s3.createAndOpenDoc === 'function') {
             await s3.createAndOpenDoc(title, importedHtml);
           } else if (byId('s3WordEditor')) {
-            byId('s3WordEditor').innerHTML = importedHtml; notifyEditorChanged();
+            const safeDocxHtml = (window.__sdsV82 && typeof window.__sdsV82.sanitizeExportHtml === 'function')
+              ? window.__sdsV82.sanitizeExportHtml(importedHtml)
+              : importedHtml.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+            byId('s3WordEditor').innerHTML = safeDocxHtml; notifyEditorChanged();
           }
         } catch (err) {
           window.__sdsDialog.alert('Could not import .docx file: ' + (err && err.message ? err.message : String(err)));
@@ -20934,11 +21081,16 @@
           return '#NUM!';
         },
         EDATE: (args, ev) => {
-          const s = toSerial(ev(args[0])), m = Math.trunc(toNum(ev(args[1])));
+          const raw0 = ev(args[0]), raw1 = ev(args[1]);
+          if (isErr(raw0)) return raw0;
+          if (isErr(raw1)) return raw1;
+          const s = toSerial(raw0), m = Math.trunc(toNum(raw1));
           if (Number.isNaN(s) || Number.isNaN(m)) return '#VALUE!';
           const d = serialToDate(s);
-          const dt = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + m, d.getUTCDate()));
-          return dateToSerial(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+          const targetMonthStart = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + m, 1));
+          const maxDay = new Date(Date.UTC(targetMonthStart.getUTCFullYear(), targetMonthStart.getUTCMonth() + 1, 0)).getUTCDate();
+          const clampedDay = Math.min(d.getUTCDate(), maxDay);
+          return dateToSerial(targetMonthStart.getUTCFullYear(), targetMonthStart.getUTCMonth() + 1, clampedDay);
         },
         EOMONTH: (args, ev) => {
           const s = toSerial(ev(args[0])), m = Math.trunc(toNum(ev(args[1])));
@@ -21134,19 +21286,19 @@
         // Numeric progression
         const nums = seedValues.map((v) => (v !== '' && Number.isFinite(Number(v)) ? Number(v) : NaN));
         if (nums.every((n) => !Number.isNaN(n))) {
-          const step = nums.length >= 2 ? (nums[nums.length - 1] - nums[0]) / (nums.length - 1) : 1;
+          const step = nums.length >= 2 ? (nums[nums.length - 1] - nums[0]) / (nums.length - 1) : stepDir;
           let cur = nums[nums.length - 1];
-          for (let i = 0; i < count; i++) { cur += step * stepDir; out.push(String(Math.round(cur * 1e10) / 1e10)); }
+          for (let i = 0; i < count; i++) { cur += step; out.push(String(Math.round(cur * 1e10) / 1e10)); }
           return out;
         }
         // ISO date series (YYYY-MM-DD)
         const isoRe = /^(\d{4})-(\d{2})-(\d{2})$/;
         if (seedValues.every((v) => isoRe.test(String(v)))) {
           const sers = seedValues.map((v) => toSerial(v));
-          const step = sers.length >= 2 ? Math.round((sers[sers.length - 1] - sers[0]) / (sers.length - 1)) : 1;
+          const step = sers.length >= 2 ? Math.round((sers[sers.length - 1] - sers[0]) / (sers.length - 1)) : stepDir;
           let cur = sers[sers.length - 1];
           for (let i = 0; i < count; i++) {
-            cur += step * stepDir;
+            cur += step;
             const d = serialToDate(cur);
             out.push(d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'));
           }
@@ -21156,10 +21308,10 @@
         for (const list of [MONTHS_SHORT, MONTHS_LONG, DAYS_SHORT, DAYS_LONG]) {
           const idxs = seedValues.map((v) => list.findIndex((x) => x.toLowerCase() === String(v).toLowerCase()));
           if (idxs.every((x) => x >= 0)) {
-            const step = idxs.length >= 2 ? (idxs[idxs.length - 1] - idxs[0]) : 1;
+            const step = idxs.length >= 2 ? Math.round((idxs[idxs.length - 1] - idxs[0]) / (idxs.length - 1)) : stepDir;
             let cur = idxs[idxs.length - 1];
             for (let i = 0; i < count; i++) {
-              cur = ((cur + step * stepDir) % list.length + list.length) % list.length;
+              cur = ((cur + step) % list.length + list.length) % list.length;
               out.push(list[cur]);
             }
             return out;
@@ -21632,6 +21784,7 @@
       function modifyGridAxis(axis, index, delta) {
         const wb = activeWb(), sh = activeSheet();
         if (!wb || !sh) return;
+        if (window.__sdsV6S11?.isRangeEditBlocked?.(sh, axis === 'row' ? index : 0, axis === 'col' ? index : 0, axis === 'row' ? index : TOTAL_ROWS - 1, axis === 'col' ? index : TOTAL_COLS - 1)) return;
         pushUndoSnapshot();
         const nextCells = {};
         Object.keys(sh.cells).forEach((k) => {
@@ -21671,8 +21824,22 @@
           return next;
         };
         if (sh.styles) sh.styles = shiftCellMap(sh.styles);
+        if (sh.formats) sh.formats = shiftCellMap(sh.formats);
         if (sh.notes) sh.notes = shiftCellMap(sh.notes);
         if (sh.validations) sh.validations = shiftCellMap(sh.validations);
+        if (sh.protection) {
+          if (sh.protection.unlocked) sh.protection.unlocked = shiftCellMap(sh.protection.unlocked);
+          if (sh.protection.lockedOnly) sh.protection.lockedOnly = shiftCellMap(sh.protection.lockedOnly);
+        }
+        if (Array.isArray(sh.condRules)) {
+          sh.condRules.forEach((rule) => {
+            const k1 = axis === 'row' ? 'r1' : 'c1', k2 = axis === 'row' ? 'r2' : 'c2';
+            if (typeof rule[k1] === 'number' && typeof rule[k2] === 'number') {
+              if (delta > 0) { if (rule[k1] >= index) rule[k1] += delta; if (rule[k2] >= index) rule[k2] += delta; }
+              else if (delta < 0) { if (index < rule[k1]) { rule[k1] += delta; rule[k2] += delta; } else if (index >= rule[k1] && index <= rule[k2]) { rule[k2] = Math.max(rule[k1], rule[k2] + delta); } }
+            }
+          });
+        }
         if (Array.isArray(sh.merges) && sh.merges.length) {
           const nextMerges = [];
           sh.merges.forEach((m) => {
@@ -21932,6 +22099,13 @@
       });
       if (byId('s5FormulaInput')) {
         const fi = byId('s5FormulaInput');
+        fi.addEventListener('focus', () => {
+          if (S.editing) {
+            const ed = byId('s5InlineEditor');
+            S.editing = false;
+            if (ed) ed.classList.add('hidden');
+          }
+        });
         fi.addEventListener('input', () => {
           const sh = activeSheet(); if (!sh) return;
           const { colLeft, rowTop } = computeOffsets(sh);
@@ -21987,15 +22161,17 @@
       const scroller = byId('s5GridScroll');
       if (scroller) {
         scroller.addEventListener('scroll', () => renderVirtualGrid(), { passive: true });
-        scroller.addEventListener('mousedown', (e) => {
+        scroller.addEventListener('pointerdown', (e) => {
+          if (e.isPrimary === false) return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
           // Column / Row resize
           if (e.target.dataset && e.target.dataset.resizeCol !== undefined) {
             e.preventDefault();
             const col = Number(e.target.dataset.resizeCol), sh = activeSheet();
             const startX = e.clientX, startW = getColW(sh, col);
             const onMove = (ev) => { sh.colWidths[col] = Math.max(40, Math.min(400, startW + ev.clientX - startX)); renderVirtualGrid(); };
-            const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); scheduleSave(); };
-            window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
+            const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); scheduleSave(); };
+            window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
             return;
           }
           if (e.target.dataset && e.target.dataset.resizeRow !== undefined) {
@@ -22003,8 +22179,8 @@
             const row = Number(e.target.dataset.resizeRow), sh = activeSheet();
             const startY = e.clientY, startH = getRowH(sh, row);
             const onMove = (ev) => { sh.rowHeights[row] = Math.max(20, Math.min(200, startH + ev.clientY - startY)); renderVirtualGrid(); };
-            const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); scheduleSave(); };
-            window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
+            const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); scheduleSave(); };
+            window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
             return;
           }
           // Corner Select All, Col Header & Row Header selection
@@ -22027,12 +22203,19 @@
             renderVirtualGrid(); syncFormulaBar(); updateStatusAggregator();
             return;
           }
-          // Drag-fill handle (supports down, up, right, left)
+          // Drag-fill handle (supports down, up, right, left via Pointer Events for mouse + iPad touch)
           if (e.target.id === 's5FillHandle') {
             e.preventDefault();
             S.draggingFill = true;
+            const onFillMove = (ev) => {
+              const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+              const hitCell = hit && hit.closest ? hit.closest('.s5-cell') : null;
+              if (hitCell) S.fillTarget = { r: Number(hitCell.dataset.r), c: Number(hitCell.dataset.c) };
+            };
             const onUp = () => {
-              window.removeEventListener('mouseup', onUp);
+              window.removeEventListener('pointermove', onFillMove);
+              window.removeEventListener('pointerup', onUp);
+              window.removeEventListener('pointercancel', onUp);
               if (S.draggingFill && S.fillTarget) {
                 const sh = activeSheet();
                 const r1 = Math.min(S.sel.r1, S.sel.r2), r2 = Math.max(S.sel.r1, S.sel.r2);
@@ -22084,7 +22267,9 @@
               }
               S.draggingFill = false; S.fillTarget = null;
             };
-            window.addEventListener('mouseup', onUp);
+            window.addEventListener('pointermove', onFillMove);
+            window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onUp);
             return;
           }
           const cell = e.target.closest ? e.target.closest('.s5-cell') : null;
@@ -22094,12 +22279,13 @@
             S._wasSameCell = (S.sel.r1 === r && S.sel.c1 === c && S.sel.r2 === r && S.sel.c2 === c);
             S._didDragSel = false;
             moveSelection(r, c, e.shiftKey);
-            S.draggingSel = true;
-            const onUp = () => { S.draggingSel = false; window.removeEventListener('mouseup', onUp); };
-            window.addEventListener('mouseup', onUp);
+            S.draggingSel = (e.pointerType === 'mouse');
+            const onUp = () => { S.draggingSel = false; window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); };
+            window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onUp);
           }
         });
-        scroller.addEventListener('mousemove', (e) => {
+        scroller.addEventListener('pointermove', (e) => {
           const cell = e.target.closest ? e.target.closest('.s5-cell') : null;
           if (!cell) return;
           const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
@@ -22238,10 +22424,10 @@
           const txt = e.clipboardData?.getData('text/plain');
           if (!txt) return;
           e.preventDefault();
-          pushUndoSnapshot();
           const rows = parseTsvClipboard(txt);
           const maxColLen = Math.max(1, ...rows.map((r) => r.length));
           if (window.__sdsV6S11?.isRangeEditBlocked?.(sh, S.sel.r1, S.sel.c1, Math.min(TOTAL_ROWS - 1, S.sel.r1 + rows.length - 1), Math.min(TOTAL_COLS - 1, S.sel.c1 + maxColLen - 1))) return;
+          pushUndoSnapshot();
           rows.forEach((cols, ri) => {
             cols.forEach((val, ci) => {
               const r = S.sel.r1 + ri, c = S.sel.c1 + ci;
@@ -22614,7 +22800,8 @@
           btn.className = 's6-filter-chip' + (filtered ? ' is-filtered' : '');
           btn.textContent = '▾';
           btn.title = 'Filter column ' + getS5()?.colIndexToLabel(c);
-          btn.addEventListener('mousedown', (ev) => { ev.stopPropagation(); ev.preventDefault(); openFilterModal(c); });
+          btn.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); });
+          btn.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); openFilterModal(c); });
           el.appendChild(btn);
         }
       }
@@ -25451,6 +25638,7 @@
       if (prev && Array.isArray(prev.slides)) S.activeSlideIdx = Math.max(0, Math.min(S.activeSlideIdx, prev.slides.length - 1));
     }
     S.selectedElId = null;
+    S.selectedElIds = [];
     S.editingElId = null;
     scheduleSave();
     renderAll();
@@ -25467,6 +25655,7 @@
       if (next && Array.isArray(next.slides)) S.activeSlideIdx = Math.max(0, Math.min(S.activeSlideIdx, next.slides.length - 1));
     }
     S.selectedElId = null;
+    S.selectedElIds = [];
     S.editingElId = null;
     scheduleSave();
     renderAll();
@@ -25626,6 +25815,7 @@
             lbl.contentEditable = 'true';
             let lblUndo = false;
             lbl.addEventListener('input', () => { if (!lblUndo) { pushUndo(); lblUndo = true; } el.text = lbl.innerText; scheduleSave(); });
+            lbl.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); S.editingElId = null; renderStageOnly(); } });
             setTimeout(() => { try { lbl.focus(); } catch (_) {} }, 0);
           }
           node.appendChild(lbl);
@@ -25640,7 +25830,7 @@
             cell.textContent = cellVal == null ? '' : String(cellVal);
             if (isInteractive) {
               cell.contentEditable = 'true';
-              cell.addEventListener('mousedown', (ev) => {
+              cell.addEventListener('pointerdown', (ev) => {
                 ev.stopPropagation();
                 if (S.selectedElId !== el.id) { S.selectedElId = el.id; syncToolbarState(); }
               });
@@ -25784,11 +25974,22 @@
     toast('Format applied');
   }
 
+  let _s7LastTap = { id: null, t: 0, x: 0, y: 0 };
   function onElementMouseDown(ev, el) {
     if (S.editingElId === el.id) return;
     if (ev.isPrimary === false) return;
     if (ev.pointerType === 'mouse' && ev.button !== 0) return;
     ev.stopPropagation();
+    if (ev.pointerType !== 'mouse' && (el.type === 'text' || el.type === 'shape')) {
+      const now = Date.now();
+      if (_s7LastTap.id === el.id && (now - _s7LastTap.t) < 340 && Math.hypot(ev.clientX - _s7LastTap.x, ev.clientY - _s7LastTap.y) < 16) {
+        _s7LastTap = { id: null, t: 0, x: 0, y: 0 };
+        S.selectedElId = el.id; S.editingElId = el.id;
+        renderStageOnly(); syncToolbarState();
+        return;
+      }
+      _s7LastTap = { id: el.id, t: now, x: ev.clientX, y: ev.clientY };
+    }
 
     if (S.formatPainterStyle) {
       if (el.locked) { toast('Element is locked (Ctrl+L to unlock)'); return; }
@@ -26874,8 +27075,9 @@
     });
   }
 
-  // Stage background deselect
-  if (byId('s7Stage')) byId('s7Stage').addEventListener('mousedown', (ev) => {
+  // Stage background deselect (mouse + touch)
+  if (byId('s7Stage')) byId('s7Stage').addEventListener('pointerdown', (ev) => {
+    if (ev.isPrimary === false) return;
     if (ev.target === byId('s7Stage')) {
       S.selectedElId = null; S.editingElId = null;
       renderStageOnly(); syncToolbarState();
@@ -26983,7 +27185,7 @@
     const isInput = tag === 'input' || tag === 'textarea' || tag === 'select' || (document.activeElement && document.activeElement.isContentEditable);
     if (isInput) return;
 
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) doRedo(); else doUndo(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); doRedo(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); byId('s7DupElBtn')?.click(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); byId('s7FindBtn')?.click(); }
@@ -26991,15 +27193,19 @@
     else if (e.key === 'Delete' || e.key === 'Backspace') {
       if (S.selectedElId) { e.preventDefault(); byId('s7DelElBtn')?.click(); }
     } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) && S.selectedElId) {
-      const el = activeElement(); if (!el) return;
-      if (el.locked) { toast('Element is locked'); return; }
+      const sl = activeSlide();
+      const ids = (Array.isArray(S.selectedElIds) && S.selectedElIds.length) ? S.selectedElIds : [S.selectedElId];
+      const targets = sl ? (sl.elements || []).filter((it) => ids.includes(it.id) && !it.locked) : [];
+      if (!targets.length) { toast('Element is locked'); return; }
       e.preventDefault();
       pushUndo();
       const step = e.shiftKey ? 10 : 1;
-      if (e.key === 'ArrowUp') el.y -= step;
-      if (e.key === 'ArrowDown') el.y += step;
-      if (e.key === 'ArrowLeft') el.x -= step;
-      if (e.key === 'ArrowRight') el.x += step;
+      targets.forEach((it) => {
+        if (e.key === 'ArrowUp') it.y -= step;
+        if (e.key === 'ArrowDown') it.y += step;
+        if (e.key === 'ArrowLeft') it.x -= step;
+        if (e.key === 'ArrowRight') it.x += step;
+      });
       scheduleSave(); renderStageOnly();
     }
   });
@@ -27741,8 +27947,8 @@
         y -= (boxH + 10);
       } else if (tag === 'TABLE') {
         const directRows = (secTag) => {
-          const sec = Array.from(node.children).find((ch) => ch.tagName.toUpperCase() === secTag);
-          return sec ? Array.from(sec.children).filter((ch) => ch.tagName.toUpperCase() === 'TR') : [];
+          const secs = Array.from(node.children).filter((ch) => ch.tagName.toUpperCase() === secTag);
+          return secs.reduce((acc, sec) => acc.concat(Array.from(sec.children).filter((ch) => ch.tagName.toUpperCase() === 'TR')), []);
         };
         const theadRows = directRows('THEAD');
         const tbodyRows = directRows('TBODY').concat(Array.from(node.children).filter((ch) => ch.tagName.toUpperCase() === 'TR'));
@@ -28386,14 +28592,14 @@
       html += '<strong>List of Figures</strong>' + figs.map((f, i) => {
         const id = f.id || ('s8-cap-fig-' + (i + 1));
         f.id = id;
-        return '<div style="font-size:12px;margin:2px 0;"><a href="#' + id + '" style="color:#4338ca;text-decoration:none;">' + C.escHtml(f.innerText.trim()) + '</a></div>';
+        return '<div style="font-size:12px;margin:2px 0;"><a href="#' + C.escHtml(id) + '" style="color:#4338ca;text-decoration:none;">' + C.escHtml(f.innerText.trim()) + '</a></div>';
       }).join('');
     }
     if (tbls.length) {
       html += '<strong style="display:block;margin-top:8px;">List of Tables</strong>' + tbls.map((t, i) => {
         const id = t.id || ('s8-cap-tbl-' + (i + 1));
         t.id = id;
-        return '<div style="font-size:12px;margin:2px 0;"><a href="#' + id + '" style="color:#4338ca;text-decoration:none;">' + C.escHtml(t.innerText.trim()) + '</a></div>';
+        return '<div style="font-size:12px;margin:2px 0;"><a href="#' + C.escHtml(id) + '" style="color:#4338ca;text-decoration:none;">' + C.escHtml(t.innerText.trim()) + '</a></div>';
       }).join('');
     }
     html += '</div>';
@@ -28472,7 +28678,7 @@
     byId('s8RulerToggleBtn')?.classList.toggle('bg-indigo-100', S.rulerActive);
   }
 
-  window.addEventListener('mousemove', (e) => {
+  window.addEventListener('pointermove', (e) => {
     if (!S.rulerActive || !document.body.classList.contains('s3-word-mode')) return;
     const r = byId('s8ReadingRuler');
     if (r) r.style.top = Math.max(48, e.clientY - 22) + 'px';
@@ -28588,7 +28794,7 @@
     if (!kind) return;
     byId('s8AcademicModal')?.classList.add('hidden');
     const title = kind.charAt(0).toUpperCase() + kind.slice(1);
-    insertHtmlAtCursor('<div class="s8-callout" data-s8-callout="' + kind + '"><strong>' + title + ':</strong> Write callout content here.</div><p><br></p>');
+    insertHtmlAtCursor('<div class="s8-callout" data-s8-callout="' + C.escHtml(kind) + '"><strong>' + C.escHtml(title) + ':</strong> Write callout content here.</div><p><br></p>');
   });
   bind('s8FloatFrameBtn', () => {
     byId('s8AcademicModal')?.classList.add('hidden');
@@ -29264,13 +29470,13 @@
     const result = [];
     let upperY = Infinity;
     for (const div of dividers) {
-      const band = colCandidates.filter((it) => it.y < upperY && it.y > div.y + 6);
+      const band = colCandidates.filter((it) => it.y <= upperY && it.y > div.y);
       if (band.length) {
         const cols = splitColumnsInBand(band);
         cols.forEach((col) => result.push(...groupLines(col)));
       }
       result.push(...groupLines(div.items));
-      upperY = div.y - 6;
+      upperY = div.y;
     }
     const bottomBand = colCandidates.filter((it) => it.y <= upperY);
     if (bottomBand.length) {
@@ -30126,7 +30332,10 @@
         return;
       } catch (_) {}
     }
-    const blob = new Blob(['<!doctype html><meta charset="utf-8"><title>' + C.escHtml(activeWordTitle()) + '</title>' + ed.innerHTML], { type: 'text/html' });
+    const safeSnapBody = (window.__sdsV82 && typeof window.__sdsV82.sanitizeExportHtml === 'function')
+      ? window.__sdsV82.sanitizeExportHtml(ed.innerHTML)
+      : ed.innerHTML;
+    const blob = new Blob(['<!doctype html><meta charset="utf-8"><title>' + C.escHtml(activeWordTitle()) + '</title>' + safeSnapBody], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = activeWordTitle().replace(/[^\w\- ]+/g, '_') + '_backup.html'; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
@@ -30711,6 +30920,7 @@
       const p1 = ctx.parseCellRef(split[0]);
       const p2 = ctx.parseCellRef(split[1]);
       if (!p1 || !p2) return '#REF!';
+      if (p1.sheet && p2.sheet && p1.sheet.toLowerCase() !== p2.sheet.toLowerCase()) return '#REF!';
       const shName = p1.sheet || p2.sheet || ctx.curSheet;
       const r1 = Math.min(p1.row, p2.row), r2 = Math.max(p1.row, p2.row);
       const c1 = Math.min(p1.col, p2.col), c2 = Math.max(p1.col, p2.col);
@@ -30802,7 +31012,7 @@
       }
       let best = -1;
       for (let c = 0; c < hdr.length; c++) {
-        if (hdr[c] === '' || hdr[c] === null || isErr(hdr[c])) continue;
+        if (hdr[c] === '' || hdr[c] === null || isErr(hdr[c]) || typeof hdr[c] !== typeof key) continue;
         if (cmpExcel(hdr[c], key) <= 0) best = c;
         else break;
       }
@@ -30861,7 +31071,7 @@
       if (matchType > 0) {
         let best = -1;
         for (let i = 0; i < list.length; i++) {
-          if (list[i] === '' || list[i] === null || isErr(list[i])) continue;
+          if (list[i] === '' || list[i] === null || isErr(list[i]) || typeof list[i] !== typeof key) continue;
           if (cmpExcel(list[i], key) <= 0) best = i;
           else break;
         }
@@ -30869,7 +31079,7 @@
       }
       let best = -1;
       for (let i = 0; i < list.length; i++) {
-        if (list[i] === '' || list[i] === null || isErr(list[i])) continue;
+        if (list[i] === '' || list[i] === null || isErr(list[i]) || typeof list[i] !== typeof key) continue;
         if (cmpExcel(list[i], key) >= 0) best = i;
         else break;
       }
@@ -31325,7 +31535,7 @@
 
     // Remove cross-sheet references unless they explicitly target activeSheetName
     const cleaned = src.replace(/(?:'(?:[^']|'')+'|[A-Za-z_][A-Za-z0-9_]*)!\$?[A-Za-z]{1,3}\$?\d+(?:\s*:\s*\$?[A-Za-z]{1,3}\$?\d+)?/g, (full) => {
-      const bang = full.indexOf('!');
+      const bang = full.lastIndexOf('!');
       let shName = full.slice(0, bang).trim();
       if (shName.startsWith("'") && shName.endsWith("'")) shName = shName.slice(1, -1).replace(/''/g, "'");
       if (activeSheetName && shName.toLowerCase() === String(activeSheetName).toLowerCase()) {
@@ -31960,6 +32170,7 @@
       }
     }
     trans.forEach((row, i) => row.forEach((val, j) => {
+      if (dr + i >= api.TOTAL_ROWS || dc + j >= api.TOTAL_COLS) return;
       const dk = (dr + i) + ',' + (dc + j);
       if (val !== '') sh.cells[dk] = val; else delete sh.cells[dk];
       const f = transFmt[i] && transFmt[i][j];
@@ -32499,7 +32710,7 @@
       else if (rule.op === 'gte') hit = !Number.isNaN(num) && !Number.isNaN(v1) && num >= v1;
       else if (rule.op === 'lte') hit = !Number.isNaN(num) && !Number.isNaN(v1) && num <= v1;
       else if (rule.op === 'eq') hit = (!Number.isNaN(num) && !Number.isNaN(v1)) ? num === v1 : str === String(rule.val1 || '').toLowerCase();
-      else if (rule.op === 'neq') hit = (!Number.isNaN(num) && !Number.isNaN(v1)) ? num !== v1 : str !== String(rule.val1 || '').toLowerCase();
+      else if (rule.op === 'neq') hit = (!Number.isNaN(v1)) ? (!Number.isNaN(num) && num !== v1) : (str !== '' && str !== String(rule.val1 || '').toLowerCase());
       else if (rule.op === 'between') hit = !Number.isNaN(num) && !Number.isNaN(v1) && !Number.isNaN(v2) && num >= Math.min(v1, v2) && num <= Math.max(v1, v2);
       else if (rule.op === 'contains') hit = !!rule.val1 && str.includes(String(rule.val1).toLowerCase());
       else if (rule.op === 'topN' || rule.op === 'bottomN') {
@@ -33411,9 +33622,9 @@
   function buildMultiSheetDashboard() {
     const api = s5(), wb = api?.activeWb?.();
     if (!wb) return;
-    api.pushUndoSnapshot('Multi-Sheet Dashboard');
     let dash = wb.sheets.find((s) => s.name === 'Dashboard');
     if (dash && window.__sdsV6S11?.isRangeEditBlocked?.(dash, 0, 0, 999, 51)) return;
+    api.pushUndoSnapshot('Multi-Sheet Dashboard');
     if (!dash) { dash = api.makeSheet('Dashboard'); wb.sheets.unshift(dash); }
     else { dash.cells = {}; }
     dash.cells['0,0'] = 'Sheet Name';
@@ -35133,7 +35344,7 @@
     const mask = el.mask || 'none';
     const crop = el.crop || { left: 0, top: 0, right: 0, bottom: 0 };
     const deskew = E.clampDeskewAngle(el.deskewDeg || 0);
-    const altVal = String(el.alt || '').replace(/"/g, '&quot;');
+    const altVal = escHtml(String(el.alt || ''));
 
     const maskOpts = Object.keys(E.SHAPE_MASKS)
       .map((k) => `<option value="${k}" ${mask === k ? 'selected' : ''}>${k.charAt(0).toUpperCase() + k.slice(1)}</option>`)
@@ -35703,8 +35914,8 @@ Users: 80, 110, 145, 190</textarea>
       <div class="card"><div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">NEXT SLIDE</div><div id="pNext" style="font-size:15px;font-weight:600;">—</div></div>
       <div class="row">
         <div style="display:flex;gap:8px;">
-          <button onclick="ch.postMessage({type:'nav',dir:-1})">◀ Prev</button>
-          <button onclick="ch.postMessage({type:'nav',dir:1})">Next ▶</button>
+          <button onclick="ch&&ch.postMessage({type:'nav',dir:-1})">◀ Prev</button>
+          <button onclick="ch&&ch.postMessage({type:'nav',dir:1})">Next ▶</button>
         </div>
         <div style="display:flex;gap:8px;">
           <button onclick="ch&&ch.postMessage({type:'screen',mode:'black'})">Black Screen</button>
@@ -35792,6 +36003,9 @@ Users: 80, 110, 145, 190</textarea>
     document.addEventListener('keydown', (ev) => {
       const st = s7State();
       if (!st || !st.present.active) return;
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      const ae = document.activeElement;
+      if (ae && (['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName) || ae.isContentEditable)) return;
       if (ev.key === 'l' || ev.key === 'L') {
         laserBtn.click();
       } else if (ev.key === 'b' || ev.key === 'B') {
@@ -35897,13 +36111,13 @@ Users: 80, 110, 145, 190</textarea>
       ? items.map((it) => `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:6px;">
           <div style="min-width:0;flex:1;">
-            <div style="font-size:11px;color:#64748b;">${it.pinned ? '📌 ' : ''}${it.kind.toUpperCase()}</div>
+            <div style="font-size:11px;color:#64748b;">${it.pinned ? '📌 ' : ''}${escHtml(String(it.kind || '').toUpperCase())}</div>
             <div style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(it.label)}</div>
           </div>
           <div style="display:flex;gap:4px;">
-            <button type="button" class="s7-btn s12-cb-paste" data-id="${it.id}">Paste</button>
-            <button type="button" class="s7-btn s12-cb-pin" data-id="${it.id}">${it.pinned ? 'Unpin' : 'Pin'}</button>
-            <button type="button" class="s7-btn s12-cb-del" data-id="${it.id}">✕</button>
+            <button type="button" class="s7-btn s12-cb-paste" data-id="${escHtml(it.id)}">Paste</button>
+            <button type="button" class="s7-btn s12-cb-pin" data-id="${escHtml(it.id)}">${it.pinned ? 'Unpin' : 'Pin'}</button>
+            <button type="button" class="s7-btn s12-cb-del" data-id="${escHtml(it.id)}">✕</button>
           </div>
         </div>`).join('')
       : '<div style="color:#64748b;font-size:12px;padding:12px 0;">Clipboard history is empty. Copy text or slide elements to capture up to 10 items.</div>';
@@ -35920,7 +36134,7 @@ Users: 80, 110, 145, 190</textarea>
         btn.addEventListener('click', async () => {
           const item = clipHistory.list().find((x) => x.id === btn.dataset.id);
           if (!item) return;
-          if (item.kind === 'slide-element' && item.payload && s7Slide()) {
+          if (item.kind === 'slide-element' && item.payload && s7Slide() && !byId('s7SlidesWorkspace')?.classList.contains('hidden')) {
             pushS7Undo();
             const copy = JSON.parse(JSON.stringify(item.payload));
             copy.id = 'el_' + Math.random().toString(36).slice(2, 9);
@@ -35930,6 +36144,7 @@ Users: 80, 110, 145, 190</textarea>
             delete copy.groupId;
             s7Slide().elements.push(copy);
             s7State().selectedElId = copy.id;
+            s7State().selectedElIds = [copy.id];
             scheduleS7Save();
             triggerRerender();
             closeS12Modal();
@@ -35967,11 +36182,11 @@ Users: 80, 110, 145, 190</textarea>
     const cards = E.OFFLINE_TEMPLATES.map((tpl) => `
       <div style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;background:#fff;">
         <div>
-          <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#2563eb;">${tpl.studio} · ${tpl.category}</div>
-          <div style="font-size:14px;font-weight:700;color:#0f172a;margin-top:2px;">${tpl.title}</div>
-          <div style="font-size:12px;color:#475569;margin-top:4px;">${tpl.description}</div>
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#2563eb;">${escHtml(tpl.studio)} · ${escHtml(tpl.category)}</div>
+          <div style="font-size:14px;font-weight:700;color:#0f172a;margin-top:2px;">${escHtml(tpl.title)}</div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;">${escHtml(tpl.description)}</div>
         </div>
-        <button type="button" class="s7-btn s12-use-tpl" data-tpl="${tpl.id}" style="background:#0f172a;color:#fff;">Use Template</button>
+        <button type="button" class="s7-btn s12-use-tpl" data-tpl="${escHtml(tpl.id)}" style="background:#0f172a;color:#fff;">Use Template</button>
       </div>`).join('');
 
     openS12Modal('Offline Templates Gallery (Slides · Word · Excel)', `
@@ -35987,16 +36202,17 @@ Users: 80, 110, 145, 190</textarea>
             const newDeck = {
               id: 'dk_' + Math.random().toString(36).slice(2, 9),
               title: tpl.title,
+              themeKey: 'clean_light',
               updatedAt: Date.now(),
               slides: tpl.slides.map((s) => ({
                 id: 'sl_' + Math.random().toString(36).slice(2, 9),
-                layout: 'titleBody',
+                layout: 'title_content',
                 bg: s.bg,
                 notes: '',
                 transition: { type: 'fade', duration: 400 },
                 elements: [
-                  { id: uid(), type: 'text', x: 64, y: 56, w: 832, h: 80, text: s.title, fontFamily: 'Inter, sans-serif', fontSize: 36, bold: true, color: s.fg, align: 'left' },
-                  { id: uid(), type: 'text', x: 64, y: 156, w: 832, h: 310, text: s.body, fontFamily: 'Inter, sans-serif', fontSize: 22, color: s.fg, align: 'left' },
+                  { id: uid(), type: 'text', x: 80, y: 64, w: 1120, h: 96, text: s.title, fontFamily: 'Inter, sans-serif', fontSize: 42, bold: true, color: s.fg, align: 'left' },
+                  { id: uid(), type: 'text', x: 80, y: 184, w: 1120, h: 460, text: s.body, fontFamily: 'Inter, sans-serif', fontSize: 24, color: s.fg, align: 'left' },
                 ],
               })),
             };
@@ -36096,7 +36312,12 @@ Users: 80, 110, 145, 190</textarea>
         menu.appendChild(b);
       });
       document.body.appendChild(menu);
-      setTimeout(() => document.addEventListener('pointerdown', hideCtxMenu, { once: true }), 0);
+      const onOutsidePointerDown = (ev) => {
+        if (byId('s12TouchCtxMenu')?.contains(ev.target)) return;
+        document.removeEventListener('pointerdown', onOutsidePointerDown);
+        hideCtxMenu();
+      };
+      setTimeout(() => document.addEventListener('pointerdown', onOutsidePointerDown), 0);
     }
 
     stage.addEventListener('touchstart', (ev) => {
@@ -36227,14 +36448,21 @@ Users: 80, 110, 145, 190</textarea>
         const img = new Image();
         img.onload = () => {
           const c = document.createElement('canvas');
-          c.width = Math.max(200, Math.round(w * 2));
-          c.height = Math.max(120, Math.round(h * 2));
-          const ctx = c.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, c.width, c.height);
-          ctx.drawImage(img, 0, 0, c.width, c.height);
-          URL.revokeObjectURL(url);
-          resolve(c.toDataURL('image/png'));
+          try {
+            c.width = Math.min(2400, Math.max(200, Math.round(w * 2)));
+            c.height = Math.min(2400, Math.max(120, Math.round(h * 2)));
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/png'));
+          } catch (_) {
+            resolve(null);
+          } finally {
+            try { URL.revokeObjectURL(url); } catch (_) {}
+            c.width = 0;
+            c.height = 0;
+          }
         };
         img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
         img.src = url;
@@ -36254,24 +36482,51 @@ Users: 80, 110, 145, 190</textarea>
           const cw = Math.max(1, Math.round(cr.sw * scale));
           const ch = Math.max(1, Math.round(cr.sh * scale));
           const c = document.createElement('canvas');
-          c.width = cw; c.height = ch;
-          const ctx = c.getContext('2d');
-          ctx.save();
-          if (el.mask === 'circle') {
-            ctx.beginPath(); ctx.arc(cw / 2, ch / 2, Math.min(cw, ch) / 2, 0, Math.PI * 2); ctx.clip();
-          } else if (el.mask === 'rounded' || el.mask === 'pill') {
-            const rad = el.mask === 'pill' ? Math.min(cw, ch) / 2 : Math.min(cw, ch) * 0.12;
-            ctx.beginPath(); ctx.roundRect?.(0, 0, cw, ch, rad); ctx.clip();
+          try {
+            c.width = cw; c.height = ch;
+            const ctx = c.getContext('2d');
+            ctx.save();
+            if (el.mask === 'circle') {
+              ctx.beginPath(); ctx.arc(cw / 2, ch / 2, Math.min(cw, ch) / 2, 0, Math.PI * 2); ctx.clip();
+            } else if (el.mask === 'rounded' || el.mask === 'pill') {
+              const rad = el.mask === 'pill' ? Math.min(cw, ch) / 2 : Math.min(cw, ch) * 0.12;
+              ctx.beginPath();
+              if (typeof ctx.roundRect === 'function') {
+                ctx.roundRect(0, 0, cw, ch, rad);
+              } else {
+                const r = Math.min(rad, cw / 2, ch / 2);
+                ctx.moveTo(r, 0); ctx.arcTo(cw, 0, cw, ch, r); ctx.arcTo(cw, ch, 0, ch, r); ctx.arcTo(0, ch, 0, 0, r); ctx.arcTo(0, 0, cw, 0, r); ctx.closePath();
+              }
+              ctx.clip();
+            } else if (el.mask === 'diamond') {
+              ctx.beginPath(); ctx.moveTo(cw / 2, 0); ctx.lineTo(cw, ch / 2); ctx.lineTo(cw / 2, ch); ctx.lineTo(0, ch / 2); ctx.closePath(); ctx.clip();
+            } else if (el.mask === 'hexagon') {
+              ctx.beginPath(); ctx.moveTo(cw * 0.25, 0); ctx.lineTo(cw * 0.75, 0); ctx.lineTo(cw, ch / 2); ctx.lineTo(cw * 0.75, ch); ctx.lineTo(cw * 0.25, ch); ctx.lineTo(0, ch / 2); ctx.closePath(); ctx.clip();
+            } else if (el.mask === 'star') {
+              ctx.beginPath();
+              const cx = cw / 2, cy = ch / 2, outerR = Math.min(cw, ch) / 2, innerR = outerR * 0.42;
+              for (let k = 0; k < 10; k++) {
+                const rad = (k % 2 === 0) ? outerR : innerR;
+                const ang = -Math.PI / 2 + (k * Math.PI) / 5;
+                if (k === 0) ctx.moveTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
+                else ctx.lineTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
+              }
+              ctx.closePath(); ctx.clip();
+            }
+            if (el.filters) ctx.filter = E.buildCssFilter(el.filters);
+            if (el.deskewDeg) {
+              ctx.translate(cw / 2, ch / 2);
+              ctx.rotate((el.deskewDeg * Math.PI) / 180);
+              ctx.translate(-cw / 2, -ch / 2);
+            }
+            ctx.drawImage(img, cr.sx, cr.sy, cr.sw, cr.sh, 0, 0, cw, ch);
+            ctx.restore();
+            resolve(c.toDataURL('image/png'));
+          } catch (_) {
+            resolve(null);
+          } finally {
+            c.width = 0; c.height = 0;
           }
-          if (el.filters) ctx.filter = E.buildCssFilter(el.filters);
-          if (el.deskewDeg) {
-            ctx.translate(cw / 2, ch / 2);
-            ctx.rotate((el.deskewDeg * Math.PI) / 180);
-            ctx.translate(-cw / 2, -ch / 2);
-          }
-          ctx.drawImage(img, cr.sx, cr.sy, cr.sw, cr.sh, 0, 0, cw, ch);
-          ctx.restore();
-          resolve(c.toDataURL('image/png'));
         };
         img.onerror = () => resolve(null);
         img.src = el.src;
@@ -36293,13 +36548,14 @@ Users: 80, 110, 145, 190</textarea>
           if (png) {
             sl.elements[i] = { ...el, type: 'image', src: png };
           } else {
-            sl.elements[i] = { ...el, type: 'shape', shape: 'roundRect', fill: '#f8fafc', stroke: '#94a3b8', color: '#0f172a', text: '[Chart: ' + (el.chartSpec.title || 'Vector Chart') + ']' };
+            sl.elements[i] = { ...el, type: 'shape', shapeKind: 'roundRect', fill: '#f8fafc', stroke: '#94a3b8', color: '#0f172a', text: '[Chart: ' + (el.chartSpec.title || 'Vector Chart') + ']' };
           }
         } else if (el.type === 'image' && el.src) {
           const hasFx = (el.filters && E.buildCssFilter(el.filters) !== 'none')
             || (el.mask && el.mask !== 'none')
             || (el.crop && (el.crop.left || el.crop.right || el.crop.top || el.crop.bottom))
-            || !!el.deskewDeg;
+            || !!el.deskewDeg
+            || /^data:image\/webp/i.test(String(el.src));
           if (hasFx) {
             const baked = await bakeImageElementToPng(el);
             if (baked) el.src = baked;
@@ -37355,7 +37611,7 @@ Users: 80, 110, 145, 190</textarea>
       slashMenuEl.setAttribute('role', 'listbox');
       slashMenuEl.style.cssText = 'position:fixed;z-index:10040;width:290px;max-height:280px;overflow-y:auto;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 12px 32px rgba(15,23,42,0.18);padding:4px;font-size:12px;';
       document.body.appendChild(slashMenuEl);
-      document.addEventListener('mousedown', (ev) => {
+      document.addEventListener('pointerdown', (ev) => {
         if (!slashMenuEl || slashMenuEl.classList.contains('hidden')) return;
         if (!slashMenuEl.contains(ev.target) && ev.target?.id !== 's13BlocksBtn') closeSlashMenu();
       });
@@ -37374,7 +37630,7 @@ Users: 80, 110, 145, 190</textarea>
         <span style="font-size:11px;color:#64748b;">${E.escHtml(it.desc)}</span>
       </button>`).join('');
     menu.querySelectorAll('.s13-slash-item').forEach((btn) => {
-      btn.addEventListener('mousedown', (ev) => {
+      btn.addEventListener('pointerdown', (ev) => {
         ev.preventDefault();
         executeSlashCommand(slashItems[parseInt(btn.dataset.idx, 10)]);
       });
@@ -39037,9 +39293,11 @@ Van der Waals real gas</textarea></label>
       const maxPages = Math.min(doc.numPages, 40);
       for (let p = 1; p <= maxPages; p++) {
         const page = await doc.getPage(p);
-        const vp = page.getViewport({ scale: 1.5 });
-        canvas.width = Math.round(vp.width);
-        canvas.height = Math.round(vp.height);
+        const rawVp = page.getViewport({ scale: 1.5 });
+        const capRatio = Math.min(1, 2400 / Math.max(1, rawVp.width, rawVp.height));
+        const vp = capRatio < 1 ? page.getViewport({ scale: 1.5 * capRatio }) : rawVp;
+        canvas.width = Math.max(1, Math.round(vp.width));
+        canvas.height = Math.max(1, Math.round(vp.height));
         await page.render({ canvasContext: ctx, viewport: vp }).promise;
         const b64 = canvas.toDataURL('image/png').split(',')[1];
         zip.file(`page_${String(p).padStart(3, '0')}.png`, b64, { base64: true });
@@ -45598,7 +45856,7 @@ html, body {
       row.style.cssText = 'margin-top:8px;padding:8px 10px;border-radius:8px;border:1px dashed #94a3b8;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;';
       row.innerHTML =
         '<label for="v62TargetMbInput" style="font-weight:600;">Target Size (MB):</label>' +
-        '<input id="v62TargetMbInput" type="number" min="0.2" max="50" step="0.2" value="2.0" style="width:66px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:11px;" />' +
+        '<input id="v62TargetMbInput" type="number" min="0.2" max="50" step="0.2" value="2.0" style="width:74px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px;" />' +
         '<button type="button" id="v62TargetApplyBtn" style="padding:4px 10px;border-radius:6px;border:none;background:#0072B2;color:#fff;font-weight:600;font-size:11px;cursor:pointer;">Auto-Tune</button>' +
         '<span id="v62TargetHint" style="color:#475569;font-size:11px;"></span>';
       presetGrid.insertAdjacentElement('afterend', row);
@@ -46636,6 +46894,9 @@ html, body {
 
     function register(name, spec) {
       if (!name || !spec) throw new Error('Lazy module requires name and spec');
+      if (modules[name] && modules[name].state === 'active') {
+        try { modules[name].suspendFn(modules[name].instance); } catch (_) {}
+      }
       modules[name] = {
         name: name,
         studio: spec.studio || name,
@@ -46654,7 +46915,13 @@ html, body {
       var mod = modules[name];
       if (!mod) return null;
 
-      // On iPadOS / Android / low-memory devices, auto-suspend other active studios
+      if (mod.state !== 'active') {
+        mod.instance = mod.activateFn(ctx, mod.instance) || mod.instance;
+        mod.state = 'active';
+        mod.activations += 1;
+        emit('activate', name, mod);
+      }
+      // On iPadOS / Android / low-memory devices, auto-suspend other active studios after new activation succeeds
       if (profile.autoSuspendInactive) {
         var keys = Object.keys(modules);
         for (var i = 0; i < keys.length; i++) {
@@ -46663,13 +46930,6 @@ html, body {
             suspend(k);
           }
         }
-      }
-
-      if (mod.state !== 'active') {
-        mod.instance = mod.activateFn(ctx, mod.instance) || mod.instance;
-        mod.state = 'active';
-        mod.activations += 1;
-        emit('activate', name, mod);
       }
       mod.lastActiveAt = Date.now();
       activeStudio = name;
@@ -48073,17 +48333,18 @@ html, body {
       var kStr = String(op.key);
       if (kStr === '__proto__' || kStr === 'constructor' || kStr === 'prototype') return false;
       var rTs = Number(op.ts);
-      if (!Number.isFinite(rTs) || rTs < 0 || rTs > Date.now() + 86400000 * 365) return false;
-      if (!Number.isFinite(Number(op.counter || 0))) return false;
-      tick(op);
+      var rCtr = Number(op.counter || 0);
+      if (!Number.isFinite(rTs) || rTs < 0 || rTs > Date.now() + 86400000) return false;
+      if (!Number.isInteger(rCtr) || rCtr < 0 || rCtr > 1e9) return false;
       var current = entries[op.key];
       if (!current || compareClocks(op, current) > 0) {
+        tick(op);
         entries[op.key] = {
           key: String(op.key),
           value: op.value,
           deleted: Boolean(op.deleted),
-          ts: Number(op.ts || 0),
-          counter: Number(op.counter || 0),
+          ts: rTs,
+          counter: rCtr,
           peerId: String(op.peerId || '')
         };
         recordOp(entries[op.key]);
@@ -48235,7 +48496,11 @@ html, body {
     if (!doc) doc = V75.createCrdtDoc('device-' + Math.random().toString(36).slice(2, 6));
   }
 
+  var _v75SessionEpoch = 0;
+  var _v75CryptoBusy = false;
   function teardownSession() {
+    _v75SessionEpoch += 1;
+    _v75CryptoBusy = false;
     lastPacketCode = '';
     var pinEl = document.getElementById('v75PinInput');
     if (pinEl) pinEl.value = '';
@@ -48333,18 +48598,27 @@ html, body {
         return;
       }
       if (e.target.id === 'v75ExportPacketBtn') {
+        if (_v75CryptoBusy) return;
+        _v75CryptoBusy = true;
+        var expEpoch = _v75SessionEpoch;
         var pin = String((document.getElementById('v75PinInput') || {}).value || '');
         V75.encryptPayload({ peerId: doc.peerId, ops: doc.exportOps() }, pin)
           .then(function (pkt) {
+            if (expEpoch !== _v75SessionEpoch) return;
             lastPacketCode = V75.encodeSignal(pkt);
             statusNote = 'Encrypted ' + doc.exportOps().length + ' CRDT op(s) with AES-GCM-256.';
             renderTabBody();
           })
           .catch(function (err) {
+            if (expEpoch !== _v75SessionEpoch) return;
             statusNote = String(err && err.message ? err.message : err);
             renderTabBody();
-          });
+          })
+          .finally(function () { if (expEpoch === _v75SessionEpoch) _v75CryptoBusy = false; });
       } else if (e.target.id === 'v75ImportPacketBtn') {
+        if (_v75CryptoBusy) return;
+        _v75CryptoBusy = true;
+        var impEpoch = _v75SessionEpoch;
         var pin2 = String((document.getElementById('v75PinInput') || {}).value || '');
         var code = String((document.getElementById('v75SignalBox') || {}).value || '');
         lastPacketCode = code;
@@ -48358,14 +48632,18 @@ html, body {
           var pkt = V75.decodeSignal(code);
           V75.decryptPayload(pkt, pin2)
             .then(function (payload) {
+              if (impEpoch !== _v75SessionEpoch) return;
               var merged = doc.mergeState(payload.ops || []);
               statusNote = 'Merged ' + merged + ' new op(s) from ' + String(payload.peerId || 'peer') + '.';
               renderTabBody();
             })
             .catch(function (err) {
+              if (impEpoch !== _v75SessionEpoch) return;
               setP2pErr(String(err && err.message ? err.message : err));
-            });
+            })
+            .finally(function () { if (impEpoch === _v75SessionEpoch) _v75CryptoBusy = false; });
         } catch (err) {
+          _v75CryptoBusy = false;
           setP2pErr(String(err && err.message ? err.message : err));
         }
       } else if (e.target.id === 'v75CrdtSetBtn') {
@@ -49225,6 +49503,7 @@ html, body {
     printStyleEl.textContent = V77.buildPrintPaginationCss(opts);
   }
 
+  var _v77ScanEpoch = 0;
   function renderScannedCanvas() {
     var canvas = document.getElementById('v77ScanCanvas');
     if (!canvas || !lastScanImage) return;
@@ -49233,6 +49512,7 @@ html, body {
     canvas.width = Math.max(1, Math.round(lastScanImage.width * scale));
     canvas.height = Math.max(1, Math.round(lastScanImage.height * scale));
     var ctx = canvas.getContext('2d');
+    if (!ctx) return;
     ctx.drawImage(lastScanImage, 0, 0, canvas.width, canvas.height);
     var imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
     var filtered = V77.applyScanFilterToRgba(imgData.data, scanMode);
@@ -49306,12 +49586,15 @@ html, body {
       if (e.target && e.target.id === 'v77ScanInput' && e.target.files && e.target.files[0]) {
         var file = e.target.files[0];
         e.target.value = '';
+        var myScanEp = ++_v77ScanEpoch;
         var reader = new FileReader();
-        reader.onerror = function () { statusMsg = 'Could not read selected image file.'; renderTabBody(); };
+        reader.onerror = function () { if (myScanEp !== _v77ScanEpoch) return; statusMsg = 'Could not read selected image file.'; renderTabBody(); };
         reader.onload = function () {
+          if (myScanEp !== _v77ScanEpoch) return;
           var img = new Image();
-          img.onerror = function () { statusMsg = 'Unsupported or corrupted image format.'; renderTabBody(); };
+          img.onerror = function () { if (myScanEp !== _v77ScanEpoch) return; statusMsg = 'Unsupported or corrupted image format.'; renderTabBody(); };
           img.onload = function () {
+            if (myScanEp !== _v77ScanEpoch) return;
             lastScanImage = img;
             renderScannedCanvas();
           };
@@ -49808,7 +50091,7 @@ html, body {
         '<button type="button" id="v81RunMergeBtn" style="flex:1;padding:8px 10px;border-radius:8px;border:none;background:#0f172a;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Run Mail Merge</button>' +
         (mergeResults.length ? '<button type="button" id="v81PrevMergeBtn" style="padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-size:12px;cursor:pointer;">&larr;</button><span style="font-size:12px;">' + (mergeIndex + 1) + '/' + mergeResults.length + '</span><button type="button" id="v81NextMergeBtn" style="padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-size:12px;cursor:pointer;">&rarr;</button>' : '') +
         '</div>' +
-        '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;font-size:12px;max-height:140px;overflow-y:auto;background:#f8fafc;">' + curPreview + '</div>';
+        '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;font-size:12px;max-height:140px;overflow-y:auto;background:#f8fafc;">' + ((window.__sdsV82 && typeof window.__sdsV82.sanitizeExportHtml === 'function') ? window.__sdsV82.sanitizeExportHtml(curPreview) : String(curPreview || '').replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')) + '</div>';
     } else {
       var analysis = V81.analyzeReadability(ed ? (ed.innerText || ed.textContent || '') : '');
       body.innerHTML = noteBanner +
@@ -50883,8 +51166,10 @@ html, body {
         var y = pad + (1 - (v - minV) / span) * innerH;
         return x.toFixed(1) + ',' + y.toFixed(1);
       });
-      body = '<polyline fill="none" stroke="' + opts.color + '" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" points="' + pts.join(' ') + '" />';
+      var _escAttr = function (s) { return String(s || '').replace(/[&<>"']/g, function (ch) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]; }); };
+      body = '<polyline fill="none" stroke="' + _escAttr(opts.color) + '" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" points="' + pts.join(' ') + '" />';
     } else if (type === 'BAR') {
+      var _escAttr = function (s) { return String(s || '').replace(/[&<>"']/g, function (ch) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]; }); };
       var barW = Math.max(2, innerW / nums.length - 1.5);
       var zeroY = minV < 0 && maxV > 0 ? pad + (maxV / span) * innerH : (maxV <= 0 ? pad : h - pad);
       body = nums.map(function (v, idx) {
@@ -50892,11 +51177,12 @@ html, body {
         var valY = pad + (1 - (v - minV) / span) * innerH;
         var y = Math.min(zeroY, valY);
         var bh = Math.max(1.5, Math.abs(valY - zeroY));
-        var fill = v < 0 ? opts.negColor : opts.color;
+        var fill = _escAttr(v < 0 ? opts.negColor : opts.color);
         return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="1" fill="' + fill + '" />';
       }).join('');
     } else {
       // WINLOSS
+      var _escAttr = function (s) { return String(s || '').replace(/[&<>"']/g, function (ch) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]; }); };
       var midY = h / 2;
       var slotW = Math.max(2, innerW / nums.length - 1.5);
       var halfH = innerH * 0.42;
@@ -50905,12 +51191,13 @@ html, body {
         if (v === 0) return '';
         var x = pad + idx * (innerW / nums.length);
         var y = v > 0 ? midY - halfH : midY;
-        var fill = v > 0 ? opts.color : opts.negColor;
+        var fill = _escAttr(v > 0 ? opts.color : opts.negColor);
         return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + slotW.toFixed(1) + '" height="' + halfH.toFixed(1) + '" rx="1" fill="' + fill + '" />';
       }).join('');
     }
 
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Sparkline ' + type + '">' + body + '</svg>';
+    var _escType = String(type || '').replace(/[&<>"']/g, function (ch) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]; });
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Sparkline ' + _escType + '">' + body + '</svg>';
   }
 
   // 3.8: Named Ranges Registry
@@ -51363,8 +51650,9 @@ html, body {
       var svg = api.renderSparklineSVG(vals, { type: spType, width: 160, height: 34 });
       var cells = vals.map(function (v, idx) {
         var st = styles[idx];
-        var bg = st.barPct ? 'linear-gradient(90deg,' + st.barColor + '33 ' + st.barPct + '%,transparent ' + st.barPct + '%)' : (st.bg || '#fff');
-        return '<span style="display:inline-block;padding:4px 8px;margin:2px;border:1px solid #cbd5e1;border-radius:6px;background:' + bg + ';color:' + (st.color || '#0f172a') + ';">' + escHtml(v) + '</span>';
+        var safeBar = escHtml(st.barColor || '#3b82f6');
+        var bg = st.barPct ? 'linear-gradient(90deg,' + safeBar + '33 ' + Number(st.barPct) + '%,transparent ' + Number(st.barPct) + '%)' : escHtml(st.bg || '#fff');
+        return '<span style="display:inline-block;padding:4px 8px;margin:2px;border:1px solid #cbd5e1;border-radius:6px;background:' + bg + ';color:' + escHtml(st.color || '#0f172a') + ';">' + escHtml(v) + '</span>';
       }).join('');
       modal.querySelector('#v83CfOut').innerHTML = '<div style="margin-bottom:8px;">' + svg + '</div><div>' + cells + '</div>';
     });
@@ -52735,7 +53023,9 @@ html, body {
         ctx.rotate(rot * Math.PI / 180);
         ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
         var dataUrl = canvas.toDataURL('image/jpeg', 0.88);
-        var bin = atob(dataUrl.split(',')[1] || '');
+        var b64Part = dataUrl.split(',')[1] || '';
+        if (!b64Part) throw new Error('Canvas JPEG encoding returned empty data.');
+        var bin = atob(b64Part);
         var u8 = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
         return { bytes: u8, width: canvas.width, height: canvas.height };
@@ -52762,10 +53052,13 @@ html, body {
       }
       _v85Exporting = true;
       _v85ExportBtn.disabled = true;
+      var exportEpoch = _v85ScanPurgeEpoch;
       try {
         var pdfDoc = await window.PDFLib.PDFDocument.create();
         for (var i = 0; i < items.length; i++) {
+          if (exportEpoch !== _v85ScanPurgeEpoch) return;
           var rendered = await renderScanItemToJpegBytes(items[i]);
+          if (exportEpoch !== _v85ScanPurgeEpoch) return;
           var embedded = await pdfDoc.embedJpg(rendered.bytes);
           var isLandscape = rendered.width > rendered.height;
           var pageW = isLandscape ? 841.89 : 595.28;
@@ -52776,7 +53069,9 @@ html, body {
           var page = pdfDoc.addPage([pageW, pageH]);
           page.drawImage(embedded, { x: (pageW - imgW) / 2, y: (pageH - imgH) / 2, width: imgW, height: imgH });
         }
+        if (exportEpoch !== _v85ScanPurgeEpoch) return;
         var pdfBytes = await pdfDoc.save();
+        if (exportEpoch !== _v85ScanPurgeEpoch) return;
         downloadBlobSafe(new Blob([pdfBytes], { type: 'application/pdf' }), 'sds_scan_batch.pdf');
       } catch (err) {
         if (listEl) listEl.insertAdjacentHTML('afterbegin', '<div style="color:#b91c1c;font-size:12px;">PDF export failed: ' + escHtml(err && err.message || err) + '</div>');
@@ -52856,8 +53151,15 @@ html, body {
           CreationDate: safeIso(doc.getCreationDate()),
           ModDate: safeIso(doc.getModificationDate())
         };
+        var infoDictPre = doc.getInfoDict && doc.getInfoDict();
+        if (infoDictPre && typeof infoDictPre.has === 'function') {
+          if (infoDictPre.has(PDFName.of('LastModifiedBy'))) infoMeta.LastModifiedBy = 'present';
+          if (infoDictPre.has(PDFName.of('Company'))) infoMeta.Company = 'present';
+        }
         var hadXmp = doc.catalog.has(PDFName.of('Metadata'));
         if (hadXmp) infoMeta.XMP_Metadata = 'present';
+        var hadPageMeta = doc.getPages().some(function (pg) { return pg.node && pg.node.has && pg.node.has(PDFName.of('Metadata')); });
+        if (hadPageMeta) infoMeta.Page_Metadata = 'present';
         var presentMeta = {};
         Object.keys(infoMeta).forEach(function (k) { if (infoMeta[k]) presentMeta[k] = infoMeta[k]; });
         var priv = api.sanitizePdfMetadata(presentMeta, { keepTitle: false });
@@ -52876,11 +53178,14 @@ html, body {
         doc.setProducer('');
         var infoDict = doc.getInfoDict && doc.getInfoDict();
         if (infoDict && typeof infoDict.delete === 'function') {
-          ['Title', 'Author', 'Subject', 'Keywords', 'Creator', 'Producer', 'CreationDate', 'ModDate'].forEach(function (k) {
+          ['Title', 'Author', 'Subject', 'Keywords', 'Creator', 'Producer', 'CreationDate', 'ModDate', 'LastModifiedBy', 'Company'].forEach(function (k) {
             infoDict.delete(PDFName.of(k));
           });
         }
         if (hadXmp) doc.catalog.delete(PDFName.of('Metadata'));
+        if (hadPageMeta) {
+          doc.getPages().forEach(function (pg) { if (pg.node && pg.node.delete) pg.node.delete(PDFName.of('Metadata')); });
+        }
         var sanitizedBytes = await doc.save({ useObjectStreams: false });
         var baseName = (B.state.fileName || 'document').replace(/\.pdf$/i, '');
 
@@ -53065,7 +53370,7 @@ html, body {
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    return {
+    var embedApi = {
       registerSource: function (id, title, providerFn) {
         sources[String(id)] = { id: String(id), title: String(title || id), providerFn: providerFn };
       },
@@ -53086,14 +53391,15 @@ html, body {
         var count = 0;
         nodes.forEach(function (node) {
           var id = node.getAttribute('data-sds-embed-id');
-          if (sources[id]) {
-            node.outerHTML = this.renderEmbedHTML(id);
+          if (sources[id] && node.parentNode) {
+            node.outerHTML = embedApi.renderEmbedHTML(id);
             count++;
           }
-        }, this);
+        });
         return count;
       }
     };
+    return embedApi;
   }
 
   // 6.3: Offline Workflow / Macro Builder (chain 2-5 actions)
@@ -53190,13 +53496,15 @@ html, body {
       modules = Object.keys(st || {}).map(function (k) { return { id: k, active: !!(st[k] && st[k].active) }; });
     }
     var activeCount = modules.filter(function (m) { return m.active || m.status === 'active' || m.state === 'active'; }).length;
+    var suspendedCount = modules.filter(function (m) { return m.status === 'suspended' || m.state === 'suspended'; }).length;
     var heapMb = (perf && perf.memory && perf.memory.usedJSHeapSize)
       ? Number((perf.memory.usedJSHeapSize / (1024 * 1024)).toFixed(2))
       : null;
     return {
       totalModules: modules.length,
       activeCount: activeCount,
-      dormantCount: Math.max(0, modules.length - activeCount),
+      suspendedCount: suspendedCount,
+      dormantCount: Math.max(0, modules.length - activeCount - suspendedCount),
       heapMb: heapMb,
       modules: modules
     };
@@ -53208,7 +53516,8 @@ html, body {
     var before = getRamGateSnapshot(lazy).activeCount;
     if (typeof lazy.suspendAll === 'function') {
       lazy.suspendAll();
-      return before;
+      var after = getRamGateSnapshot(lazy).activeCount;
+      return Math.max(0, before - after);
     }
     var snap = getRamGateSnapshot(lazy);
     var suspended = 0;

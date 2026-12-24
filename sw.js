@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'sds-pdf-studio-shell-v8.0-r15';
-const CDN_CACHE = 'sds-pdf-studio-cdn-v8.0-r15';
+const SHELL_CACHE = 'sds-pdf-studio-shell-v8.0-r16';
+const CDN_CACHE = 'sds-pdf-studio-cdn-v8.0-r16';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -56,9 +56,10 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // 1. Network-first (no-store) for HTML navigations so GitHub Pages updates appear immediately on iPadOS Safari
-  if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
+  // 1. Network-first (no-store) for same-origin HTML navigations so GitHub Pages updates appear immediately on iPadOS Safari
+  if (url.origin === self.location.origin && (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html'))) {
     event.respondWith(
       fetch(req, { cache: 'no-store' }).then((res) => {
         if (res && res.ok && res.status === 200) {
