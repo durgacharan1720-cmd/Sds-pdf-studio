@@ -9,6 +9,18 @@
 
 **SDS PDF Studio** is a fast, private, offline-capable **PDF Editor and full Office Suite (Word, Sheets, Slides)** that runs 100% inside your browser—on iPad, Android, Windows, macOS, and Linux—with zero sign-up walls, zero watermarks, and zero server uploads.
 
+
+*Direct in-place PDF text editing with automatic font family, size, and ink-color matching—running 100% offline.*
+
+---
+
+## Screenshots
+
+| PDF Workspace | Word Studio (`.docx`) | Sheet Studio (`.xlsx`) |
+| :---: | :---: | :---: |
+|  |  |  |
+| Clean View-Mode landing & grouped toolbar | Rich document editing, `.docx` & PDF export | 1,000 × 52 virtual grid, formulas & charts |
+
 ---
 
 ## Why SDS PDF Studio?
@@ -49,12 +61,12 @@
 - **Reusable AI Custom Tools & Macros**: Ask Gemini to build a brand-new tool and save it as a 1-click button in your personal **AI Tools** bar.
 
 ### Built-in Office Suite
-- **Word Studio (`.docx`)**: Rich document editing, tables, images, lists, `.docx` import/export, and 1-click text tightening.
-- **Sheet Studio (`.xlsx` / `.csv`)**: Formulas, validation dropdowns, Grand-Total-safe sorting, 1-click Pivot tables, charts, and Excel/CSV import/export.
+- **Word Studio (`.docx`)**: Rich document editing, tables, images, lists, `.docx` import/export, snapshots, Markdown support, and 1-click PDF export.
+- **Sheet Studio (`.xlsx` / `.csv`)**: 1,000 × 52 virtual grid, formulas, AutoSum, validation dropdowns, Grand-Total-safe sorting, 1-click Pivot tables, charts, and Excel/CSV import/export.
 - **Slide Studio (`.pptx`)**: Slide design canvas, `.pptx` import/export, fullscreen Present Mode, presenter tools, and WCAG contrast auditing.
 
 ### Workspace, Sync & Productivity
-- **Compact Zero-Scroll Header**: All 19 primary tools sit directly on the top bar as compact icon buttons with tooltips—no digging through nested menus on iPad or Desktop.
+- **Grouped Zero-Scroll Header**: Symbol + short-name controls organized into **File**, **PDF Tools**, and **AI & Sync** groups with a clean categorized **More** menu—designed for zero clutter on iPad and Desktop.
 - **Google Drive Integration**: Sign in to import from or save directly back to Google Drive.
 - **Command Palette (`Ctrl+K`)**: Instant keyboard search across every tool and mode.
 - **Continuity & Collaboration**: Recent Projects shelf, `PDFEDIT1` Pause Codes, Offline Templates & Document Scanner, and Serverless PIN-Encrypted P2P Live Co-Editing.
