@@ -3,6 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="google-site-verification" content="eTPKmxMDSKdKFUwURxrHQUWpzEYJCXRbL3G7IqaqmRw" />
+  <script id="sdsSafeDownloadHelper">
+    window.__sdsClickAnchor = function(a) {
+      if (!a) return;
+      a.style.display = 'none';
+      if (!a.isConnected && document.body) document.body.appendChild(a);
+      try { a.click(); } catch (_) {}
+      setTimeout(function() { try { a.remove(); } catch (_) {} }, 120);
+    };
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -82,11 +91,11 @@
         min-height: 32px;
       }
       /* Keep comfortable 40px+ tap targets inside modals & file action lists */
-      #filesTabPhotosBtn, #filesTabUploadBtn, #filesTabDriveBtn, #s2MoreMenuPopover button, .s2-tab-btn, #s2SynergyModal button, #s2RecentModal button, #s2EncryptedBannerDismiss, #s2EmptyQuickStrip button {
+      #filesTabPhotosBtn, #filesTabUploadBtn, #filesTabDriveBtn, #s2MoreMenuPopover button, .s2-tab-btn, #s2SynergyModal button, #s2RecentModal button, #s2EncryptedBannerDismiss, #s2EmptyQuickStrip button, #noteModal button, #jsonModal button, #pauseModal button, #geminiApiModal button, #smartOutputModal button, #compressPdfModal button, #googleDriveModal button, #pdfToolsModal button, #aiCommandModal button, #f6WordMiniBar button, .s6-ribbon2 button, .s5-sheet-tab {
         min-height: 40px;
       }
-      #s1PillPrevBtn, #s1PillNextBtn, #s1PillHideBtn, #s2SynergyCloseBtn, #s2RecentCloseBtn, #s2TocList button, #s2RecentList button {
-        min-width: 44px;
+      #s1PillPrevBtn, #s1PillNextBtn, #s1PillHideBtn, #s2SynergyCloseBtn, #s2RecentCloseBtn, #s2TocList button, #s2RecentList button, #noteModalCancelX, #jsonModalClose, #pauseModalClose, #geminiApiModalClose, #smartOutputClose, #compressModalClose, #gdCloseBtn, #pdfToolsClose, #aiCommandClose, #f6WordMiniBar button {
+        min-width: 40px;
       }
     }
     /* Prevent iPadOS/iOS Safari landscape text inflation globally */
@@ -94,9 +103,9 @@
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
     }
-    /* Prevent iOS/iPadOS auto-zoom on touch/coarse-pointer plain text inputs; never enlarge compact <select> dropdowns */
+    /* Prevent iOS/iPadOS auto-zoom on touch/coarse-pointer text/url/tel/date/time inputs; never enlarge compact <select> dropdowns */
     @media (max-width: 640px), (pointer: coarse) {
-      input[type="text"], input[type="search"], input[type="email"], input[type="password"], input[type="number"], textarea {
+      input[type="text"], input[type="search"], input[type="email"], input[type="password"], input[type="number"], input[type="url"], input[type="tel"], input[type="date"], input[type="time"], textarea {
         font-size: 16px;
       }
     }
@@ -577,7 +586,7 @@
     .s6-cb-input { width: 15px; height: 15px; accent-color: #4f46e5; cursor: pointer; margin: 0 auto; display: block; }
     .s6-dd-badge {
       position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
-      font-size: 9px; color: #6366f1; pointer-events: none;
+      font-size: 11px; color: #6366f1; pointer-events: auto; cursor: pointer; padding: 2px 6px; z-index: 4;
     }
     .s6-filter-chip {
       position: absolute; right: 2px; top: 2px; width: 16px; height: 16px;
@@ -750,13 +759,13 @@
     }
     #s7PresentOverlay.hidden { display: none !important; }
     .s7-present-hud {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
       display: flex; align-items: center; gap: 8px; padding: 6px 12px;
       border-radius: 999px; background: rgba(15,23,42,0.82); color: #f8fafc;
       font-size: 12px; font-weight: 600; z-index: 10002; backdrop-filter: none;
     }
     .s7-present-notes {
-      position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
       max-width: 680px; width: calc(100vw - 32px); max-height: 140px; overflow-y: auto;
       padding: 10px 14px; border-radius: 10px; background: rgba(15,23,42,0.92);
       color: #e2e8f0; font-size: 13px; border: 1px solid rgba(148,163,184,0.3); z-index: 10002;
@@ -1001,7 +1010,75 @@
   #s3WordEditor.s14-exam-2col h1, #s3WordEditor.s14-exam-2col h2 {
     column-span: all;
   }
+  @media (pointer: coarse) {
+    #s3WordEditor.s14-exam-2col { font-size: 16px !important; }
+  }
 </style>
+
+  <style id="sdsOfflineFallbackCss">
+    /* v8.0-r22: Complete offline CSS fallback when Tailwind CDN is unreachable */
+    .hidden { display: none !important; }
+    .fixed { position: fixed !important; }
+    .inset-0 { top: 0 !important; right: 0 !important; bottom: 0 !important; left: 0 !important; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+    .bg-white { background-color: #ffffff; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-y-auto { overflow-y: auto; }
+    .pointer-events-none { pointer-events: none; }
+    /* Guarantee core overlays/dialogs stay fixed even offline */
+    #v74SlideProModal, #v73WordProModal, #sdsCustomDialog, #cmdPaletteModal,
+    #splitCompareModal, #pasteSheetModal, #globalLoader, #pdfToolsModal,
+    #compressModal, #memoryVaultModal, #pauseCodeModal {
+      position: fixed;
+      inset: 0;
+    }
+    #s5SelOverlay { pointer-events: none !important; }
+    /* Prevent iOS Safari auto-zoom on formula/name/notes inputs */
+    #s5NameBox, #s5FormulaInput, #s7NotesInput { font-size: 16px !important; }
+    /* Guarantee >=40px modal close buttons offline */
+    [id$="CloseBtn"], [id$="CloseX"], #cmdPaletteCloseBtn {
+      min-width: 40px !important;
+      min-height: 40px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* Mobile/iPad Sheets & Slides toolbar horizontal scroll (zero clipping/overlap) */
+    #s5Toolbar, .s5-toolbar, #s5Ribbon, .s5-ribbon,
+    #s7Toolbar, .s7-toolbar, #s7Ribbon, .s7-ribbon {
+      overflow-x: auto !important;
+      overflow-y: visible !important;
+      -webkit-overflow-scrolling: touch;
+      flex-wrap: nowrap !important;
+      max-width: 100%;
+    }
+    #s5Toolbar > *, .s5-toolbar > *, #s7Toolbar > *, .s7-toolbar > * {
+      flex-shrink: 0 !important;
+    }
+    /* High-contrast eye-care offline background fallback */
+    body.eye-care-high-contrast, html[data-eye-care="high-contrast"] body {
+      background-color: #0b0f19 !important;
+      color: #f8fafc !important;
+    }
+    /* Present mode z-index hierarchy: curtain < HUD, offline banner below Present Mode */
+    #s12PresentCurtain { z-index: 9998 !important; }
+    .s7-present-hud { z-index: 10005 !important; }
+    #f11OfflineBanner { z-index: 9000 !important; }
+    /* Selected slide element visual indicator */
+    .s7-el.is-selected {
+      outline: 2px solid #2563eb !important;
+      outline-offset: 2px;
+    }
+  </style>
 </head>
 <body class="bg-slate-100 text-slate-800 h-[100dvh] flex flex-col overflow-hidden select-none">
 
@@ -1052,7 +1129,7 @@
         <span class="hidden lg:inline">Drive</span>
         <span id="driveStatusDot" class="w-2 h-2 rounded-full bg-amber-300" title="Not signed in to Google Drive"></span>
       </button>
-      <button id="pdfToolsTopBtn" type="button" aria-label="PDF Tools" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition cursor-pointer" title="Direct in-browser PDF Tools (11 tabs)">
+      <button id="pdfToolsTopBtn" type="button" aria-label="PDF Tools" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition cursor-pointer" title="Direct in-browser PDF Tools (12 tabs)">
         <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
         <span class="hidden lg:inline">Tools</span>
       </button>
@@ -1088,7 +1165,7 @@
     </button>
     <button id="s2MoreToolsProxyBtn" type="button" role="menuitem" class="sm:hidden w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-sky-50 text-sky-800 text-xs font-semibold transition text-left">
       <i data-lucide="wrench" class="w-4 h-4 text-sky-600 shrink-0"></i>
-      <span>Direct PDF Tools (11 Tabs)</span>
+      <span>Direct PDF Tools (12 Tabs)</span>
     </button>
     <button id="s2SynergyTopBtn" type="button" role="menuitem" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-indigo-50 text-slate-800 text-xs font-semibold transition text-left">
       <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600 shrink-0"></i>
@@ -1364,7 +1441,7 @@
       </div>
 
       <!-- Global Loading Overlay (initial PDF open) -->
-      <div id="globalLoader" class="hidden fixed inset-0 bg-white/75 z-40 flex items-center justify-center">
+      <div id="globalLoader" class="hidden fixed inset-0 bg-white/75 z-[99995] flex items-center justify-center">
         <div class="bg-white px-5 py-3 rounded-xl shadow-lg border border-slate-200 flex items-center gap-2.5 text-xs font-semibold text-indigo-700">
           <div class="w-4 h-4 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
           <span id="globalLoaderText">Loading PDF...</span>
@@ -1524,7 +1601,7 @@
             <input id="vaultNameInput" type="text" placeholder="Checkpoint name (e.g. Ch 1–2 done)" class="flex-1 min-w-0 px-2 py-1 rounded-md border border-amber-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-400 select-text" />
             <button id="saveVaultBtn" class="px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shrink-0 transition">Save</button>
           </div>
-          <button id="openPauseModalFromVaultBtn" class="hidden w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition">
+          <button id="openPauseModalFromVaultBtn" class="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition">
             <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
             <span>Generate / Restore Pause Code</span>
           </button>
@@ -3096,7 +3173,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg z-50 transition"></div>
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg z-[100001] transition"></div>
 
   <script>
     (function () {
@@ -3425,6 +3502,7 @@
         ud.classList.toggle('hidden', !dirty);
       }
       function _flushPersistStateNow() {
+        if (window.__sdsFreshResetting) return;
         if (_persistTimer) { clearTimeout(_persistTimer); _persistTimer = null; }
         const sig = state.fileName + '|' + state.currentPage + '|' + JSON.stringify(state.marks || []) + '|' + JSON.stringify(state.rangeEdits || []);
         if (sig === _lastPersistSig) return;
@@ -3454,6 +3532,7 @@
         }
       }
       function persistState() {
+        if (window.__sdsFreshResetting) return;
         syncUnsavedBadge();
         if (_persistTimer) clearTimeout(_persistTimer);
         _persistTimer = setTimeout(_flushPersistStateNow, 300);
@@ -5863,7 +5942,7 @@
           const a = document.createElement('a');
           a.href = tmp.toDataURL('image/png');
           a.download = 'marked_page_' + state.currentPage + '.png';
-          a.click();
+          window.__sdsClickAnchor(a);
           showToast('Saved marked_page_' + state.currentPage + '.png');
         } finally {
           tmp.width = 0;
@@ -7015,6 +7094,7 @@
 
       // Auto-save safety net if user backs out or closes tab
       window.addEventListener('beforeunload', (e) => {
+        if (window.__sdsFreshResetting) return;
         persistState();
         const hasUnsaved = state.uploadedFiles.some((f) => !f.archived && f.modified && !f._savedToDisk);
         if (hasUnsaved) { e.preventDefault(); e.returnValue = ''; }
@@ -7506,7 +7586,13 @@
             const cs = String(obj.dict.get(PDFName.of('ColorSpace')) || '');
             const bpc = String(obj.dict.get(PDFName.of('BitsPerComponent')) || '');
             const flt = String(obj.dict.get(PDFName.of('Filter')) || '');
-            const key = len + '|' + w + '|' + h + '|' + cs + '|' + bpc + '|' + flt + '|' + h1;
+            const dec = String(obj.dict.get(PDFName.of('Decode')) || '');
+            const dp = String(obj.dict.get(PDFName.of('DecodeParms')) || '');
+            const im = String(obj.dict.get(PDFName.of('ImageMask')) || '');
+            const ct = String(obj.dict.get(PDFName.of('ColorTransform')) || '');
+            const interp = String(obj.dict.get(PDFName.of('Interpolate')) || '');
+            const intent = String(obj.dict.get(PDFName.of('Intent')) || '');
+            const key = len + '|' + w + '|' + h + '|' + cs + '|' + bpc + '|' + flt + '|' + dec + '|' + dp + '|' + im + '|' + ct + '|' + interp + '|' + intent + '|' + h1;
             const prev = seen.get(key);
             if (prev) {
               // Exact byte-for-byte verification to guarantee zero hash collisions
@@ -7528,23 +7614,54 @@
           }
 
           if (refRemap.size > 0) {
+            const remappedSet = new Set();
+            const rewriteXObjDict = (xobj) => {
+              const xobjDict = xobj instanceof PDFRef ? ctx.lookup(xobj) : xobj;
+              if (!(xobjDict instanceof PDFDict)) return;
+              const keys = xobjDict.keys();
+              for (let k = 0; k < keys.length; k++) {
+                const v = xobjDict.get(keys[k]);
+                if (v instanceof PDFRef && refRemap.has(v.toString())) {
+                  xobjDict.set(keys[k], refRemap.get(v.toString()));
+                  remappedSet.add(v.toString());
+                }
+              }
+            };
             for (let i = 0; i < entries.length; i++) {
               const [, obj] = entries[i];
               const dict = (obj instanceof PDFDict) ? obj : (obj && obj.dict instanceof PDFDict ? obj.dict : null);
               if (!dict) continue;
               const xobj = dict.get(PDFName.of('XObject'));
-              const xobjDict = xobj instanceof PDFRef ? ctx.lookup(xobj) : xobj;
-              if (xobjDict instanceof PDFDict) {
-                const keys = xobjDict.keys();
-                for (let k = 0; k < keys.length; k++) {
-                  const v = xobjDict.get(keys[k]);
-                  if (v instanceof PDFRef && refRemap.has(v.toString())) {
-                    xobjDict.set(keys[k], refRemap.get(v.toString()));
-                  }
-                }
+              if (xobj) rewriteXObjDict(xobj);
+              const res = dict.get(PDFName.of('Resources'));
+              const resDict = res instanceof PDFRef ? ctx.lookup(res) : res;
+              if (resDict instanceof PDFDict) {
+                const resXobj = resDict.get(PDFName.of('XObject'));
+                if (resXobj) rewriteXObjDict(resXobj);
               }
             }
+            // Verify zero remaining references to a duplicate before deleting it from context
+            const stillReferenced = new Set();
+            const scanVal = (val, depth) => {
+              if (!val || depth > 6) return;
+              if (val instanceof PDFRef) {
+                const s = val.toString();
+                if (refRemap.has(s)) stillReferenced.add(s);
+              } else if (val instanceof PDFDict) {
+                const ks = val.keys();
+                for (let k = 0; k < ks.length; k++) scanVal(val.get(ks[k]), depth + 1);
+              } else if (Array.isArray(val.array)) {
+                for (let k = 0; k < val.array.length; k++) scanVal(val.array[k], depth + 1);
+              }
+            };
+            for (let i = 0; i < entries.length; i++) {
+              const [r, obj] = entries[i];
+              if (refRemap.has(r.toString())) continue;
+              const dict = (obj instanceof PDFDict) ? obj : (obj && obj.dict instanceof PDFDict ? obj.dict : null);
+              if (dict) scanVal(dict, 0);
+            }
             for (const [dupStr] of refRemap) {
+              if (!remappedSet.has(dupStr) || stillReferenced.has(dupStr)) continue;
               for (let i = 0; i < entries.length; i++) {
                 if (entries[i][0].toString() === dupStr) {
                   try { ctx.delete(entries[i][0]); } catch (_) {}
@@ -7653,10 +7770,16 @@
           if (!obj || !obj.dict || !obj.contents || !(obj.contents instanceof Uint8Array)) continue;
           const sub = obj.dict.get(PDFName.of('Subtype'));
           if (!sub || sub.toString() !== '/Image') continue;
-          if (obj.dict.has(PDFName.of('ImageMask')) || obj.dict.has(PDFName.of('SMask')) || obj.dict.has(PDFName.of('Mask'))) continue;
+          const imVal = obj.dict.get(PDFName.of('ImageMask'));
+          const isImgMask = imVal && (imVal.asBoolean ? imVal.asBoolean() : String(imVal) === 'true');
+          if (isImgMask || obj.dict.has(PDFName.of('SMask')) || obj.dict.has(PDFName.of('Mask'))) continue;
+          if (obj.dict.has(PDFName.of('Decode')) || obj.dict.has(PDFName.of('ColorTransform'))) continue;
+          const csVal = obj.dict.get(PDFName.of('ColorSpace'));
+          const csStr = csVal ? csVal.toString() : '';
+          if (csStr && csStr !== '/DeviceRGB' && csStr !== '/DeviceGray') continue;
           const flt = obj.dict.get(PDFName.of('Filter'));
-          const fltStr = flt ? flt.toString() : '';
-          if (fltStr === '/DCTDecode' && obj.contents.length >= 8192) {
+          const fltStr = flt ? flt.toString().replace(/\s+/g, '') : '';
+          if ((fltStr === '/DCTDecode' || fltStr === '[/DCTDecode]') && obj.contents.length >= 8192) {
             imgTargets.push([ref, obj]);
           }
         }
@@ -8030,6 +8153,7 @@
         try {
           let outBytes = null;
           let summaryDetail = '';
+          let alreadyUnderTarget = false;
 
           if (cfg.method === 'lossless') {
             compressEls.progressText.textContent = 'Optimizing PDF object streams & stripping bloat...';
@@ -8066,6 +8190,7 @@
               } catch (_) {
                 outBytes = state.pdfBytes.slice();
               }
+              alreadyUnderTarget = true;
               compressEls.progressBar.style.width = '100%';
               summaryDetail = 'Already under target (' + targetVal + ' ' + cfg.targetUnit + ') — skipped rasterization to preserve crisp vector text.';
             } else {
@@ -8252,7 +8377,7 @@
           }
 
           // TRUE Smart Size Guard: NEVER return a larger PDF when sizeGuard is ON and full document is selected
-          if (state.pdfBytes && cfg.sizeGuard && isFullDoc && outBytes.length >= origLen) {
+          if (state.pdfBytes && cfg.sizeGuard && isFullDoc && !alreadyUnderTarget && outBytes.length >= origLen) {
             preventedBloatLen = Math.max(preventedBloatLen, outBytes.length);
             outBytes = state.pdfBytes.slice();
             keptOriginalByGuard = true;
@@ -10779,7 +10904,7 @@
                 const a = document.createElement('a');
                 a.href = dataUrl;
                 a.download = baseName + '_page_' + pno + '.' + fmt;
-                a.click();
+                window.__sdsClickAnchor(a);
               }
             } finally {
               c.width = 0; c.height = 0;
@@ -11219,6 +11344,9 @@
             const specs = a.pages.map(Number).filter((p) => p >= 1 && p <= state.totalPages).map((p) => ({ srcPage: p, rotation: 0 }));
             if (specs.length) {
               await loadBytesIntoEditor(await buildOrganizedPdfBytes(specs), '_extracted');
+              _aiOrigBytes = null;
+              _aiOrigTotalPages = 0;
+              _aiBatchArchived = false;
               ranLocal++;
             }
           } else if (a.tool === 'rotate_pages') {
@@ -13091,6 +13219,7 @@
       }
 
       async function flushTempBackupMeta() {
+        if (window.__sdsFreshResetting) return;
         try {
           saveActiveFileWorkspace();
           const db = await openTempBackupDb();
@@ -13128,6 +13257,7 @@
       }
 
       function scheduleTempBackupMeta() {
+        if (window.__sdsFreshResetting) return;
         if (_metaSaveTimer) clearTimeout(_metaSaveTimer);
         _metaSaveTimer = setTimeout(flushTempBackupMeta, 400);
       }
@@ -13645,6 +13775,7 @@
         <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
         <input id="cmdPaletteInput" type="text" placeholder="Type a command, tool, page #, or open file..." class="flex-1 text-xs text-slate-900 focus:outline-none select-text" />
         <kbd class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-mono">ESC</kbd>
+        <button type="button" id="cmdPaletteCloseBtn" aria-label="Close Command Palette" onclick="document.getElementById('cmdPaletteModal')?.classList.add('hidden')" class="text-slate-500 hover:text-slate-900 text-lg leading-none px-2">&times;</button>
       </div>
       <div id="cmdPaletteList" class="max-h-72 overflow-y-auto divide-y divide-slate-100"></div>
     </div>
@@ -15473,6 +15604,7 @@
               if (raw === '✓' || raw === '✗') {
                 const baseB = await getWorkingPdfBytesOrBuildDemo();
                 const sDoc = await PDFLib.PDFDocument.load(baseB, { ignoreEncryption: true });
+                if (sDoc.isEncrypted) { showToast('Cannot stamp an encrypted PDF.'); return; }
                 const pg = sDoc.getPage(clampPage(state.currentPage || 1) - 1);
                 const pr = pctRectToPdfRect(pg, 42, yOff, 5, 4);
                 const col = raw === '✓' ? PDFLib.rgb(0.05, 0.58, 0.34) : PDFLib.rgb(0.84, 0.14, 0.22);
@@ -15768,7 +15900,7 @@
             { label: 'Pro Studio: True Permanent Redaction', run: () => openPowerStudio('redact') },
             { label: 'Pro Studio: Saved Presets & Stamps', run: () => openPowerStudio('presets') },
             { label: 'Pro Studio: Google Drive Quick-Sync & RAM', run: () => openPowerStudio('sync') },
-            { label: 'Open PDF Tools (11 Tabs)', run: () => byId('pdfToolsTopBtn')?.click() },
+            { label: 'Open PDF Tools (12 Tabs)', run: () => byId('pdfToolsTopBtn')?.click() },
             { label: 'Open Compress PDF Studio', run: () => byId('compressPdfTopBtn')?.click() },
             { label: 'Open AI Command / Gemini Chat', run: () => byId('aiCommandTopBtn')?.click() },
             { label: 'Open Google Drive Studio', run: () => byId('googleDriveTopBtn')?.click() },
@@ -17345,8 +17477,9 @@
                 lastGoodBytes = testBytes;
               }
               if (outFiles.length >= 25) {
-                if (statusEl) statusEl.textContent = 'Stopped at 25 parts to protect browser RAM.';
-                break;
+                if (statusEl) statusEl.textContent = 'Stopped at 25 parts to protect browser RAM — remaining pages were not exported. Increase Max MB per part.';
+                B.showToast('Split reached 25-part RAM cap; increase Max MB to include all pages.');
+                return;
               }
             }
             if (chunkIndices.length && lastGoodBytes && outFiles.length < 25) {
@@ -17397,6 +17530,7 @@
             }
           }
 
+          let zipDownloaded = false;
           if (wantZip && window.JSZip && outFiles.length) {
             const zip = new window.JSZip();
             for (const f of outFiles) {
@@ -17405,11 +17539,12 @@
             const zipBlob = await zip.generateAsync({ type: 'blob' });
             if (typeof B.triggerBlobDownload === 'function') {
               B.triggerBlobDownload(zipBlob, base + '_split_' + outFiles.length + 'parts.zip');
+              zipDownloaded = true;
             }
           }
           await B.addUploadedPdfFiles(outFiles, false);
           if (statusEl) statusEl.textContent = 'Split into ' + outFiles.length + ' PDFs and added to File Manager.';
-          B.showToast('Split into ' + outFiles.length + ' PDFs' + (wantZip ? ' (+ ZIP downloaded)!' : '!'));
+          B.showToast('Split into ' + outFiles.length + ' PDFs' + (zipDownloaded ? ' (+ ZIP downloaded)!' : (wantZip ? ' (ZIP library offline — added to File Manager)!' : '!')));
           closeModalWithFocus(synModal);
         } catch (err) {
           if (statusEl) statusEl.textContent = 'Split error: ' + (err && err.message ? err.message : String(err));
@@ -18270,7 +18405,7 @@
       }
 
       function sanitizeCssDecl(styleText) {
-        const allow = new Set(['text-align', 'font-weight', 'font-style', 'text-decoration', 'color', 'background-color', 'font-size', 'line-height', 'width']);
+        const allow = new Set(['text-align', 'font-weight', 'font-style', 'text-decoration', 'color', 'background-color', 'background', 'font-family', 'font-size', 'line-height', 'width']);
         return String(styleText || '').split(';').map((part) => {
           const colon = part.indexOf(':');
           if (colon === -1) return '';
@@ -18331,7 +18466,7 @@
                 node.setAttribute('id', val);
               } else if (name.startsWith('data-s8-') || name.startsWith('data-s9-')) {
                 node.setAttribute(name, val.slice(0, 512));
-              } else if (!['class','target','rel','alt','title','contenteditable','data-callout','colspan','rowspan'].includes(name)) {
+              } else if (!['class','target','rel','alt','title','contenteditable','data-callout','colspan','rowspan','data-rev-id','data-author','data-fn-id','data-chip','data-bm-id'].includes(name)) {
                 node.removeAttribute(attr.name);
               }
             });
@@ -18575,7 +18710,9 @@
             tx.oncomplete = () => res();
             tx.onerror = () => rej(tx.error);
           });
-        } catch (_) {}
+        } catch (_) {
+          try { localStorage.setItem('sds_word_fallback_docs', JSON.stringify(state.docs)); } catch (__) {}
+        }
       }
       async function deleteDocFromDb(id) {
         try {
@@ -18609,9 +18746,13 @@
             const tx = db.transaction(STORE, 'readonly');
             const req = tx.objectStore(STORE).getAll();
             req.onsuccess = () => res(Array.isArray(req.result) ? req.result : []);
-            req.onerror = () => res([]);
+            req.onerror = () => {
+              try { const raw = localStorage.getItem('sds_word_fallback_docs'); res(raw ? JSON.parse(raw) : []); } catch (__) { res([]); }
+            };
           });
-        } catch (_) { return []; }
+        } catch (_) {
+          try { const raw = localStorage.getItem('sds_word_fallback_docs'); return raw ? JSON.parse(raw) : []; } catch (__) { return []; }
+        }
       }
 
       const state = {
@@ -18737,6 +18878,7 @@
       }
 
       function scheduleAutoSave() {
+        if (window.__sdsFreshResetting) return;
         const doc = getActiveDoc(), editor = byId('s3WordEditor');
         if (!doc || !editor) return;
         doc.html = editor.innerHTML;
@@ -18745,14 +18887,18 @@
         if (st) st.textContent = 'Saving…';
         clearTimeout(state.saveTimer);
         state.saveTimer = setTimeout(async () => {
+          if (window.__sdsFreshResetting) return;
           await saveDocToDb(doc);
           if (st) st.textContent = 'Saved just now';
         }, 400);
       }
 
+      function stripFindMarksFromHtml(rawHtml) {
+        return String(rawHtml || '').replace(/<mark\b[^>]*class="[^"]*s3-find-hit[^"]*"[^>]*>([\s\S]*?)<\/mark>/gi, '$1');
+      }
       function pushHistorySnapshot() {
         const editor = byId('s3WordEditor');
-        if (editor) state.history.push(editor.innerHTML);
+        if (editor) state.history.push(stripFindMarksFromHtml(editor.innerHTML));
       }
 
       function switchDoc(docId) {
@@ -18798,7 +18944,29 @@
         const editor = byId('s3WordEditor');
         if (!editor) return;
         editor.focus();
-        try { document.execCommand('insertHTML', false, htmlFrag); } catch (_) {}
+        try {
+          const sel = window.getSelection();
+          if (sel && sel.rangeCount) {
+            const anc = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+            const fig = anc && anc.closest ? anc.closest('figure.w-img-wrap') : null;
+            if (fig && fig.parentNode) {
+              fig.insertAdjacentHTML('afterend', htmlFrag);
+              pushHistorySnapshot(); refreshStatsAndOutline(); scheduleAutoSave();
+              return;
+            }
+            if (editor.lastElementChild && editor.lastElementChild.tagName === 'FIGURE' && sel.isCollapsed) {
+              editor.lastElementChild.insertAdjacentHTML('afterend', htmlFrag);
+              pushHistorySnapshot(); refreshStatsAndOutline(); scheduleAutoSave();
+              return;
+            }
+          }
+          document.execCommand('insertHTML', false, htmlFrag);
+          editor.querySelectorAll('figure.w-img-wrap > .w-checklist-item, figure.w-img-wrap > .w-callout, figure.w-img-wrap > .w-page-break').forEach((child) => {
+            const f = child.closest('figure.w-img-wrap');
+            const host = (f && f.parentElement && f.parentElement.tagName === 'P') ? f.parentElement : f;
+            if (host && host.parentNode) host.insertAdjacentElement('afterend', child);
+          });
+        } catch (_) {}
         pushHistorySnapshot();
         refreshStatsAndOutline();
         scheduleAutoSave();
@@ -19061,8 +19229,8 @@
       bindClick('s3PagelessToggleBtn', () => byId('s3WordWorkspace')?.classList.toggle('s3-pageless'));
       bindClick('s3FocusToggleBtn', () => byId('s3WordWorkspace')?.classList.toggle('s3-focus-mode'));
       if (byId('s3ZoomSelect')) byId('s3ZoomSelect').addEventListener('change', (e) => { const p = byId('s3WordPaper'); if (p) p.style.transform = 'scale(' + e.target.value + ')'; });
-      bindClick('s3UndoBtn', () => { const prev = state.history.undo(); if (prev !== null && byId('s3WordEditor')) { byId('s3WordEditor').innerHTML = prev; refreshStatsAndOutline(); scheduleAutoSave(); } });
-      bindClick('s3RedoBtn', () => { const next = state.history.redo(); if (next !== null && byId('s3WordEditor')) { byId('s3WordEditor').innerHTML = next; refreshStatsAndOutline(); scheduleAutoSave(); } });
+      bindClick('s3UndoBtn', () => { const prev = state.history.undo(); if (prev !== null && byId('s3WordEditor')) { byId('s3WordEditor').innerHTML = stripFindMarksFromHtml(prev); clearFindHighlights(); refreshStatsAndOutline(); scheduleAutoSave(); } });
+      bindClick('s3RedoBtn', () => { const next = state.history.redo(); if (next !== null && byId('s3WordEditor')) { byId('s3WordEditor').innerHTML = stripFindMarksFromHtml(next); clearFindHighlights(); refreshStatsAndOutline(); scheduleAutoSave(); } });
 
       const fpBtn = byId('s3FmtPainterBtn');
       if (fpBtn) {
@@ -19197,7 +19365,12 @@
         pushHistorySnapshot(); scheduleAutoSave();
       });
 
-      bindClick('s3FindBtn', () => { byId('s3WordFindBar')?.classList.toggle('hidden'); byId('s3FindInput')?.focus(); });
+      bindClick('s3FindBtn', () => {
+        const bar = byId('s3WordFindBar');
+        if (!bar) return;
+        bar.classList.toggle('hidden');
+        if (!bar.classList.contains('hidden')) byId('s3FindInput')?.focus();
+      });
       bindClick('s3FindCloseBtn', () => { clearFindHighlights(); byId('s3WordFindBar')?.classList.add('hidden'); });
       ['s3FindInput', 's3FindCase', 's3FindWord', 's3FindRegex'].forEach((id) => { const el = byId(id); if (el) el.addEventListener(id === 's3FindInput' ? 'input' : 'change', runFindHighlight); });
       bindClick('s3FindNextBtn', () => { if (!state.findHits.length) return; state.findIdx = (state.findIdx + 1) % state.findHits.length; updateActiveFindHit(); });
@@ -19206,9 +19379,12 @@
         if (state.findIdx < 0 || !state.findHits[state.findIdx]) return;
         const prevIdx = state.findIdx;
         state.findHits[state.findIdx].replaceWith(document.createTextNode(byId('s3ReplaceInput')?.value || ''));
-        pushHistorySnapshot(); runFindHighlight();
+        clearFindHighlights();
+        pushHistorySnapshot();
+        refreshStatsAndOutline();
+        scheduleAutoSave();
+        runFindHighlight();
         if (state.findHits.length) { state.findIdx = Math.min(prevIdx, state.findHits.length - 1); updateActiveFindHit(); }
-        refreshStatsAndOutline(); scheduleAutoSave();
       });
       bindClick('s3ReplaceAllBtn', () => {
         if (!state.findHits.length) return;
@@ -19321,7 +19497,7 @@
       bindClick('s3MdDownloadBtn', () => {
         const doc = getActiveDoc(), blob = new Blob([byId('s3MdTextarea').value], { type: 'text/markdown;charset=utf-8' });
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-        a.download = ((doc && doc.title ? doc.title : 'document').replace(/[^a-zA-Z0-9_-]+/g, '_')) + '.md'; a.click();
+        a.download = ((doc && doc.title ? doc.title : 'document').replace(/[^a-zA-Z0-9_-]+/g, '_')) + '.md'; window.__sdsClickAnchor(a);
         setTimeout(() => URL.revokeObjectURL(a.href), 30000);
       });
 
@@ -19561,7 +19737,23 @@
         const s3 = window.__sdsV6S3 || {};
         const validateUrl = s3.validateSafeUrl || ((u) => (/^https?:\/\//i.test(u) ? u : ''));
         const rels = [];
+        const mediaFiles = [];
+        const imgExts = new Set();
+        let imgSeq = 1;
         let relId = 2;
+        const addImageRel = (dataUrl) => {
+          const m = String(dataUrl || '').match(/^data:image\/(png|jpe?g|gif|webp);base64,([A-Za-z0-9+/=\s]+)$/i);
+          if (!m) return null;
+          let ext = m[1].toLowerCase();
+          if (ext === 'jpeg') ext = 'jpg';
+          const b64 = m[2].replace(/\s+/g, '');
+          const fname = 'image' + (imgSeq++) + '.' + ext;
+          const id = 'rId' + (relId++);
+          mediaFiles.push({ path: 'word/media/' + fname, base64: b64 });
+          imgExts.add(ext);
+          rels.push({ id, type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image', target: 'media/' + fname });
+          return { id, num: imgSeq - 1 };
+        };
         const addLinkRel = (rawUrl) => {
           const safe = validateUrl(rawUrl);
           if (!safe) return '';
@@ -19592,6 +19784,22 @@
         const bodyXml = safeBlocks.map((b) => {
           if (b.type === 'pagebreak') return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
           if (b.type === 'hr') return '<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="CBD5E1"/></w:pBdr></w:pPr></w:p>';
+          if (b.type === 'image' && b.dataUrl) {
+            const imgRef = addImageRel(b.dataUrl);
+            if (imgRef) {
+              const cx = Math.max(914400, Math.min(5486400, Math.round((Number(b.wPx) || 420) * 9525)));
+              const cy = Math.max(914400, Math.min(6858000, Math.round((Number(b.hPx) || 320) * 9525)));
+              const altEsc = xmlEscape(b.alt || 'Image ' + imgRef.num);
+              return '<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">' +
+                '<wp:extent cx="' + cx + '" cy="' + cy + '"/>' +
+                '<wp:docPr id="' + imgRef.num + '" name="Picture ' + imgRef.num + '" descr="' + altEsc + '"/>' +
+                '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+                '<pic:pic><pic:nvPicPr><pic:cNvPr id="' + imgRef.num + '" name="Picture ' + imgRef.num + '"/><pic:cNvPicPr/></pic:nvPicPr>' +
+                '<pic:blipFill><a:blip r:embed="' + imgRef.id + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
+                '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>' +
+                '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+            }
+          }
           if (b.type === 'table') {
             const rowsXml = (b.rows || []).map((row, ri) => {
               const cellsXml = row.map((cell) => {
@@ -19647,7 +19855,7 @@
           footerTokensToXml(meta.footerText || '') + '</w:p></w:ftr>';
 
         const documentXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-          '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+          '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
           '<w:body>' + bodyXml +
           '<w:sectPr><w:headerReference w:type="default" r:id="' + headerRid + '"/><w:footerReference w:type="default" r:id="' + footerRid + '"/></w:sectPr>' +
           '</w:body></w:document>';
@@ -19660,6 +19868,7 @@
 
         const stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
           '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+          '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
           '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:rPr><w:b/><w:sz w:val="44"/></w:rPr></w:style>' +
           '<w:style w:type="paragraph" w:styleId="Subtitle"><w:name w:val="Subtitle"/><w:rPr><w:color w:val="64748B"/><w:sz w:val="26"/></w:rPr></w:style>' +
           '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:rPr><w:b/><w:sz w:val="36"/></w:rPr></w:style>' +
@@ -19674,6 +19883,7 @@
           '<Default Extension="xml" ContentType="application/xml"/>' +
           '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
           '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+          Array.from(imgExts).map((ex) => '<Default Extension="' + ex + '" ContentType="image/' + (ex === 'jpg' ? 'jpeg' : ex) + '"/>').join('') +
           '<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>' +
           '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' +
           '</Types>';
@@ -19683,7 +19893,7 @@
           '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
           '</Relationships>';
 
-        return { documentXml, relsXml, stylesXml, headerXml, footerXml, contentTypesXml, rootRelsXml };
+        return { documentXml, relsXml, stylesXml, headerXml, footerXml, contentTypesXml, rootRelsXml, mediaFiles };
       }
 
       function normalizeMediaTarget(t) {
@@ -19791,6 +20001,11 @@
               if (styleVal === 'title') return '<div class="w-title"' + alignStyle + '>' + inner + '</div>';
               if (styleVal === 'subtitle') return '<div class="w-subtitle"' + alignStyle + '>' + inner + '</div>';
               if (styleVal.includes('quote')) return '<blockquote' + alignStyle + '>' + inner + '</blockquote>';
+              const numPr = pPr ? pPr.getElementsByTagName('w:numPr')[0] : null;
+              if (numPr || styleVal.includes('listbullet') || styleVal.includes('listnumber') || styleVal.includes('listparagraph')) {
+                const isOrd = styleVal.includes('number');
+                return { __list: isOrd ? 'ol' : 'ul', html: '<li' + alignStyle + '>' + inner + '</li>' };
+              }
               return '<p' + alignStyle + '>' + inner + '</p>';
             };
             const renderTbl = (tblEl) => {
@@ -19819,12 +20034,21 @@
               return out + '</tbody></table>';
             };
             const outBlocks = [];
+            let openListTag = null;
+            const closeList = () => { if (openListTag) { outBlocks.push('</' + openListTag + '>'); openListTag = null; } };
             Array.from(bodyEl.childNodes).forEach((ch) => {
               if (ch.nodeType !== 1) return;
               const ln = localName(ch);
-              if (ln === 'p') { const h = renderPara(ch); if (h) outBlocks.push(h); }
-              else if (ln === 'tbl') outBlocks.push(renderTbl(ch));
+              if (ln === 'p') {
+                const h = renderPara(ch);
+                if (!h) return;
+                if (typeof h === 'object' && h.__list) {
+                  if (openListTag !== h.__list) { closeList(); openListTag = h.__list; outBlocks.push('<' + openListTag + '>'); }
+                  outBlocks.push(h.html);
+                } else { closeList(); outBlocks.push(h); }
+              } else if (ln === 'tbl') { closeList(); outBlocks.push(renderTbl(ch)); }
             });
+            closeList();
             const joined = outBlocks.join('\n') || '<p><br></p>';
             return typeof s3.sanitizeWordHtml === 'function' ? s3.sanitizeWordHtml(joined) : joined;
           }
@@ -19961,6 +20185,27 @@
           const tag = node.tagName.toUpperCase();
           if (node.classList && node.classList.contains('w-page-break')) { blocks.push({ type: 'pagebreak' }); return; }
           if (tag === 'HR') { blocks.push({ type: 'hr' }); return; }
+          if (tag === 'IMG' || tag === 'FIGURE') {
+            const imgEl = tag === 'IMG' ? node : node.querySelector('img');
+            if (imgEl && imgEl.getAttribute('src') && /^data:image\//i.test(imgEl.getAttribute('src'))) {
+              const natW = imgEl.naturalWidth || imgEl.width || 420;
+              const natH = imgEl.naturalHeight || imgEl.height || 320;
+              const scale = natW > 480 ? (480 / natW) : 1;
+              blocks.push({ type: 'image', dataUrl: imgEl.getAttribute('src'), wPx: Math.round(natW * scale), hPx: Math.round(natH * scale), alt: imgEl.getAttribute('alt') || '' });
+              return;
+            }
+          }
+          if (node.querySelector && node.querySelector('img[src^="data:image/"]') && tag !== 'TABLE') {
+            const imgs = Array.from(node.querySelectorAll('img[src^="data:image/"]'));
+            imgs.forEach((imgEl) => {
+              const natW = imgEl.naturalWidth || imgEl.width || 420;
+              const natH = imgEl.naturalHeight || imgEl.height || 320;
+              const scale = natW > 480 ? (480 / natW) : 1;
+              blocks.push({ type: 'image', dataUrl: imgEl.getAttribute('src'), wPx: Math.round(natW * scale), hPx: Math.round(natH * scale), alt: imgEl.getAttribute('alt') || '' });
+            });
+            const remRuns = extractRuns(node).filter((r) => String(r.text || '').trim());
+            if (!remRuns.length) return;
+          }
           if (tag === 'TABLE') {
             const directRows = Array.from(node.rows || []).filter((tr) => tr.closest('table') === node);
             const rows = directRows.map((tr) =>
@@ -20291,11 +20536,12 @@
         zip.file('word/styles.xml', pkg.stylesXml);
         zip.file('word/header1.xml', pkg.headerXml);
         zip.file('word/footer1.xml', pkg.footerXml);
+        (pkg.mediaFiles || []).forEach((mf) => zip.file(mf.path, mf.base64, { base64: true }));
         const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = ((doc.title || 'document').replace(/[^a-zA-Z0-9_-]+/g, '_')) + '.docx';
-        a.click();
+        window.__sdsClickAnchor(a);
         setTimeout(() => URL.revokeObjectURL(a.href), 30000);
       }
 
@@ -20398,6 +20644,7 @@
         { label: 'Word: Import .docx File', run: () => { window.__sdsV6S3?.setWorkspaceMode('word'); byId('s4ImportDocxBtn')?.click(); } },
         { label: 'Word: Export Active Doc as .docx', run: () => { window.__sdsV6S3?.setWorkspaceMode('word'); exportWordDocToDocx(); } },
         { label: 'PDF → Convert Active PDF to Word', run: extractActivePdfToWord },
+        { label: 'P2P Encrypted Collab (AES-GCM-256)', run: () => { if (typeof window.__sdsV75Open === 'function') window.__sdsV75Open(); } },
       ]);
 
       window.__sdsV6S4 = {
@@ -21910,11 +22157,12 @@
       }
 
       function scheduleSave() {
+        if (window.__sdsFreshResetting) return;
         const wb = activeWb();
         if (!wb) return;
         wb.updatedAt = Date.now();
         clearTimeout(S.saveTimer);
-        S.saveTimer = setTimeout(() => { dbPut(wb).catch(() => {}); }, 250);
+        S.saveTimer = setTimeout(() => { if (!window.__sdsFreshResetting) dbPut(wb).catch(() => {}); }, 250);
       }
 
       function recalcAndRender() {
@@ -22396,7 +22644,7 @@
             btn.type = 'button';
             btn.className = 's5-sheet-tab' + (sh.id === wb.activeSheetId ? ' is-active' : '');
             btn.textContent = sh.name;
-            btn.onclick = () => { wb.activeSheetId = sh.id; S.sel = { r1: 0, c1: 0, r2: 0, c2: 0 }; renderWorkbookControls(); recalcAndRender(); };
+            btn.onclick = () => { if (S.editing) commitInlineEditor(false); byId('s6DropdownOverlay')?.classList.add('hidden'); wb.activeSheetId = sh.id; S.sel = { r1: 0, c1: 0, r2: 0, c2: 0 }; renderWorkbookControls(); recalcAndRender(); };
             tabs.appendChild(btn);
           });
         }
@@ -22422,6 +22670,8 @@
       bind('s5ModeSheetBtn', () => window.__sdsV6S3?.setWorkspaceMode('sheet'));
 
       if (byId('s5WbSelect')) byId('s5WbSelect').addEventListener('change', (e) => {
+        if (S.editing) commitInlineEditor(false);
+        byId('s6DropdownOverlay')?.classList.add('hidden');
         S.activeWbId = e.target.value; S.undoStack = []; S.redoStack = [];
         S.sel = { r1: 0, c1: 0, r2: 0, c2: 0 };
         renderWorkbookControls(); recalcAndRender();
@@ -22526,6 +22776,8 @@
       bind('s5DelSheetBtn', async () => {
         const wb = activeWb(), sh = activeSheet(); if (!wb || !sh || wb.sheets.length <= 1) return;
         if (!(await window.__sdsDialog.confirm('Delete sheet "' + sh.name + '"?', 'Delete'))) return;
+        if (S.editing) commitInlineEditor(false);
+        byId('s6DropdownOverlay')?.classList.add('hidden');
         pushUndoSnapshot();
         wb.sheets = wb.sheets.filter((x) => x.id !== sh.id);
         wb.activeSheetId = wb.sheets[0].id;
@@ -22723,11 +22975,30 @@
           }
           const cell = e.target.closest ? e.target.closest('.s5-cell') : null;
           if (cell) {
+            const isBadge = Boolean(e.target.closest && e.target.closest('.s6-dd-badge'));
             if (S.editing) commitInlineEditor(0, 0);
             const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
+            const now = Date.now();
+            const isDblPtr = !e.shiftKey && Boolean(S._lastPtrCell && S._lastPtrCell.r === r && S._lastPtrCell.c === c && (now - S._lastPtrCell.t) <= 450);
             S._wasSameCell = (S.sel.r1 === r && S.sel.c1 === c && S.sel.r2 === r && S.sel.c2 === c);
             S._didDragSel = false;
             moveSelection(r, c, e.shiftKey);
+            if (isBadge || isDblPtr) {
+              S._lastPtrCell = null;
+              const shNow = activeSheet();
+              if (shNow && shNow.validations && shNow.validations[r + ',' + c] && window.__sdsOpenValDropdown) {
+                e.preventDefault();
+                window.__sdsOpenValDropdown(r, c);
+                return;
+              }
+              if (isDblPtr) {
+                e.preventDefault();
+                openInlineEditor();
+                return;
+              }
+            } else {
+              S._lastPtrCell = { r, c, t: now };
+            }
             S.draggingSel = (e.pointerType === 'mouse');
             const onUp = () => { S.draggingSel = false; window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); };
             window.addEventListener('pointerup', onUp);
@@ -22779,10 +23050,11 @@
             return;
           }
           const cell = e.target.closest ? e.target.closest('.s5-cell') : null;
-          if (cell) { moveSelection(Number(cell.dataset.r), Number(cell.dataset.c), false); openInlineEditor(); }
+          if (cell) { moveSelection(Number(cell.dataset.r), Number(cell.dataset.c), false); if (!S.editing) openInlineEditor(); }
         });
         scroller.addEventListener('keydown', (e) => {
           if (S.editing) return;
+          if (e.target && e.target.closest && e.target.closest('select, input, textarea')) return;
           const ctrl = e.ctrlKey || e.metaKey;
           const sh = activeSheet();
           if (ctrl && e.key.toLowerCase() === 'z') { e.preventDefault(); byId('s5UndoBtn')?.click(); return; }
@@ -23250,6 +23522,13 @@
           el.appendChild(dd);
         }
         if (sh.filters && sh.filters.enabled && r === 0) {
+          let maxDataCol = -1;
+          Object.keys(sh.cells || {}).forEach((ck) => {
+            if (!String(sh.cells[ck] || '').trim()) return;
+            const cc = Number(ck.split(',')[1]);
+            if (cc > maxDataCol) maxDataCol = cc;
+          });
+          if (maxDataCol >= 0 && c > maxDataCol) return;
           const btn = document.createElement('button');
           btn.type = 'button';
           const filtered = Array.isArray(sh.filters.rules && sh.filters.rules[String(c)]);
@@ -23307,9 +23586,23 @@
         const comp = (s5 && s5.getState().computed[sh.id]) || {};
         ensureSheetMeta(sh);
         const startR = hasHeader ? region.r1 + 1 : region.r1;
-        if (startR >= region.r2) return;
+        let endR = region.r2;
+        while (endR > startR) {
+          const firstVal = String(sh.cells[endR + ',' + region.c1] || '').trim();
+          let hasAggFormula = false;
+          for (let c = region.c1; c <= region.c2; c++) {
+            const raw = String(sh.cells[endR + ',' + c] || '');
+            if (/^=\s*(SUM|AVERAGE|AVG|COUNT|COUNTA|COUNTIF|SUBTOTAL|MIN|MAX)\s*\(/i.test(raw)) { hasAggFormula = true; break; }
+          }
+          if (/^(grand\s+)?total\b|^subtotal\b|^summary\b/i.test(firstVal) || hasAggFormula) {
+            endR--;
+          } else {
+            break;
+          }
+        }
+        if (startR >= endR) return;
         const rows = [];
-        for (let r = startR; r <= region.r2; r++) {
+        for (let r = startR; r <= endR; r++) {
           const snap = { origR: r, cells: {}, styles: {}, notes: {}, vals: {} };
           for (let c = region.c1; c <= region.c2; c++) {
             const k = r + ',' + c;
@@ -24186,30 +24479,63 @@
         byId('s6ValidationModal')?.classList.add('hidden');
         s5.scheduleSave(); s5.renderVirtualGrid();
       });
-      if (byId('s5GridScroll')) byId('s5GridScroll').addEventListener('click', (e) => {
+      function openValidationDropdownForCell(r, c) {
         const dd = byId('s6DropdownOverlay'), s5 = getS5(), sh = s5?.activeSheet();
-        if (!dd || !sh) return;
-        const cell = e.target.closest ? e.target.closest('.s5-cell') : null;
-        if (!cell) { dd.classList.add('hidden'); return; }
-        const r = Number(cell.dataset.r), c = Number(cell.dataset.c), k = r + ',' + c;
-        if (sh.validations && sh.validations[k]) {
-          const opts = resolveValidationOptions(sh, sh.validations[k]);
-          if (opts.length) {
-            const { colLeft, rowTop } = s5.computeOffsets(sh);
-            const scroller = byId('s5GridScroll');
-            dd.innerHTML = '<option value="">— Select —</option>' + opts.map((o) => `<option value="${xmlEsc(o)}">${xmlEsc(o)}</option>`).join('');
-            dd.value = sh.cells[k] || '';
-            dd.style.left = ((sh.freezeCol && c === 0 && scroller) ? scroller.scrollLeft + 48 : colLeft[c]) + 'px';
-            dd.style.top = ((sh.freezeRow && r === 0 && scroller) ? scroller.scrollTop + 26 : rowTop[r]) + 'px';
-            dd.style.width = s5.getColW(sh, c) + 'px'; dd.style.height = s5.getRowH(sh, r) + 'px';
-            dd.classList.remove('hidden');
-            dd.onchange = () => { s5.setCellValue(r, c, dd.value); dd.classList.add('hidden'); };
-            dd.onblur = () => dd.classList.add('hidden');
-            return;
+        if (!dd || !sh) return false;
+        const k = r + ',' + c;
+        if (!sh.validations || !sh.validations[k]) return false;
+        const opts = resolveValidationOptions(sh, sh.validations[k]);
+        if (!opts.length) return false;
+        const { colLeft, rowTop } = s5.computeOffsets(sh);
+        const scroller = byId('s5GridScroll');
+        dd.innerHTML = '<option value="">— Select —</option>' + opts.map((o) => `<option value="${xmlEsc(o)}">${xmlEsc(o)}</option>`).join('');
+        dd.value = sh.cells[k] || '';
+        dd.style.left = ((sh.freezeCol && c === 0 && scroller) ? scroller.scrollLeft + 48 : colLeft[c]) + 'px';
+        dd.style.top = ((sh.freezeRow && r === 0 && scroller) ? scroller.scrollTop + 26 : rowTop[r]) + 'px';
+        dd.style.width = Math.max(96, s5.getColW(sh, c)) + 'px';
+        dd.style.height = Math.max(28, s5.getRowH(sh, r)) + 'px';
+        dd.classList.remove('hidden');
+        dd.onchange = () => { s5.setCellValue(r, c, dd.value); dd.classList.add('hidden'); };
+        dd.onblur = () => dd.classList.add('hidden');
+        try { dd.focus(); } catch (_) {}
+        return true;
+      }
+      window.__sdsOpenValDropdown = openValidationDropdownForCell;
+      let _s6LastValTap = null;
+      if (byId('s5GridScroll')) {
+        byId('s5GridScroll').addEventListener('dblclick', (e) => {
+          const cell = e.target.closest ? e.target.closest('.s5-cell') : null;
+          if (!cell) return;
+          const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
+          if (openValidationDropdownForCell(r, c)) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
           }
-        }
-        dd.classList.add('hidden');
-      });
+        }, true);
+        byId('s5GridScroll').addEventListener('click', (e) => {
+          const dd = byId('s6DropdownOverlay'), s5 = getS5(), sh = s5?.activeSheet();
+          if (!dd || !sh) return;
+          if (e.target === dd) return;
+          if (e.shiftKey || (s5.S && s5.S._didDragSel)) { dd.classList.add('hidden'); _s6LastValTap = null; return; }
+          const isBadge = Boolean(e.target.closest && e.target.closest('.s6-dd-badge'));
+          const cell = e.target.closest ? e.target.closest('.s5-cell') : null;
+          if (!cell) { dd.classList.add('hidden'); _s6LastValTap = null; return; }
+          const r = Number(cell.dataset.r), c = Number(cell.dataset.c), k = r + ',' + c;
+          const now = Date.now();
+          const isDbl = isBadge || Boolean(_s6LastValTap && _s6LastValTap.r === r && _s6LastValTap.c === c && (now - _s6LastValTap.t) <= 450);
+          if (sh.validations && sh.validations[k]) {
+            if (!isDbl) {
+              _s6LastValTap = { r, c, t: now };
+              dd.classList.add('hidden');
+              return;
+            }
+            _s6LastValTap = null;
+            if (openValidationDropdownForCell(r, c)) return;
+          }
+          _s6LastValTap = null;
+          dd.classList.add('hidden');
+        });
+      }
 
       // Multi-Col Sort modal
       bind('s6SortBtn', () => {
@@ -25530,14 +25856,24 @@
     return stack.join('/').toLowerCase();
   }
 
-  function parseXfrm(block, scaleX, scaleY) {
+  function parseXfrm(block, scaleX, scaleY, spIdx, preserveAspect) {
     const offM = block.match(/<a:off\b[^>]*>/);
     const extM = block.match(/<a:ext\b[^>]*>/);
     const xfrmM = block.match(/<(?:a|p):xfrm\b[^>]*>/);
-    const x = offM ? Math.round(C.emuToPx(Number(extractAttr(offM[0], 'x')) || 0) * scaleX) : 80;
-    const y = offM ? Math.round(C.emuToPx(Number(extractAttr(offM[0], 'y')) || 0) * scaleY) : 80;
-    const w = extM ? Math.max(40, Math.round(C.emuToPx(Number(extractAttr(extM[0], 'cx')) || 2857500) * scaleX)) : 400;
-    const h = extM ? Math.max(24, Math.round(C.emuToPx(Number(extractAttr(extM[0], 'cy')) || 952500) * scaleY)) : 100;
+    const phM = block.match(/<p:ph\b[^>]*>/);
+    const phType = phM ? (extractAttr(phM[0], 'type') || '').toLowerCase() : '';
+    const idx = Number(spIdx) || 0;
+    let defX = 80, defY = 80 + idx * 140, defW = 1120, defH = 110;
+    if (phType === 'ctrtitle') { defX = 120; defY = 190; defW = 1040; defH = 120; }
+    else if (phType === 'title') { defX = 80; defY = 44; defW = 1120; defH = 96; }
+    else if (phType === 'subtitle') { defX = 160; defY = 340; defW = 960; defH = 96; }
+    else if (phType === 'body' || (phM && !phType)) { defX = 80; defY = 172; defW = 1120; defH = 460; }
+    const sx = preserveAspect ? Math.min(scaleX, scaleY) : scaleX;
+    const sy = preserveAspect ? Math.min(scaleX, scaleY) : scaleY;
+    const x = offM ? Math.round(C.emuToPx(Number(extractAttr(offM[0], 'x')) || 0) * scaleX) : defX;
+    const y = offM ? Math.round(C.emuToPx(Number(extractAttr(offM[0], 'y')) || 0) * scaleY) : defY;
+    const w = extM ? Math.max(40, Math.round(C.emuToPx(Number(extractAttr(extM[0], 'cx')) || 2857500) * sx)) : defW;
+    const h = extM ? Math.max(24, Math.round(C.emuToPx(Number(extractAttr(extM[0], 'cy')) || 952500) * sy)) : defH;
     const rotRaw = xfrmM ? Number(extractAttr(xfrmM[0], 'rot')) || 0 : 0;
     return { x, y, w, h, rot: Math.round(rotRaw / 60000) };
   }
@@ -25631,8 +25967,8 @@
 
       // Parse shapes & text boxes (<p:sp>)
       const spList = sXml.match(/<p:sp\b[\s\S]*?<\/p:sp>/g) || [];
-      spList.forEach((sp) => {
-        const geom = parseXfrm(sp, scaleX, scaleY);
+      spList.forEach((sp, spIdx) => {
+        const geom = parseXfrm(sp, scaleX, scaleY, spIdx, false);
         const txM = sp.match(/<p:txBody\b[\s\S]*?<\/p:txBody>/);
         const tx = txM ? parseParagraphsText(txM[0]) : { text: '', fontSize: 24, bold: false, italic: false, underline: false, color: '#0f172a', align: 'left' };
         const isTxBox = /txBox="1"/.test(sp);
@@ -25672,8 +26008,8 @@
 
       // Parse pictures (<p:pic>)
       const picList = sXml.match(/<p:pic\b[\s\S]*?<\/p:pic>/g) || [];
-      picList.forEach((pic) => {
-        const geom = parseXfrm(pic, scaleX, scaleY);
+      picList.forEach((pic, picIdx) => {
+        const geom = parseXfrm(pic, scaleX, scaleY, picIdx, true);
         const blipTagM = pic.match(/<a:blip\b[^>]*>/);
         const embedId = blipTagM ? extractAttr(blipTagM[0], 'r:embed') : '';
         if (embedId && sRels[embedId]) {
@@ -26118,11 +26454,12 @@
   }
 
   function scheduleSave() {
+    if (window.__sdsFreshResetting) return;
     const dk = activeDeck();
     if (!dk) return;
     dk.updatedAt = Date.now();
     clearTimeout(S.saveTimer);
-    S.saveTimer = setTimeout(() => { dbPut(dk); }, 350);
+    S.saveTimer = setTimeout(() => { if (!window.__sdsFreshResetting) dbPut(dk); }, 350);
   }
 
   function triggerDownload(blob, filename) {
@@ -26228,6 +26565,14 @@
             if (ev.key === 'Escape') {
               S.editingElId = null;
               renderAll();
+            }
+          });
+          box.addEventListener('blur', () => {
+            if (S.editingElId === el.id) {
+              el.text = box.innerText.replace(/\r\n/g, '\n');
+              S.editingElId = null;
+              scheduleSave();
+              setTimeout(() => { if (!S.editingElId) renderStageOnly(); }, 60);
             }
           });
           setTimeout(() => { try { box.focus(); } catch (_) {} }, 0);
@@ -26489,9 +26834,12 @@
         S.selectedElIds = [el.id];
       }
     }
+    const _alreadySoleSel = !ev.shiftKey && S.selectedElId === el.id && Array.isArray(S.selectedElIds) && S.selectedElIds.length === 1 && S.selectedElIds[0] === el.id && !S.editingElId;
     S.editingElId = null;
-    renderStageOnly();
-    syncToolbarState();
+    if (!_alreadySoleSel) {
+      renderStageOnly();
+      syncToolbarState();
+    }
 
     if (el.locked) return;
 
@@ -26536,7 +26884,7 @@
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
       clearGuides();
-      if (moved) { scheduleSave(); renderThumbRail(); }
+      if (moved) { _s7LastTap = { id: null, t: 0, x: 0, y: 0 }; scheduleSave(); renderThumbRail(); }
     };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
@@ -29192,7 +29540,7 @@
       window.__sdsV6S3?.setWorkspaceMode('pdf');
     } else {
       const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-      const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+      const a = document.createElement('a'); a.href = url; a.download = filename; window.__sdsClickAnchor(a);
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     }
   }
@@ -29236,6 +29584,10 @@
     ed.addEventListener('keydown', handleSmartInlineTyping);
     let fnSyncTimer = null;
     ed.addEventListener('input', () => {
+      if (ed.querySelector('[data-s8-formula]')) {
+        clearTimeout(ed._s8TblRecalcTimer);
+        ed._s8TblRecalcTimer = setTimeout(() => { try { recalcAllWordTableFormulas(); } catch (_) {} }, 120);
+      }
       if (!ed.querySelector('[data-s8-block="footnotes"]')) return;
       clearTimeout(fnSyncTimer);
       fnSyncTimer = setTimeout(renumberFootnotes, 250);
@@ -29413,14 +29765,14 @@
 
   // Intercept 3 Academic presets in #s3WordTemplateSelect
   if (byId('s3WordTemplateSelect')) {
-    byId('s3WordTemplateSelect').addEventListener('change', (e) => {
+    byId('s3WordTemplateSelect').addEventListener('change', async (e) => {
       const val = e.target.value;
       if (val === 'research' || val === 'legal_brief' || val === 'lab_report') {
         e.stopImmediatePropagation();
         const html = C.getAcademicPresetHtml(val);
         const titles = { research: 'Research Paper', legal_brief: 'Legal Brief', lab_report: 'Lab Report' };
         if (window.__sdsV6S3 && typeof window.__sdsV6S3.createAndOpenDoc === 'function') {
-          window.__sdsV6S3.createAndOpenDoc(titles[val] || 'Academic Doc', html);
+          await window.__sdsV6S3.createAndOpenDoc(titles[val] || 'Academic Doc', html);
         } else {
           const editor = getEditor();
           if (editor && html) editor.innerHTML = html;
@@ -30445,7 +30797,7 @@
       window.__sdsV6S3?.setWorkspaceMode('pdf');
     } else {
       const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-      const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+      const a = document.createElement('a'); a.href = url; a.download = filename; window.__sdsClickAnchor(a);
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     }
   }
@@ -30808,7 +31160,7 @@
       : ed.innerHTML;
     const blob = new Blob(['<!doctype html><meta charset="utf-8"><title>' + C.escHtml(activeWordTitle()) + '</title>' + safeSnapBody], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = activeWordTitle().replace(/[^\w\- ]+/g, '_') + '_backup.html'; a.click();
+    const a = document.createElement('a'); a.href = url; a.download = activeWordTitle().replace(/[^\w\- ]+/g, '_') + '_backup.html'; window.__sdsClickAnchor(a);
     setTimeout(() => URL.revokeObjectURL(url), 30000);
     toast('Downloaded local HTML backup snapshot');
   }
@@ -31037,7 +31389,7 @@
       const pattern = byId('s9MmFilenamePattern')?.value || 'Merged_{{Name}}.pdf';
       const res = await PDF.buildMailMergeBatchZipBlob(tpl, S.mergeRows, pattern, activeWordTitle());
       const url = URL.createObjectURL(res.blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'MailMerge_Batch_' + res.count + '_PDFs.zip'; a.click();
+      const a = document.createElement('a'); a.href = url; a.download = 'MailMerge_Batch_' + res.count + '_PDFs.zip'; window.__sdsClickAnchor(a);
       setTimeout(() => URL.revokeObjectURL(url), 30000);
       byId('s9MailMergeModal')?.classList.add('hidden');
       toast('Generated ' + res.count + ' merged PDFs in .zip');
@@ -33977,14 +34329,15 @@
         if (v !== '' && v != null) nonEmpty = true;
         rw.push(v == null ? '' : v);
       }
-      if (nonEmpty) rows.push(rw);
+      const firstCellStr = String(rw[0] ?? '').trim();
+      if (nonEmpty && !/^(grand\s+)?total\b|^subtotal\b/i.test(firstCellStr)) rows.push(rw);
     }
     return { headers, rows, maxC, maxR };
   }
 
   function renderPivotSelectorsAndKpis() {
     const wb = s5()?.activeWb?.();
-    const { headers } = getActiveTableData();
+    const { headers, rows } = getActiveTableData();
     const rowSel = byId('s11PivRowCol'), colSel = byId('s11PivColCol'), valSel = byId('s11PivValCol'), sortSel = byId('s11CsortCol');
     if (rowSel && colSel && valSel && sortSel) {
       [rowSel, valSel, sortSel].forEach((s) => { s.innerHTML = ''; });
@@ -33995,7 +34348,14 @@
         valSel.add(new Option(h, String(i)));
         sortSel.add(new Option(h, String(i)));
       });
-      if (headers.length > 1) valSel.selectedIndex = headers.length - 1;
+      if (headers.length > 1) {
+        let numIdx = headers.length - 1;
+        for (let ci = headers.length - 1; ci >= 1; ci--) {
+          const sampleVals = (rows || []).slice(0, 10).map((rw) => rw[ci]).filter((v) => v !== '' && v != null);
+          if (sampleVals.length && sampleVals.every((v) => Number.isFinite(Number(v)))) { numIdx = ci; break; }
+        }
+        valSel.selectedIndex = numIdx;
+      }
     }
     const kpi = byId('s11WbKpis');
     if (kpi && wb) {
@@ -34313,7 +34673,7 @@
   }
 
   // ===== Wire Events =====
-  bind('s11AnalyticsBtn', () => openAnalyticsModal('cond'));
+  bind('s11AnalyticsBtn', () => { openAnalyticsModal('cond'); try { renderPivotSelectorsAndKpis(); } catch (_) {} });
   bind('s11CloseBtn', () => byId('s11AnalyticsModal')?.classList.add('hidden'));
   document.querySelectorAll('.s11-tab-btn').forEach((b) => {
     b.addEventListener('click', () => switchTab(b.getAttribute('data-s11-tab')));
@@ -34340,7 +34700,7 @@
   bind('s11ChartDlSvgBtn', () => {
     if (!lastSvg) { toast('Generate a chart first'); return; }
     const url = URL.createObjectURL(new Blob([lastSvg], { type: 'image/svg+xml' }));
-    const a = document.createElement('a'); a.href = url; a.download = 'chart.svg'; a.click();
+    const a = document.createElement('a'); a.href = url; a.download = 'chart.svg'; window.__sdsClickAnchor(a);
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   });
   bind('s11DescStatsBtn', runDescriptiveStatsToSheet);
@@ -34384,8 +34744,8 @@
 (function (root) {
   'use strict';
 
-  const STAGE_W = 960;
-  const STAGE_H = 540;
+  const STAGE_W = 1280;
+  const STAGE_H = 720;
 
   // ---------- 1. Color & WCAG Contrast Engine ----------
   function normalizeHex(hex) {
@@ -36551,7 +36911,7 @@ Users: 80, 110, 145, 190</textarea>
           const a = document.createElement('a');
           a.href = url;
           a.download = (dk.title || 'presentation').replace(/[^\w.-]+/g, '_') + '_handout.pdf';
-          a.click();
+          window.__sdsClickAnchor(a);
           setTimeout(() => URL.revokeObjectURL(url), 30000);
           toast('Exported Lined Notes Handout PDF');
         } catch (err) {
@@ -36566,7 +36926,7 @@ Users: 80, 110, 145, 190</textarea>
         const a = document.createElement('a');
         a.href = url;
         a.download = (dk.title || 'presentation').replace(/[^\w.-]+/g, '_') + '_script.' + ext;
-        a.click();
+        window.__sdsClickAnchor(a);
         setTimeout(() => URL.revokeObjectURL(url), 30000);
         toast(`Exported speaker script (.${ext})`);
       };
@@ -38388,7 +38748,7 @@ Van der Waals real gas</textarea></label>
           const a = document.createElement('a');
           a.href = url;
           a.download = title.replace(/[^\w.-]+/g, '_') + '_archival.pdf';
-          a.click();
+          window.__sdsClickAnchor(a);
           setTimeout(() => URL.revokeObjectURL(url), 30000);
           closeS13Modal();
           toast('Exported Bleed/Crop PDF/A-1b document');
@@ -39499,7 +39859,7 @@ Van der Waals real gas</textarea></label>
       const a = document.createElement('a');
       a.href = url;
       a.download = 'word_h1_sections.zip';
-      a.click();
+      window.__sdsClickAnchor(a);
       setTimeout(() => URL.revokeObjectURL(url), 30000);
       toast(`Exported ${files.length} H1 section file pair(s) to ZIP`);
       return;
@@ -39682,7 +40042,7 @@ Van der Waals real gas</textarea></label>
       const a = document.createElement('a');
       a.href = url;
       a.download = downloadName || 'output.pdf';
-      a.click();
+      window.__sdsClickAnchor(a);
       setTimeout(() => URL.revokeObjectURL(url), 30000);
       toast(toastLabel + ' (downloaded)');
     }
@@ -39778,7 +40138,7 @@ Van der Waals real gas</textarea></label>
       const a = document.createElement('a');
       a.href = url;
       a.download = 'extracted_pdf_images.zip';
-      a.click();
+      window.__sdsClickAnchor(a);
       setTimeout(() => URL.revokeObjectURL(url), 30000);
       toast(`Extracted ${maxPages} page image(s) to ZIP`);
     } catch (err) { toast(err.message || String(err)); }
@@ -43429,7 +43789,7 @@ Van der Waals real gas</textarea></label>
   }
 
   function buildCertificateHtml(templateHtml, rowObj) {
-    const tpl = templateHtml || `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;background:#f8fafc;margin:0}.cert{width:840px;padding:48px;background:#fff;border:12px double #0072B2;text-align:center}h1{color:#0f172a;font-size:36px;margin:0}h2{color:#0072B2;font-size:30px;margin:20px 0}.meta{color:#475569;font-size:16px}</style></head><body><div class="cert"><h1>Certificate of Achievement</h1><p class="meta">Presented to</p><h2>{{Name}}</h2><p class="meta">For {{Award}} on {{Date}}</p></div></body></html>`;
+    const tpl = templateHtml || `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;min-height:100dvh;min-height:100dvh;background:#f8fafc;margin:0}.cert{width:840px;padding:48px;background:#fff;border:12px double #0072B2;text-align:center}h1{color:#0f172a;font-size:36px;margin:0}h2{color:#0072B2;font-size:30px;margin:20px 0}.meta{color:#475569;font-size:16px}</style></head><body><div class="cert"><h1>Certificate of Achievement</h1><p class="meta">Presented to</p><h2>{{Name}}</h2><p class="meta">For {{Award}} on {{Date}}</p></div></body></html>`;
     return tpl.replace(/\{\{\s*([A-Za-z0-9_ -]+?)\s*\}\}/g, (_, key) => {
       const k = key.trim().toLowerCase();
       for (const [rk, rv] of Object.entries(rowObj || {})) {
@@ -43751,7 +44111,7 @@ Van der Waals real gas</textarea></label>
     const a = document.createElement('a');
     a.href = url;
     a.download = filename;
-    a.click();
+    window.__sdsClickAnchor(a);
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
@@ -43762,6 +44122,8 @@ Van der Waals real gas</textarea></label>
   }
 
   function togglePresentCurtain(mode) {
+    // v8.0-r22: Unified with #s12PresentCurtain so B/W does not stack two curtains over the Exit HUD
+    return;
     const existing = byId('s17PresentCurtain');
     if (existing) {
       const sameMode = existing.dataset.mode === mode;
@@ -43772,7 +44134,7 @@ Van der Waals real gas</textarea></label>
     curtain.id = 's17PresentCurtain';
     curtain.dataset.mode = mode;
     curtain.style.cssText = [
-      'position:fixed', 'inset:0', 'z-index:999999', 'cursor:pointer',
+      'position:fixed', 'inset:0', 'z-index:99996', 'cursor:pointer',
       `background:${mode === 'whiteout' ? '#ffffff' : '#000000'}`,
     ].join(';');
     curtain.title = 'Click or press B / W / Esc to resume presentation';
@@ -44805,7 +45167,7 @@ Van der Waals real gas</textarea></label>
     prompt(title, defaultValue) {
       return new Promise((resolve) => {
         const ov = document.createElement('div');
-        ov.style.cssText = 'position:fixed;inset:0;z-index:99997;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:16px;';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:16px;';
         ov.innerHTML = '<div style="background:#fff;color:#0f172a;border-radius:12px;max-width:420px;width:100%;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,0.25);font-family:Inter,sans-serif;">' +
           '<div class="sds-dlg-t" style="font-size:13px;font-weight:700;margin-bottom:8px;"></div>' +
           '<input class="sds-dlg-i" type="text" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px;font-size:16px;margin-bottom:12px;" />' +
@@ -44832,7 +45194,7 @@ Van der Waals real gas</textarea></label>
       return new Promise((resolve) => {
         const dark = document.documentElement.classList.contains('dark') || document.body.classList.contains('dark');
         const ov = document.createElement('div');
-        ov.style.cssText = 'position:fixed;inset:0;z-index:99997;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:16px;';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:16px;';
         ov.innerHTML = '<div style="background:' + (dark ? '#1e293b' : '#fff') + ';color:' + (dark ? '#f8fafc' : '#0f172a') + ';border-radius:12px;max-width:420px;width:100%;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,0.3);font-family:Inter,sans-serif;">' +
           '<div class="sds-dlg-m" style="font-size:13px;font-weight:600;line-height:1.45;margin-bottom:14px;"></div>' +
           '<div style="display:flex;justify-content:flex-end;gap:8px;">' +
@@ -45236,7 +45598,8 @@ Van der Waals real gas</textarea></label>
       '<button type="button" data-cmd="underline" title="Underline"><u>U</u></button>' +
       '<button type="button" data-cmd="hilite" title="Highlight">Highlight</button>' +
       '<button type="button" data-cmd="tighten" title="Tighten selected copy">Tighten</button>';
-    bar.addEventListener('mousedown', (ev) => ev.preventDefault()); // keep text selection alive!
+      bar.addEventListener('mousedown', (ev) => ev.preventDefault());
+      bar.addEventListener('pointerdown', (ev) => { if (ev.pointerType !== 'mouse') ev.preventDefault(); });
     bar.addEventListener('click', (ev) => {
       const btn = ev.target.closest('button[data-cmd]');
       if (!btn) return;
@@ -45391,16 +45754,18 @@ Van der Waals real gas</textarea></label>
       }
       var dashIdx = tok.indexOf('-');
       if (dashIdx !== -1) {
-        var leftStr = tok.slice(0, dashIdx).trim();
-        var rightStr = tok.slice(dashIdx + 1).trim();
-        var start = leftStr === '' ? 1 : parseInt(leftStr, 10);
-        var end = (rightStr === '' || rightStr === 'end' || rightStr === 'last') ? total : parseInt(rightStr, 10);
-        if (!isFinite(start) || !isFinite(end) || start < 1 || end < 1) {
+        if (tok.indexOf('-', dashIdx + 1) !== -1) {
           errors.push('Invalid range "' + tok + '"');
           continue;
         }
-        start = Math.min(start, total);
-        end = Math.min(end, total);
+        var leftStr = tok.slice(0, dashIdx).trim();
+        var rightStr = tok.slice(dashIdx + 1).trim();
+        var start = leftStr === '' ? 1 : (/^\d+$/.test(leftStr) ? parseInt(leftStr, 10) : NaN);
+        var end = (rightStr === '' || rightStr === 'end' || rightStr === 'last') ? total : (/^\d+$/.test(rightStr) ? parseInt(rightStr, 10) : NaN);
+        if (!isFinite(start) || !isFinite(end) || start < 1 || end < 1 || start > total || end > total) {
+          errors.push('Range "' + tok + '" is out of bounds (1–' + total + ')');
+          continue;
+        }
         var step = start <= end ? 1 : -1;
         for (var k = start; step > 0 ? k <= end : k >= end; k += step) {
           if (!seen[k]) { seen[k] = true; out.push(k); }
@@ -45914,7 +46279,7 @@ Van der Waals real gas</textarea></label>
       freshBtn.style.touchAction = 'manipulation';
       freshBtn.addEventListener('click', async function () {
         if (freshBtn.dataset.sdsFreshRunning === '1') return;
-        var _br = window.__studioBridge || window.__sdsPdfBridge;
+        var _br = window.__studioBridge;
         var hasLoaded = false;
         try {
           if (_br && _br.state && (_br.state.pdfDoc || (_br.state.uploadedFiles && _br.state.uploadedFiles.length > 0))) hasLoaded = true;
@@ -45944,7 +46309,7 @@ Van der Waals real gas</textarea></label>
           var lsKeys = [];
           for (var li = 0; li < localStorage.length; li++) {
             var k = localStorage.key(li);
-            if (k && (k.indexOf('sds_pdf_toc_') === 0 || k.indexOf('sds_temp_') === 0 || k.indexOf('sds_draft_') === 0)) {
+            if (k && (k.indexOf('pdf_markup_studio_v2::') === 0 || k.indexOf('sds_pdf_toc_') === 0 || k.indexOf('sds_temp_') === 0 || k.indexOf('sds_draft_') === 0)) {
               lsKeys.push(k);
             }
           }
@@ -45987,7 +46352,9 @@ Van der Waals real gas</textarea></label>
             'sds_pdf_studio_recent_v1',
             'sds_word_docs_v1',
             'sds_v6_sheets_db',
-            'sds_s7_decks_v1'
+            'sds_s7_decks_v1',
+            'sds_s8_citations_v1',
+            'sds_s9_allowlist_v1'
           ];
           await Promise.race([
             Promise.all(workspaceDbs.map(clearAllStoresInDb)),
@@ -46137,9 +46504,7 @@ Van der Waals real gas</textarea></label>
     var ramBtn = document.getElementById('ramMeterBtn');
     if (ramBtn && !ramBtn.dataset.sdsR4Bound) {
       ramBtn.dataset.sdsR4Bound = '1';
-      ramBtn.addEventListener('click', function () {
-        if (typeof R4.freeRamNow === 'function') R4.freeRamNow();
-      });
+      // v8.0-r22: #ramMeterBtn already opens Power Studio ('sync' tab) in S7; do not attach a conflicting freeRamNow() listener that revokes active blobs.
     }
   }
 
@@ -46312,7 +46677,7 @@ html, body {
         if (!val) { badge.textContent = ''; return; }
         var total = 0;
         try {
-          var _br = window.__studioBridge || window.__sdsPdfBridge;
+          var _br = window.__studioBridge;
           if (_br && _br.state && _br.state.pdfDoc) {
             total = _br.state.pdfDoc.numPages || _br.state.totalPages || 0;
           }
@@ -46411,10 +46776,14 @@ html, body {
       var mbInp = document.getElementById('v62TargetMbInput');
       var hintEl = document.getElementById('v62TargetHint');
       applyBtn.addEventListener('click', async function () {
-        var targetMb = Math.max(0.1, parseFloat(mbInp.value) || 2.0);
-        var _br = window.__studioBridge || window.__sdsPdfBridge;
+        var parsedMb = parseFloat(mbInp.value);
+        var targetMb = Number.isFinite(parsedMb) && parsedMb > 0 ? Math.max(0.1, Math.min(50, parsedMb)) : 2.0;
+        mbInp.value = targetMb.toFixed(1);
+        var _br = window.__studioBridge;
         var origBytes = (_br && _br.state && _br.state.pdfBytes && _br.state.pdfBytes.length) ? _br.state.pdfBytes.length : (4 * 1024 * 1024);
         var pageCount = (_br && _br.state && _br.state.totalPages) ? _br.state.totalPages : 0;
+        hintEl.style.color = '#059669';
+        hintEl.textContent = 'Target-Size mode armed for <= ' + targetMb.toFixed(1) + ' MB' + (pageCount ? (' across ' + pageCount + ' pages') : '') + ' — click Compress to auto-calibrate max quality.';
 
         // Arm the real Target-Size mode & sync its inputs so Compress actually calibrates to targetMb
         var methodSel = document.getElementById('compressMethodSelect');
@@ -48154,6 +48523,9 @@ html, body {
         if (b || a) {
           store.addRevision({ type: b && a ? 'rep' : (a ? 'ins' : 'del'), beforeText: b, afterText: a });
           renderTabBody();
+        } else {
+          var tEl = document.getElementById('toast');
+          if (tEl) { tEl.textContent = 'Enter before or after text to add a tracked change.'; tEl.classList.remove('hidden'); tEl.style.opacity = '1'; setTimeout(function(){ tEl.style.opacity = '0'; }, 2400); }
         }
       } else if (e.target.id === 'v73ApplyStylesBtn') {
         var h1s = Number((document.getElementById('v73H1Size') || {}).value || 18);
@@ -48443,8 +48815,8 @@ html, body {
 
   function fixSlideClutter(items, options) {
     options = options || {};
-    var slideW = Math.max(320, Number(options.slideW || 960));
-    var slideH = Math.max(180, Number(options.slideH || 540));
+    var slideW = Math.max(320, Number(options.slideW || 1280));
+    var slideH = Math.max(180, Number(options.slideH || 720));
     var marginX = Math.max(16, Number(options.marginX || 48));
     var marginY = Math.max(16, Number(options.marginY || 40));
     var gap = Math.max(8, Number(options.gap || 16));
@@ -48700,17 +49072,27 @@ html, body {
         applyMasterCss();
         renderTabBody();
       } else if (e.target.id === 'v74FixClutterBtn') {
-        var demo = [
-          { id: 't1', role: 'title', x: 10, y: 8, w: 600, h: 40, fontSizePx: 18 },
-          { id: 'b1', role: 'body', x: 100, y: 120, w: 360, h: 180, fontSizePx: 10 },
-          { id: 'b2', role: 'body', x: 220, y: 160, w: 360, h: 180, fontSizePx: 11 }
-        ];
-        var fixed = V74.fixSlideClutter(demo);
+        var s7 = window.__sdsV6S7, sl = s7 && typeof s7.activeSlide === 'function' ? s7.activeSlide() : null;
+        var liveEls = (sl && Array.isArray(sl.elements) && sl.elements.length)
+          ? sl.elements.map(function (el, idx) {
+              return { id: el.id, role: idx === 0 ? 'title' : 'body', x: Number(el.x) || 0, y: Number(el.y) || 0, w: Number(el.w) || 320, h: Number(el.h) || 80, fontSizePx: Number(el.fontSize) || 18 };
+            })
+          : [];
+        var fixed = V74.fixSlideClutter(liveEls);
+        if (sl && Array.isArray(fixed.elements)) {
+          fixed.elements.forEach(function (fe) {
+            var target = sl.elements.find(function (el) { return el.id === fe.id; });
+            if (target) { target.x = Math.round(fe.x); target.y = Math.round(fe.y); target.w = Math.round(fe.w); target.h = Math.round(fe.h); }
+          });
+          if (typeof s7.renderAll === 'function') s7.renderAll();
+          else if (typeof s7.renderStage === 'function') s7.renderStage();
+          if (typeof s7.scheduleSave === 'function') s7.scheduleSave();
+        }
         var resEl = document.getElementById('v74ClutterResult');
         if (resEl) {
           resEl.innerHTML =
-            '<strong>Overlaps:</strong> ' + fixed.overlapCountBefore + ' &rarr; ' + fixed.overlapCountAfter + '<br>' +
-            fixed.fixesApplied.map(function (f) { return '&bull; ' + V74.escHtml(f); }).join('<br>');
+            '<strong>Live Slide Overlaps:</strong> ' + fixed.overlapCountBefore + ' &rarr; ' + fixed.overlapCountAfter + '<br>' +
+            (fixed.fixesApplied.length ? fixed.fixesApplied.map(function (f) { return '&bull; ' + V74.escHtml(f); }).join('<br>') : '&bull; Slide layout is already clean.');
         }
       }
     });
@@ -49317,7 +49699,7 @@ html, body {
   function syncKeyboardViewport() {
     var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 600;
     var maxCardH = Math.max(240, Math.floor(Math.min(vh - 24, vh * 0.88)));
-    var ids = ['v72PivotModal', 'v73WordProModal', 'v74SlideProModal', 'v75P2pCollabModal'];
+    var ids = ['v72PivotModal', 'v73WordProModal', 'v74SlideProModal', 'v75P2pCollabModal', 'v76DocsProModal', 'v77ProParityModal', 'v81WordDeepModal', 'v82DocsCollabModal', 'v83SheetsAnalyticsModal', 'v84SlidesProModal', 'v85PdfSupertoolsModal', 'v86UnifiedHubModal'];
     for (var i = 0; i < ids.length; i++) {
       var m = document.getElementById(ids[i]);
       if (!m || m.classList.contains('hidden')) continue;
@@ -50208,16 +50590,14 @@ html, body {
       }
       if (e.target.id === 'v77DownloadScanBtn') {
         var c = document.getElementById('v77ScanCanvas');
-        if (c && lastScanImage && c.toBlob) {
-          c.toBlob(function (blob) {
-            if (!blob) return;
-            var url = URL.createObjectURL(blob);
+        if (c && lastScanImage && c.toDataURL) {
+          try {
+            var dataUrl = c.toDataURL('image/png');
             var a = document.createElement('a');
-            a.href = url;
+            a.href = dataUrl;
             a.download = 'sds-scan-' + scanMode + '.png';
-            a.click();
-            setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
-          }, 'image/png');
+            window.__sdsClickAnchor(a);
+          } catch (_) {}
         }
       } else if (e.target.id === 'v77ApplyPrintBtn') {
         applyPrintCss({
@@ -51191,7 +51571,7 @@ html, body {
     var a = document.createElement('a');
     a.href = url;
     a.download = filename;
-    a.click();
+    window.__sdsClickAnchor(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
   }
 
@@ -52165,7 +52545,7 @@ html, body {
             '<div id="v83AuditOut" style="margin-top:10px;padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;"></div>' +
           '</div>' +
           '<div class="v83-pane" data-pane="filter" style="display:none;">' +
-            '<button type="button" id="v83FilterRunBtn" style="min-height:40px;padding:0 14px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-size:14px;cursor:pointer;">Run Sample Group &amp; Subtotal</button>' +
+            '<button type="button" id="v83FilterRunBtn" style="min-height:40px;padding:0 14px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-size:14px;cursor:pointer;">Run Live Group &amp; Subtotal</button>' +
             '<div id="v83FilterOut" style="margin-top:10px;padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;"></div>' +
           '</div>' +
           '<div class="v83-pane" data-pane="freeze" style="display:none;">' +
@@ -52220,15 +52600,25 @@ html, body {
 
     modal.querySelector('#v83DvRunBtn').addEventListener('click', function () {
       ensureEngines();
-      var ref = modal.querySelector('#v83DvRef').value || 'B2';
+      var ref = (modal.querySelector('#v83DvRef').value || 'B2').trim().toUpperCase();
       var type = modal.querySelector('#v83DvType').value;
       var val = modal.querySelector('#v83DvTest').value;
       if (type === 'list') dvEngine.setRule(ref, { type: 'list', items: ['Open', 'In Progress', 'Done'], message: 'Pick Open, In Progress, or Done' });
       else if (type === 'numberRange') dvEngine.setRule(ref, { type: 'numberRange', min: 0, max: 100, message: 'Must be 0 to 100' });
       else dvEngine.setRule(ref, { type: 'textLength', minLen: 2, maxLen: 20, message: 'Length 2-20 chars' });
+      var s5 = window.__sdsV6S5, sh = s5 && typeof s5.activeSheet === 'function' ? s5.activeSheet() : null;
+      if (sh && typeof s5.parseCellRef === 'function') {
+        var parsed = s5.parseCellRef(ref);
+        if (parsed) {
+          sh.validations = sh.validations || {};
+          if (type === 'list') sh.validations[parsed.row + ',' + parsed.col] = 'Open, In Progress, Done';
+          if (typeof s5.renderVirtualGrid === 'function') s5.renderVirtualGrid();
+          if (typeof s5.scheduleSave === 'function') s5.scheduleSave();
+        }
+      }
       var res = dvEngine.validateCell(ref, val);
       modal.querySelector('#v83DvOut').innerHTML = res.valid
-        ? '<span style="color:#166534;font-weight:600;">✓ Valid value for ' + escHtml(ref) + '</span>'
+        ? '<span style="color:#166534;font-weight:600;">✓ Valid value for ' + escHtml(ref) + ' (applied to live sheet)</span>'
         : '<span style="color:#b91c1c;font-weight:600;">✕ Invalid (' + escHtml(ref) + '): ' + escHtml(res.message) + '</span>';
     });
 
@@ -52259,15 +52649,36 @@ html, body {
 
     modal.querySelector('#v83FilterRunBtn').addEventListener('click', function () {
       var api = ensureEngines();
-      var sample = [['East', 120], ['West', 200], ['East', 80], ['West', 50], ['North', 150]];
-      var sub = api.groupSubtotal(sample, 0, 1, 'SUM');
+      var s5 = window.__sdsV6S5, sh = s5 && typeof s5.activeSheet === 'function' ? s5.activeSheet() : null;
+      var comp = (s5 && sh && s5.getState && s5.getState().computed && s5.getState().computed[sh.id]) || {};
+      var liveRows = [];
+      if (sh && sh.cells) {
+        var maxR = 0;
+        Object.keys(sh.cells).forEach(function (k) { var rr = Number(k.split(',')[0]); if (rr > maxR) maxR = rr; });
+        for (var r = 1; r <= maxR; r++) {
+          var g = comp[r + ',0'] !== undefined ? comp[r + ',0'] : sh.cells[r + ',0'];
+          var v = comp[r + ',1'] !== undefined ? comp[r + ',1'] : sh.cells[r + ',1'];
+          if (g != null && String(g).trim() && !/^(grand\s+)?total\b/i.test(String(g).trim()) && Number.isFinite(Number(v))) {
+            liveRows.push([String(g), Number(v)]);
+          }
+        }
+      }
+      var dataRows = liveRows.length ? liveRows : [['No numeric rows in active sheet', 0]];
+      var sub = api.groupSubtotal(dataRows, 0, 1, 'SUM');
       modal.querySelector('#v83FilterOut').innerHTML =
         sub.groups.map(function (g) { return '<div><strong>' + escHtml(g.group) + '</strong>: SUM = ' + g.value + ' (n=' + g.count + ')</div>'; }).join('') +
-        '<div style="margin-top:6px;font-weight:700;">Grand Total: ' + sub.grandTotal + '</div>';
+        '<div style="margin-top:6px;font-weight:700;">Live Grand Total: ' + sub.grandTotal + '</div>';
     });
 
     function showFreeze(st) {
-      modal.querySelector('#v83FreezeOut').textContent = 'Freeze state: ' + st.rows + ' rows, ' + st.cols + ' cols';
+      var s5 = window.__sdsV6S5, sh = s5 && typeof s5.activeSheet === 'function' ? s5.activeSheet() : null;
+      if (sh) {
+        sh.freezeRow = st.rows > 0;
+        sh.freezeCol = st.cols > 0;
+        if (typeof s5.renderVirtualGrid === 'function') s5.renderVirtualGrid();
+        if (typeof s5.scheduleSave === 'function') s5.scheduleSave();
+      }
+      modal.querySelector('#v83FreezeOut').textContent = 'Freeze state applied to live sheet: ' + st.rows + ' rows, ' + st.cols + ' cols';
     }
     modal.querySelector('#v83FreezeRow').addEventListener('click', function () { showFreeze(freezeMgr.freezeTopRow()); });
     modal.querySelector('#v83FreezeCol').addEventListener('click', function () { showFreeze(freezeMgr.freezeFirstCol()); });
@@ -52901,20 +53312,50 @@ html, body {
     modal.querySelector('#v84SaRenderBtn').addEventListener('click', function () {
       var kind = modal.querySelector('#v84SaKind').value;
       var items = modal.querySelector('#v84SaItems').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-      modal.querySelector('#v84SaOut').innerHTML = api.renderSmartArtSVG(kind, items);
+      var svgStr = api.renderSmartArtSVG(kind, items);
+      modal.querySelector('#v84SaOut').innerHTML = svgStr;
+      var s7 = window.__sdsV6S7, sl = s7 && typeof s7.activeSlide === 'function' ? s7.activeSlide() : null;
+      if (sl && Array.isArray(sl.elements)) {
+        var dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+        sl.elements.push({ id: 'el_sa_' + Date.now().toString(36), type: 'image', x: 160, y: 200, w: 640, h: 260, src: dataUrl, alt: 'SmartArt ' + kind });
+        if (typeof s7.renderAll === 'function') s7.renderAll();
+        else if (typeof s7.renderStage === 'function') s7.renderStage();
+        if (typeof s7.scheduleSave === 'function') s7.scheduleSave();
+      }
     });
 
+    function mutateLiveSlideElements(opName, fn) {
+      var s7 = window.__sdsV6S7, sl = s7 && typeof s7.activeSlide === 'function' ? s7.activeSlide() : null;
+      if (!sl || !Array.isArray(sl.elements) || !sl.elements.length) {
+        modal.querySelector('#v84AlignOut').textContent = 'No elements on active slide.';
+        return;
+      }
+      var updated = fn(sl.elements);
+      if (Array.isArray(updated)) {
+        updated.forEach(function (u) {
+          var target = sl.elements.find(function (e) { return e.id === u.id; });
+          if (target) { if (u.x != null) target.x = u.x; if (u.y != null) target.y = u.y; if (u.zIndex != null) target.zIndex = u.zIndex; }
+        });
+      }
+      if (typeof s7.renderAll === 'function') s7.renderAll();
+      else if (typeof s7.renderStage === 'function') s7.renderStage();
+      if (typeof s7.scheduleSave === 'function') s7.scheduleSave();
+      modal.querySelector('#v84AlignOut').textContent = opName + ' applied to ' + sl.elements.length + ' live slide element(s).';
+    }
     modal.querySelector('#v84AlignLeftBtn').addEventListener('click', function () {
-      var res = api.alignElements([{ id: 'A', x: 50, y: 10, w: 80, h: 40 }, { id: 'B', x: 120, y: 70, w: 80, h: 40 }], 'left');
-      modal.querySelector('#v84AlignOut').textContent = 'Aligned Left: ' + JSON.stringify(res);
+      mutateLiveSlideElements('Aligned Left', function (els) { return api.alignElements(els, 'left'); });
     });
     modal.querySelector('#v84DistHorizBtn').addEventListener('click', function () {
-      var res = api.distributeElements([{ id: 'A', x: 0, y: 0, w: 40, h: 30 }, { id: 'B', x: 60, y: 0, w: 40, h: 30 }, { id: 'C', x: 200, y: 0, w: 40, h: 30 }], 'horizontal');
-      modal.querySelector('#v84AlignOut').textContent = 'Distributed Horizontally: ' + JSON.stringify(res);
+      mutateLiveSlideElements('Distributed Horizontally', function (els) { return api.distributeElements(els, 'horizontal'); });
     });
     modal.querySelector('#v84BringFrontBtn').addEventListener('click', function () {
-      var res = api.reorderZ([{ id: 'bg', zIndex: 1 }, { id: 'card', zIndex: 2 }, { id: 'title', zIndex: 3 }], 'bg', 'front');
-      modal.querySelector('#v84AlignOut').textContent = 'Z-Order: ' + JSON.stringify(res);
+      mutateLiveSlideElements('Brought to Front', function (els) {
+        var first = els[0];
+        if (!first) return els;
+        var reordered = api.reorderZ(els.map(function (e, i) { return Object.assign({}, e, { zIndex: e.zIndex || (i + 1) }); }), first.id, 'front');
+        if (els.length > 1) { var moved = els.shift(); els.push(moved); }
+        return reordered;
+      });
     });
 
     function renderPresenter() {
@@ -52945,27 +53386,35 @@ html, body {
       modal.querySelector('#v84LaserBtn').textContent = next ? '🔴 Laser: On (No Ink)' : '🔴 Laser: Off';
     });
 
+    function getLiveSlidesForV84() {
+      var s7 = window.__sdsV6S7;
+      var dk = s7 && typeof s7.activeDeck === 'function' ? s7.activeDeck() : null;
+      if (dk && Array.isArray(dk.slides) && dk.slides.length) {
+        return dk.slides.map(function (sl, idx) {
+          var txtEl = (sl.elements || []).find(function (e) { return e.type === 'text' && String(e.text || '').trim(); });
+          var title = txtEl ? String(txtEl.text).split(/\r?\n/)[0].slice(0, 80) : ('Slide ' + (idx + 1));
+          return { title: title, notes: sl.notes || '', bg: sl.bg || '#ffffff', elements: sl.elements || [] };
+        });
+      }
+      return [{ title: 'Slide 1', notes: '', bg: '#ffffff', elements: [] }];
+    }
+
     modal.querySelector('#v84HoExportBtn').addEventListener('click', function () {
       var perPage = Number(modal.querySelector('#v84HoPerPage').value || 4);
-      var htmlOut = api.generateHandoutHTML([
-        { title: 'Slide 1: Overview', notes: 'Key takeaways' },
-        { title: 'Slide 2: Architecture', notes: 'Offline-first design' }
-      ], { perPage: perPage, notesLines: true });
+      var liveSlides = getLiveSlidesForV84();
+      var htmlOut = api.generateHandoutHTML(liveSlides, { perPage: perPage, notesLines: true });
       var blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
       a.download = 'slides_handout_' + perPage + 'up.html';
-      a.click();
+      window.__sdsClickAnchor(a);
       setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
-      modal.querySelector('#v84HoOut').textContent = 'Exported ' + perPage + '-up printable handout HTML.';
+      modal.querySelector('#v84HoOut').textContent = 'Exported ' + perPage + '-up printable handout HTML (' + liveSlides.length + ' live slides).';
     });
 
     modal.querySelector('#v84A11yBtn').addEventListener('click', function () {
-      var report = api.auditDeckAccessibility([
-        { title: 'Slide 1', bg: '#ffffff', elements: [{ type: 'text', color: '#0f172a', fontSize: 18 }, { type: 'image', alt: 'Chart' }] },
-        { title: 'Slide 2', bg: '#ffffff', elements: [{ type: 'text', color: '#cbd5e1', fontSize: 14 }, { type: 'image', alt: '' }] }
-      ]);
+      var report = api.auditDeckAccessibility(getLiveSlidesForV84());
       modal.querySelector('#v84HoOut').innerHTML = report.passed
         ? '<span style="color:#166534;font-weight:600;">✓ All slides pass WCAG AA contrast &amp; alt-text checks.</span>'
         : '<div style="color:#b91c1c;font-weight:600;">Found ' + report.issueCount + ' accessibility issue(s):</div>' +
@@ -53416,7 +53865,7 @@ html, body {
     var a = document.createElement('a');
     a.href = url;
     a.download = filename;
-    a.click();
+    window.__sdsClickAnchor(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
   }
 
@@ -54243,7 +54692,21 @@ html, body {
     modal.querySelector('#v86CmdSearch').addEventListener('input', function (e) { renderCommands(e.target.value); });
 
     modal.querySelector('#v86EmbedPreviewBtn').addEventListener('click', function () {
-      modal.querySelector('#v86EmbedOut').innerHTML = embedReg.renderEmbedHTML('kpi-summary');
+      var s5 = window.__sdsV6S5, sh = s5 && typeof s5.activeSheet === 'function' ? s5.activeSheet() : null;
+      var wb = s5 && typeof s5.activeWb === 'function' ? s5.activeWb() : null;
+      var cellCount = sh && sh.cells ? Object.keys(sh.cells).length : 0;
+      var formulaCount = sh && sh.cells ? Object.values(sh.cells).filter(function (v) { return typeof v === 'string' && v.startsWith('='); }).length : 0;
+      var ed = document.getElementById('s3WordEditor');
+      var wordCount = ed ? (ed.innerText || '').trim().split(/\s+/).filter(Boolean).length : 0;
+      var dk = window.__sdsV6S7 && typeof window.__sdsV6S7.activeDeck === 'function' ? window.__sdsV6S7.activeDeck() : null;
+      var slideCount = dk && dk.slides ? dk.slides.length : 0;
+      modal.querySelector('#v86EmbedOut').innerHTML =
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;">' +
+        '<div><strong>Active Sheet</strong><br>' + escHtml(sh ? sh.name : 'None') + ' (' + cellCount + ' cells, ' + formulaCount + ' formulas)</div>' +
+        '<div><strong>Workbooks</strong><br>' + (wb ? wb.sheets.length + ' tabs' : '0') + '</div>' +
+        '<div><strong>Word Words</strong><br>' + wordCount + '</div>' +
+        '<div><strong>Slides</strong><br>' + slideCount + '</div>' +
+        '</div>';
     });
 
     modal.querySelector('#v86MacroRunBtn').addEventListener('click', function () {
@@ -54252,7 +54715,18 @@ html, body {
       var res = wfEngine.runWorkflow(wf.id, {
         sanitize_meta: function () { return { metaClean: true }; },
         add_bates: function () { return { batesApplied: true }; },
-        export_html: function () { return { exported: true }; }
+        export_html: function () {
+          var ed = document.getElementById('s3WordEditor');
+          var bodyHtml = ed ? ed.innerHTML : '<p>SDS PDF Studio Export</p>';
+          var htmlDoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>SDS Macro Export</title></head><body>' + bodyHtml + '</body></html>';
+          var blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = 'sds_macro_export.html';
+          window.__sdsClickAnchor(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+          return { exported: true };
+        }
       });
       modal.querySelector('#v86EmbedOut').innerHTML =
         '<strong>Workflow:</strong> ' + escHtml(res.workflow) + ' — ' + res.trace.map(function (t) { return escHtml(t.step + ':' + t.status); }).join(' → ');
@@ -54266,7 +54740,7 @@ html, body {
       var a = document.createElement('a');
       a.href = url;
       a.download = 'sds_pdf_studio_vault_v8.json';
-      a.click();
+      window.__sdsClickAnchor(a);
       setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
       modal.querySelector('#v86VaultOut').textContent = 'Exported SDS_VAULT_V8 JSON backup.';
     });
@@ -54281,7 +54755,7 @@ html, body {
     function renderRamStatus() {
       var snap = api.getRamGateSnapshot(window.__sdsV7Lazy, window.performance);
       modal.querySelector('#v86RamOut').innerHTML =
-        '<div><strong>Modules:</strong> ' + snap.totalModules + ' total | <strong>Active:</strong> ' + snap.activeCount + ' | <strong>Dormant:</strong> ' + snap.dormantCount +
+        '<div><strong>Modules:</strong> ' + snap.totalModules + ' total | <strong>Active:</strong> ' + snap.activeCount + ' | <strong>Suspended:</strong> ' + snap.suspendedCount + ' | <strong>Dormant:</strong> ' + snap.dormantCount +
         (snap.heapMb !== null ? (' | <strong>JS Heap:</strong> ' + snap.heapMb + ' MB') : '') + '</div>';
     }
     modal.querySelector('#v86RamRefreshBtn').addEventListener('click', renderRamStatus);
@@ -54383,7 +54857,7 @@ html, body {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
-  #pauseCodeTopBtn, #openPauseModalFromVaultBtn {
+  #pauseCodeTopBtn {
     display: none !important;
   }
 </style>

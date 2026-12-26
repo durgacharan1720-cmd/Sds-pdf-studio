@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'sds-pdf-studio-shell-v8.0-r20';
-const CDN_CACHE = 'sds-pdf-studio-cdn-v8.0-r20';
+const SHELL_CACHE = 'sds-pdf-studio-shell-v8.0-r22';
+const CDN_CACHE = 'sds-pdf-studio-cdn-v8.0-r22';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -64,7 +64,8 @@ self.addEventListener('fetch', (event) => {
       fetch(req, { cache: 'no-store' }).then((res) => {
         if (res && res.ok && res.status === 200) {
           const clone = res.clone();
-          event.waitUntil(caches.open(SHELL_CACHE).then((c) => c.put(req, clone)).catch(() => {}));
+          const cacheKey = url.searchParams.has('fresh') ? './index.html' : req;
+          event.waitUntil(caches.open(SHELL_CACHE).then((c) => c.put(cacheKey, clone)).catch(() => {}));
         }
         return res;
       }).catch(() => caches.match(req).then((m) => m || caches.match('./index.html')))
