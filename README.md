@@ -1,15 +1,18 @@
 # SDS PDF Studio
 
-[[https://img.shields.io/badge/Launch-Live_App-4f46e5?style=for-the-badge&logo=googlechrome&logoColor=white]](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/)
-[[https://img.shields.io/badge/PWA-100%25_Offline-059669?style=for-the-badge]](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/)
-[[https://img.shields.io/badge/Privacy-Zero_Server_Uploads-0284c7?style=for-the-badge]](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/)
-[[https://img.shields.io/badge/Free-No_Watermarks-0f172a?style=for-the-badge]](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/)
+<p>
+  <a href="https://durgacharan1720-cmd.github.io/Sds-pdf-studio/"><img src="https://img.shields.io/badge/Launch-Live_App-4f46e5?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Launch Live App" /></a>
+  <a href="https://durgacharan1720-cmd.github.io/Sds-pdf-studio/"><img src="https://img.shields.io/badge/PWA-100%25_Offline-059669?style=for-the-badge" alt="100% Offline PWA" /></a>
+  <a href="https://durgacharan1720-cmd.github.io/Sds-pdf-studio/"><img src="https://img.shields.io/badge/Privacy-Zero_Server_Uploads-0284c7?style=for-the-badge" alt="Zero Server Uploads" /></a>
+  <a href="https://durgacharan1720-cmd.github.io/Sds-pdf-studio/"><img src="https://img.shields.io/badge/Free-No_Watermarks-0f172a?style=for-the-badge" alt="Free No Watermarks" /></a>
+</p>
 
 **Live Web App:** **[https://durgacharan1720-cmd.github.io/Sds-pdf-studio/](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/)**
 
 **SDS PDF Studio** is a fast, private, offline-capable **PDF Editor and full Office Suite (Word, Sheets, Slides)** that runs 100% inside your browser—on iPad, Android, Windows, macOS, and Linux—with zero sign-up walls, zero watermarks, and zero server uploads.
 
-[PNG%20image.png]
+<img src="PNG%20image.png" alt="SDS PDF Studio — Direct Offline PDF Text Editing" width="100%" />
+
 *Direct in-place PDF text editing with automatic font family, size, and ink-color matching—running 100% offline.*
 
 ---
@@ -18,7 +21,7 @@
 
 | PDF Workspace | Word Studio (`.docx`) | Sheet Studio (`.xlsx`) |
 | :---: | :---: | :---: |
-| [PNG%20image%201.png] | [PNG%20image%202.png] | [PNG%20image%203.png] |
+| <img src="PNG%20image%201.png" alt="Clean PDF Workspace" width="100%" /> | <img src="PNG%20image%202.png" alt="Word Studio" width="100%" /> | <img src="PNG%20image%203.png" alt="Sheet Studio" width="100%" /> |
 | Clean View-Mode landing & grouped toolbar | Rich document editing, `.docx` & PDF export | 1,000 × 52 virtual grid, formulas & charts |
 
 ---
