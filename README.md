@@ -11,7 +11,7 @@
 
 **SDS PDF Studio** is a fast, private, offline-capable **PDF Editor and full Office Suite (Word, Sheets, Slides)** that runs 100% inside your browser—on iPad, Android, Windows, macOS, and Linux—with zero sign-up walls, zero watermarks, and zero server uploads.
 
-<img src="PNG%20image.png" alt="SDS PDF Studio — Direct Offline PDF Text Editing" width="100%" />
+<img src="https://raw.githubusercontent.com/durgacharan1720-cmd/Sds-pdf-studio/main/PNG%20image.png" alt="SDS PDF Studio — Direct Offline PDF Text Editing" width="100%" />
 
 *Direct in-place PDF text editing with automatic font family, size, and ink-color matching—running 100% offline.*
 
@@ -21,7 +21,7 @@
 
 | PDF Workspace | Word Studio (`.docx`) | Sheet Studio (`.xlsx`) |
 | :---: | :---: | :---: |
-| <img src="PNG%20image%201.png" alt="Clean PDF Workspace" width="100%" /> | <img src="PNG%20image%202.png" alt="Word Studio" width="100%" /> | <img src="PNG%20image%203.png" alt="Sheet Studio" width="100%" /> |
+| <img src="https://raw.githubusercontent.com/durgacharan1720-cmd/Sds-pdf-studio/main/PNG%20image%201.png" alt="Clean PDF Workspace" width="100%" /> | <img src="https://raw.githubusercontent.com/durgacharan1720-cmd/Sds-pdf-studio/main/PNG%20image%202.png" alt="Word Studio" width="100%" /> | <img src="https://raw.githubusercontent.com/durgacharan1720-cmd/Sds-pdf-studio/main/PNG%20image%203.png" alt="Sheet Studio" width="100%" /> |
 | Clean View-Mode landing & grouped toolbar | Rich document editing, `.docx` & PDF export | 1,000 × 52 virtual grid, formulas & charts |
 
 ---
