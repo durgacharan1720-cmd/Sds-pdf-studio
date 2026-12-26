@@ -1809,8 +1809,9 @@
           <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
             <label for="compressMethodSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600">Compression Method</label>
             <select id="compressMethodSelect" class="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="lossless">Lossless Structure Optimize (Keep Selectable Text)</option>
-              <option value="hybrid">Per-Page Smart Hybrid (Auto-Pick Smallest per Page)</option>
+              <option value="lossless">Lossless Structure Optimize (Strip Bloat + Dedupe Images)</option>
+              <option value="smart_images">Smart Vector + Image Recompress (Keep Selectable Text)</option>
+              <option value="hybrid">Per-Page Smart Hybrid (1-Bit B&amp;W Flate / JPEG / PNG)</option>
               <option value="raster" selected>Page Re-encoding (DPI + Palette/Image Compression)</option>
               <option value="text_rebuild">Ultra-Tiny Text-Only Rebuild (Base-14 Fonts, ~20-50 KB)</option>
               <option value="target">Target Size Auto-Fit (Binary Search DPI/Quality/B&amp;W)</option>
@@ -7198,7 +7199,7 @@
         balanced:    { method: 'raster',       dpi: 150, quality: 72, colorMode: 'color',     format: 'jpeg', bwThreshold: 175, stripMetadata: true, objectStreams: true, whitenBg: false, despeckle: false, removeBlanks: false, normalizeA4: false },
         web:         { method: 'raster',       dpi: 110, quality: 58, colorMode: 'color',     format: 'jpeg', bwThreshold: 175, stripMetadata: true, objectStreams: true, whitenBg: false, despeckle: false, removeBlanks: false, normalizeA4: false },
         extreme:     { method: 'raster',       dpi: 85,  quality: 40, colorMode: 'grayscale', format: 'jpeg', bwThreshold: 175, stripMetadata: true, objectStreams: true, whitenBg: false, despeckle: false, removeBlanks: false, normalizeA4: true },
-        notes_bw:    { method: 'raster',       dpi: 150, quality: 70, colorMode: 'bw_otsu',   format: 'png',  bwThreshold: 175, stripMetadata: true, objectStreams: true, whitenBg: true,  despeckle: true,  removeBlanks: false, normalizeA4: false },
+        notes_bw:    { method: 'hybrid',       dpi: 150, quality: 62, colorMode: 'bw_otsu',   format: 'jpeg', bwThreshold: 175, stripMetadata: true, objectStreams: true, whitenBg: true,  despeckle: true,  removeBlanks: false, normalizeA4: false },
         max_ultra:   { method: 'hybrid',       dpi: 95,  quality: 38, colorMode: 'bw_otsu',   format: 'png',  bwThreshold: 175, stripMetadata: true, objectStreams: true, whitenBg: true,  despeckle: true,  removeBlanks: true,  normalizeA4: true },
         text_only:   { method: 'text_rebuild', dpi: 110, quality: 60, colorMode: 'color',     format: 'jpeg', bwThreshold: 175, stripMetadata: true, objectStreams: true, whitenBg: false, despeckle: false, removeBlanks: true,  normalizeA4: false },
         target_size: { method: 'target',       dpi: 130, quality: 65, colorMode: 'color',     format: 'jpeg', bwThreshold: 175, stripMetadata: true, objectStreams: true, whitenBg: false, despeckle: false, removeBlanks: false, normalizeA4: true, targetAutoBw: true },
@@ -7237,12 +7238,16 @@
           compressEls.methodHint.textContent = 'Extracts text and rebuilds an ultra-tiny native PDF using built-in Base-14 fonts (zero embedded fonts or images, ~20-50 KB).';
           compressEls.rasterStatusTag.textContent = 'Text-Only Mode';
           compressEls.rasterStatusTag.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800';
+        } else if (cfg.method === 'smart_images') {
+          compressEls.methodHint.textContent = 'Strips hidden bloat, deduplicates repeated images, and recompresses only embedded images in-place while keeping 100% crisp selectable vector text.';
+          compressEls.rasterStatusTag.textContent = 'Vector + Images';
+          compressEls.rasterStatusTag.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
         } else if (cfg.method === 'hybrid') {
-          compressEls.methodHint.textContent = 'Tests JPEG vs. PNG per page and keeps whichever encoding is strictly smaller for maximum compression.';
+          compressEls.methodHint.textContent = 'Tests True 1-Bit FlateDecode (for B&W/notes), JPEG, and PNG per page and embeds whichever encoding is strictly smallest.';
           compressEls.rasterStatusTag.textContent = 'Smart Hybrid';
           compressEls.rasterStatusTag.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
         } else if (cfg.method === 'target') {
-          compressEls.methodHint.textContent = 'Binary-searches DPI & quality (down to 55 DPI / Q20, plus optional Grayscale/B&W fallback) to fit under your target size.';
+          compressEls.methodHint.textContent = 'Calibrates on sample pages across a 14-step DPI/quality ladder to maximize sharpness while accurately fitting under your target size.';
           compressEls.rasterStatusTag.textContent = 'Auto-Tuned';
           compressEls.rasterStatusTag.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
         } else {
@@ -7429,7 +7434,11 @@
         }
 
         ctx.putImageData(imgData, 0, 0);
-        return { isBlank: false };
+        return {
+          isBlank: false,
+          bin: (mode === 'bw' || mode === 'bw_otsu') ? (scratch && scratch.bin ? scratch.bin : null) : null,
+          isBiLevel: (mode === 'bw' || mode === 'bw_otsu')
+        };
       }
 
       function stripPdfDocMetadata(pdfLibDoc) {
@@ -7439,6 +7448,303 @@
         pdfLibDoc.setKeywords([]);
         pdfLibDoc.setCreator('');
         pdfLibDoc.setProducer('');
+      }
+
+      // v8.0-r19: Strip hidden PDF bloat (/Thumb, /PieceInfo, XMP /Metadata) with zero visual/text loss
+      function stripHiddenPdfBloat(pdfLibDoc, stripMeta) {
+        let stripped = 0;
+        try {
+          const { PDFName } = PDFLib;
+          if (stripMeta) {
+            stripPdfDocMetadata(pdfLibDoc);
+            if (pdfLibDoc.catalog) {
+              if (pdfLibDoc.catalog.has(PDFName.of('Metadata'))) { pdfLibDoc.catalog.delete(PDFName.of('Metadata')); stripped++; }
+              if (pdfLibDoc.catalog.has(PDFName.of('PieceInfo'))) { pdfLibDoc.catalog.delete(PDFName.of('PieceInfo')); stripped++; }
+            }
+          }
+          const pages = pdfLibDoc.getPages();
+          for (let i = 0; i < pages.length; i++) {
+            const node = pages[i] && pages[i].node;
+            if (!node) continue;
+            if (node.has(PDFName.of('Thumb'))) { node.delete(PDFName.of('Thumb')); stripped++; }
+            if (node.has(PDFName.of('PieceInfo'))) { node.delete(PDFName.of('PieceInfo')); stripped++; }
+            if (stripMeta && node.has(PDFName.of('Metadata'))) { node.delete(PDFName.of('Metadata')); stripped++; }
+          }
+        } catch (_) {}
+        return stripped;
+      }
+
+      // v8.0-r19: Lossless exact-byte deduplication of identical embedded /Image XObjects (logos, watermarks, headers)
+      function deduplicatePdfImageStreams(pdfLibDoc) {
+        let deduped = 0;
+        let savedBytes = 0;
+        try {
+          const { PDFName, PDFDict, PDFRef } = PDFLib;
+          const ctx = pdfLibDoc.context;
+          const entries = ctx.enumerateIndirectObjects();
+          const seen = new Map();
+          const refRemap = new Map();
+
+          for (let i = 0; i < entries.length; i++) {
+            const [ref, obj] = entries[i];
+            if (!obj || !obj.dict || !obj.contents || !(obj.contents instanceof Uint8Array)) continue;
+            const sub = obj.dict.get(PDFName.of('Subtype'));
+            if (!sub || sub.toString() !== '/Image') continue;
+            // Skip masked/transparent images to preserve exact alpha semantics
+            if (obj.dict.has(PDFName.of('SMask')) || obj.dict.has(PDFName.of('Mask'))) continue;
+            const len = obj.contents.length;
+            if (len < 512) continue;
+            // Fast 32-bit FNV-1a hash + header/tail fingerprint
+            let h1 = 2166136261 >>> 0;
+            const step = len > 4096 ? Math.floor(len / 512) : 1;
+            for (let k = 0; k < len; k += step) {
+              h1 ^= obj.contents[k];
+              h1 = Math.imul(h1, 16777619) >>> 0;
+            }
+            const w = String(obj.dict.get(PDFName.of('Width')) || '');
+            const h = String(obj.dict.get(PDFName.of('Height')) || '');
+            const cs = String(obj.dict.get(PDFName.of('ColorSpace')) || '');
+            const bpc = String(obj.dict.get(PDFName.of('BitsPerComponent')) || '');
+            const flt = String(obj.dict.get(PDFName.of('Filter')) || '');
+            const key = len + '|' + w + '|' + h + '|' + cs + '|' + bpc + '|' + flt + '|' + h1;
+            const prev = seen.get(key);
+            if (prev) {
+              // Exact byte-for-byte verification to guarantee zero hash collisions
+              let exact = prev.contents.length === len;
+              if (exact) {
+                for (let b = 0; b < len; b++) {
+                  if (prev.contents[b] !== obj.contents[b]) { exact = false; break; }
+                }
+              }
+              if (exact) {
+                refRemap.set(ref.toString(), prev.ref);
+                deduped++;
+                savedBytes += len;
+                continue;
+              }
+            } else {
+              seen.set(key, { ref, contents: obj.contents });
+            }
+          }
+
+          if (refRemap.size > 0) {
+            for (let i = 0; i < entries.length; i++) {
+              const [, obj] = entries[i];
+              const dict = (obj instanceof PDFDict) ? obj : (obj && obj.dict instanceof PDFDict ? obj.dict : null);
+              if (!dict) continue;
+              const xobj = dict.get(PDFName.of('XObject'));
+              const xobjDict = xobj instanceof PDFRef ? ctx.lookup(xobj) : xobj;
+              if (xobjDict instanceof PDFDict) {
+                const keys = xobjDict.keys();
+                for (let k = 0; k < keys.length; k++) {
+                  const v = xobjDict.get(keys[k]);
+                  if (v instanceof PDFRef && refRemap.has(v.toString())) {
+                    xobjDict.set(keys[k], refRemap.get(v.toString()));
+                  }
+                }
+              }
+            }
+            for (const [dupStr] of refRemap) {
+              for (let i = 0; i < entries.length; i++) {
+                if (entries[i][0].toString() === dupStr) {
+                  try { ctx.delete(entries[i][0]); } catch (_) {}
+                  break;
+                }
+              }
+            }
+          }
+        } catch (_) {}
+        return { deduped, savedBytes };
+      }
+
+      // v8.0-r19: Pack bi-level (0/255) pixel array into true 1-bit-per-pixel rows (32x smaller raw than RGBA!)
+      function pack1BitImageRows(bin, w, h) {
+        const rowBytes = (w + 7) >> 3;
+        const packed = new Uint8Array(rowBytes * h);
+        for (let y = 0; y < h; y++) {
+          const srcRow = y * w;
+          const dstRow = y * rowBytes;
+          for (let x = 0; x < w; x++) {
+            if (bin[srcRow + x] >= 128) {
+              packed[dstRow + (x >> 3)] |= (1 << (7 - (x & 7)));
+            }
+          }
+        }
+        return packed;
+      }
+
+      // v8.0-r19: Build a native PDF 1-Bit /DeviceGray /FlateDecode XObject stream (5x-10x smaller than browser 32-bit PNG!)
+      function build1BitFlateStream(pdfLibDoc, bin, w, h) {
+        const packed = pack1BitImageRows(bin, w, h);
+        return pdfLibDoc.context.flateStream(packed, {
+          Type: 'XObject',
+          Subtype: 'Image',
+          Width: w,
+          Height: h,
+          ColorSpace: 'DeviceGray',
+          BitsPerComponent: 1,
+        });
+      }
+
+      function drawRegisteredXObjectFullPage(outDoc, newPage, xObjRef, pagePtWidth, pagePtHeight, nameHint) {
+        const { PDFName, pushGraphicsState, concatTransformationMatrix, drawObject, popGraphicsState } = PDFLib;
+        const xName = PDFName.of(nameHint || 'Im1Bit');
+        newPage.node.setXObject(xName, xObjRef);
+        newPage.pushOperators(
+          pushGraphicsState(),
+          concatTransformationMatrix(pagePtWidth, 0, 0, pagePtHeight, 0, 0),
+          drawObject(xName),
+          popGraphicsState()
+        );
+      }
+
+      // v8.0-r19: Decode a JPEG Uint8Array to an HTMLImageElement / ImageBitmap for in-place recompression
+      function decodeJpegBytesToImage(jpegBytes) {
+        return new Promise((resolve, reject) => {
+          const blob = new Blob([jpegBytes], { type: 'image/jpeg' });
+          if (typeof createImageBitmap === 'function') {
+            createImageBitmap(blob).then((bmp) => resolve({ img: bmp, w: bmp.width, h: bmp.height, close: () => { try { bmp.close(); } catch (_) {} } })).catch(() => {
+              const url = URL.createObjectURL(blob);
+              const el = new Image();
+              el.onload = () => resolve({ img: el, w: el.naturalWidth || el.width, h: el.naturalHeight || el.height, close: () => URL.revokeObjectURL(url) });
+              el.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+              el.src = url;
+            });
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const el = new Image();
+          el.onload = () => resolve({ img: el, w: el.naturalWidth || el.width, h: el.naturalHeight || el.height, close: () => URL.revokeObjectURL(url) });
+          el.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+          el.src = url;
+        });
+      }
+
+      // v8.0-r19: True In-Place Embedded Image Recompression + Bloat Strip + Stream Deduplication (100% vector text preserved!)
+      async function buildSmartInPlaceCompressedPdf(pages, cfg, dpiOverride, qualityOverride, progressPrefix) {
+        if (!state.pdfBytes) {
+          throw new Error('Upload a real PDF file first for Smart Vector + Image Recompression.');
+        }
+        const dpi = dpiOverride || cfg.dpi || 140;
+        const quality = (qualityOverride != null ? qualityOverride : (cfg.quality || 68)) / 100;
+        const maxDim = Math.max(360, Math.round(dpi * 11));
+        const indices = pages.map((p) => p - 1);
+        const isFullOrder = pages.length === state.totalPages && indices.every((idx, i) => idx === i);
+
+        let workDoc;
+        if (isFullOrder) {
+          workDoc = await PDFLib.PDFDocument.load(state.pdfBytes, { ignoreEncryption: true });
+        } else {
+          const srcDoc = await PDFLib.PDFDocument.load(state.pdfBytes, { ignoreEncryption: true });
+          workDoc = await PDFLib.PDFDocument.create();
+          const copied = await workDoc.copyPages(srcDoc, indices);
+          copied.forEach((pg) => workDoc.addPage(pg));
+        }
+
+        const stripped = stripHiddenPdfBloat(workDoc, cfg.stripMetadata);
+        const dedupInfo = deduplicatePdfImageStreams(workDoc);
+
+        const { PDFName, PDFNumber, PDFRawStream } = PDFLib;
+        const ctx = workDoc.context;
+        const entries = ctx.enumerateIndirectObjects();
+        const imgTargets = [];
+        for (let i = 0; i < entries.length; i++) {
+          const [ref, obj] = entries[i];
+          if (!obj || !obj.dict || !obj.contents || !(obj.contents instanceof Uint8Array)) continue;
+          const sub = obj.dict.get(PDFName.of('Subtype'));
+          if (!sub || sub.toString() !== '/Image') continue;
+          if (obj.dict.has(PDFName.of('ImageMask')) || obj.dict.has(PDFName.of('SMask')) || obj.dict.has(PDFName.of('Mask'))) continue;
+          const flt = obj.dict.get(PDFName.of('Filter'));
+          const fltStr = flt ? flt.toString() : '';
+          if (fltStr === '/DCTDecode' && obj.contents.length >= 8192) {
+            imgTargets.push([ref, obj]);
+          }
+        }
+
+        let recompressedCount = 0;
+        let savedImgBytes = 0;
+        const _scratch = {};
+        for (let i = 0; i < imgTargets.length; i++) {
+          if (state.compressCancelRequested) throw new Error('CANCELLED');
+          const [ref, obj] = imgTargets[i];
+          const pct = Math.round(((i + 0.3) / Math.max(1, imgTargets.length)) * 90);
+          compressEls.progressBar.style.width = pct + '%';
+          compressEls.progressText.textContent = (progressPrefix ? progressPrefix + ' • ' : '') + 'Optimizing image ' + (i + 1) + ' of ' + imgTargets.length + ' (keeping vector text)...';
+
+          const offCanvas = document.createElement('canvas');
+          let decoded = null;
+          try {
+            decoded = await decodeJpegBytesToImage(obj.contents);
+            let tw = decoded.w;
+            let th = decoded.h;
+            const longest = Math.max(tw, th);
+            if (longest > maxDim) {
+              const s = maxDim / longest;
+              tw = Math.max(1, Math.round(tw * s));
+              th = Math.max(1, Math.round(th * s));
+            }
+            offCanvas.width = tw;
+            offCanvas.height = th;
+            const c2d = offCanvas.getContext('2d');
+            c2d.fillStyle = '#ffffff';
+            c2d.fillRect(0, 0, tw, th);
+            c2d.drawImage(decoded.img, 0, 0, tw, th);
+
+            const pxInfo = applyAdvancedPixelPipeline(c2d, tw, th, cfg, cfg.colorMode, _scratch);
+            const jpgBytes = await canvasToBytes(offCanvas, 'image/jpeg', quality);
+            let bestBytes = jpgBytes;
+            let bestIs1Bit = false;
+            let oneBitStream = null;
+
+            if (pxInfo && pxInfo.isBiLevel && pxInfo.bin) {
+              try {
+                oneBitStream = build1BitFlateStream(workDoc, pxInfo.bin, tw, th);
+                if (oneBitStream && oneBitStream.contents && oneBitStream.contents.length < bestBytes.length) {
+                  bestBytes = oneBitStream.contents;
+                  bestIs1Bit = true;
+                }
+              } catch (_) {}
+            }
+
+            // Strictly replace only if smaller by >= 4%
+            if (bestBytes && bestBytes.length < obj.contents.length * 0.96) {
+              savedImgBytes += (obj.contents.length - bestBytes.length);
+              recompressedCount++;
+              if (bestIs1Bit && oneBitStream) {
+                ctx.assign(ref, oneBitStream);
+              } else {
+                const newDict = ctx.obj({
+                  Type: 'XObject',
+                  Subtype: 'Image',
+                  Width: tw,
+                  Height: th,
+                  ColorSpace: 'DeviceRGB',
+                  BitsPerComponent: 8,
+                  Filter: 'DCTDecode',
+                  Length: bestBytes.length,
+                });
+                ctx.assign(ref, PDFRawStream.of(newDict, bestBytes));
+              }
+            }
+          } catch (_) {
+            // Leave original image intact if decode fails
+          } finally {
+            if (decoded && decoded.close) decoded.close();
+            offCanvas.width = 0;
+            offCanvas.height = 0;
+          }
+          await yieldFrame(2, i);
+        }
+
+        if (state.compressCancelRequested) throw new Error('CANCELLED');
+        compressEls.progressBar.style.width = '100%';
+        const out = await workDoc.save({
+          useObjectStreams: cfg.objectStreams,
+          addDefaultPage: false,
+          updateFieldAppearances: false,
+        });
+        out._smartStats = { stripped, deduped: dedupInfo.deduped, recompressedCount, savedImgBytes };
+        return out;
       }
 
       function canvasToBytes(canvas, mime, quality) {
@@ -7486,14 +7792,16 @@
         const outDoc = await PDFLib.PDFDocument.create();
         const copied = await outDoc.copyPages(srcDocCopy, indices);
         copied.forEach((pg) => outDoc.addPage(pg));
-        if (cfg.stripMetadata) stripPdfDocMetadata(outDoc);
+        stripHiddenPdfBloat(outDoc, cfg.stripMetadata);
+        deduplicatePdfImageStreams(outDoc);
         let bestBytes = await outDoc.save(saveOpts);
 
         // Strategy B: In-place save when all pages are kept in order (avoids duplicating shared XRef/font streams)
         if (isFullOrder) {
           try {
             const inPlaceDoc = await PDFLib.PDFDocument.load(state.pdfBytes, { ignoreEncryption: true });
-            if (cfg.stripMetadata) stripPdfDocMetadata(inPlaceDoc);
+            stripHiddenPdfBloat(inPlaceDoc, cfg.stripMetadata);
+            deduplicatePdfImageStreams(inPlaceDoc);
             const inPlaceBytes = await inPlaceDoc.save(saveOpts);
             if (inPlaceBytes && inPlaceBytes.length < bestBytes.length) {
               bestBytes = inPlaceBytes;
@@ -7632,21 +7940,47 @@
               continue;
             }
 
-            let embeddedImg;
-            if (hybridPick) {
-              const jpgBytes = await canvasToBytes(offCanvas, 'image/jpeg', quality);
-              const pngBytes = await canvasToBytes(offCanvas, 'image/png');
-              embeddedImg = pngBytes.length < jpgBytes.length
-                ? await outDoc.embedPng(pngBytes)
-                : await outDoc.embedJpg(jpgBytes);
-            } else if (fmt === 'png') {
-              embeddedImg = await outDoc.embedPng(await canvasToBytes(offCanvas, 'image/png'));
-            } else {
-              embeddedImg = await outDoc.embedJpg(await canvasToBytes(offCanvas, 'image/jpeg', quality));
+            // v8.0-r19: True 1-Bit /FlateDecode XObject competition for bi-level pages (5x-10x smaller than 32-bit PNG!)
+            let oneBitStream = null;
+            if (pxInfo && pxInfo.isBiLevel && pxInfo.bin) {
+              try {
+                oneBitStream = build1BitFlateStream(outDoc, pxInfo.bin, offCanvas.width, offCanvas.height);
+              } catch (_) { oneBitStream = null; }
             }
 
             const newPage = outDoc.addPage([pagePtWidth, pagePtHeight]);
-            newPage.drawImage(embeddedImg, { x: 0, y: 0, width: pagePtWidth, height: pagePtHeight });
+            if (hybridPick) {
+              const jpgBytes = await canvasToBytes(offCanvas, 'image/jpeg', quality);
+              const oneBitLen = (oneBitStream && oneBitStream.contents) ? oneBitStream.contents.length : Infinity;
+              if (oneBitLen <= jpgBytes.length) {
+                const xRef = outDoc.context.register(oneBitStream);
+                drawRegisteredXObjectFullPage(outDoc, newPage, xRef, pagePtWidth, pagePtHeight, 'Im1B' + idx);
+              } else {
+                const pngBytes = await canvasToBytes(offCanvas, 'image/png');
+                const embeddedImg = pngBytes.length < jpgBytes.length
+                  ? await outDoc.embedPng(pngBytes)
+                  : await outDoc.embedJpg(jpgBytes);
+                newPage.drawImage(embeddedImg, { x: 0, y: 0, width: pagePtWidth, height: pagePtHeight });
+              }
+            } else if (oneBitStream && oneBitStream.contents && fmt === 'png') {
+              const xRef = outDoc.context.register(oneBitStream);
+              drawRegisteredXObjectFullPage(outDoc, newPage, xRef, pagePtWidth, pagePtHeight, 'Im1B' + idx);
+            } else if (oneBitStream && oneBitStream.contents) {
+              const jpgBytes = await canvasToBytes(offCanvas, 'image/jpeg', quality);
+              if (oneBitStream.contents.length < jpgBytes.length) {
+                const xRef = outDoc.context.register(oneBitStream);
+                drawRegisteredXObjectFullPage(outDoc, newPage, xRef, pagePtWidth, pagePtHeight, 'Im1B' + idx);
+              } else {
+                const embeddedImg = await outDoc.embedJpg(jpgBytes);
+                newPage.drawImage(embeddedImg, { x: 0, y: 0, width: pagePtWidth, height: pagePtHeight });
+              }
+            } else if (fmt === 'png') {
+              const embeddedImg = await outDoc.embedPng(await canvasToBytes(offCanvas, 'image/png'));
+              newPage.drawImage(embeddedImg, { x: 0, y: 0, width: pagePtWidth, height: pagePtHeight });
+            } else {
+              const embeddedImg = await outDoc.embedJpg(await canvasToBytes(offCanvas, 'image/jpeg', quality));
+              newPage.drawImage(embeddedImg, { x: 0, y: 0, width: pagePtWidth, height: pagePtHeight });
+            }
           } finally {
             offCanvas.width = 0;
             offCanvas.height = 0;
@@ -7706,9 +8040,13 @@
           } else if (cfg.method === 'text_rebuild') {
             outBytes = await buildTextOnlyRebuiltPdf(pages, cfg);
             summaryDetail = 'Ultra-Tiny Text-Only Rebuild • Base-14 standard fonts • Zero images/embedded fonts.';
+          } else if (cfg.method === 'smart_images') {
+            outBytes = await buildSmartInPlaceCompressedPdf(pages, cfg, cfg.dpi, cfg.quality, 'Smart Vector + Images');
+            const st = outBytes._smartStats || {};
+            summaryDetail = 'Smart Vector + Image Recompress (100% selectable text kept) • ' + (st.recompressedCount || 0) + ' img(s) optimized' + (st.deduped ? (' • ' + st.deduped + ' duplicate img(s) merged') : '') + (st.stripped ? (' • ' + st.stripped + ' bloat obj(s) stripped') : '') + '.';
           } else if (cfg.method === 'hybrid') {
             outBytes = await buildRasterCompressedPdf(pages, cfg, cfg.dpi, cfg.quality, cfg.format, 'Smart Hybrid', cfg.colorMode, true);
-            summaryDetail = 'Smart Hybrid (auto-picked smallest JPEG/PNG per page) • ' + cfg.dpi + ' DPI • ' + cfg.colorMode.toUpperCase() + (outBytes._skippedBlanks ? (' • Removed ' + outBytes._skippedBlanks + ' blank pg(s)') : '');
+            summaryDetail = 'Smart Hybrid (True 1-Bit Flate / JPEG / PNG per page) • ' + cfg.dpi + ' DPI • ' + cfg.colorMode.toUpperCase() + (outBytes._skippedBlanks ? (' • Removed ' + outBytes._skippedBlanks + ' blank pg(s)') : '');
           } else if (cfg.method === 'raster') {
             outBytes = await buildRasterCompressedPdf(pages, cfg, cfg.dpi, cfg.quality, cfg.format, '', cfg.colorMode, false);
             summaryDetail = cfg.dpi + ' DPI • ' + cfg.format.toUpperCase() + (cfg.format === 'jpeg' ? (' ' + cfg.quality + '%') : '') + ' • ' + cfg.colorMode.toUpperCase() + (outBytes._skippedBlanks ? (' • Removed ' + outBytes._skippedBlanks + ' blank pg(s)') : '');
@@ -7731,45 +8069,156 @@
               compressEls.progressBar.style.width = '100%';
               summaryDetail = 'Already under target (' + targetVal + ' ' + cfg.targetUnit + ') — skipped rasterization to preserve crisp vector text.';
             } else {
+            // v8.0-r19 Stage 0: Try Vector-Preserving In-Place Image Recompression + Bloat Strip + Dedupe first!
+            let stage0Winner = null;
+            if (!cfg.burnMarks && state.pdfBytes && isFullTargetDoc) {
+              try {
+                const vPass1 = await buildSmartInPlaceCompressedPdf(pages, cfg, 135, 66, 'Vector Fast-Path');
+                if (vPass1 && vPass1.length <= targetBytes) {
+                  stage0Winner = { bytes: vPass1, label: 'Vector-preserving fast-path (100% selectable text, embedded images optimized @ 135 DPI/Q66).' };
+                } else if (vPass1 && vPass1.length <= targetBytes * 1.65) {
+                  const vPass2 = await buildSmartInPlaceCompressedPdf(pages, cfg, 100, 48, 'Vector Fast-Path #2');
+                  if (vPass2 && vPass2.length <= targetBytes) {
+                    stage0Winner = { bytes: vPass2, label: 'Vector-preserving fast-path (100% selectable text, embedded images optimized @ 100 DPI/Q48).' };
+                  }
+                }
+              } catch (_) {}
+            }
+            if (stage0Winner) {
+              outBytes = stage0Winner.bytes;
+              summaryDetail = 'Hit target <= ' + targetVal + ' ' + cfg.targetUnit + ' via ' + stage0Winner.label;
+            } else {
+            // v8.0-r18/r19: 2-Stage Sample-Calibrated Quality-Maximizing Target-Size Engine (with 1-Bit FlateDecode for B&W!)
+            const autoGray = cfg.targetAutoBw ? 'grayscale' : cfg.colorMode;
             const ladder = [
-              { dpi: 150, q: 75, cm: cfg.colorMode, hyb: false },
-              { dpi: 130, q: 65, cm: cfg.colorMode, hyb: false },
-              { dpi: 110, q: 55, cm: cfg.colorMode, hyb: false },
-              { dpi: 95,  q: 45, cm: cfg.colorMode, hyb: false },
-              { dpi: 80,  q: 35, cm: cfg.colorMode, hyb: false },
-              { dpi: 65,  q: 26, cm: cfg.targetAutoBw ? 'grayscale' : cfg.colorMode, hyb: false },
-              { dpi: 55,  q: 20, cm: cfg.targetAutoBw ? 'bw_otsu' : cfg.colorMode, hyb: cfg.targetAutoBw },
-              { dpi: 48,  q: 16, cm: cfg.targetAutoBw ? 'bw_otsu' : cfg.colorMode, hyb: cfg.targetAutoBw },
+              { dpi: 150, q: 82, cm: cfg.colorMode, hyb: false },
+              { dpi: 150, q: 68, cm: cfg.colorMode, hyb: false },
+              { dpi: 140, q: 58, cm: cfg.colorMode, hyb: false },
+              { dpi: 130, q: 50, cm: cfg.colorMode, hyb: false },
+              { dpi: 120, q: 44, cm: cfg.colorMode, hyb: false },
+              { dpi: 110, q: 38, cm: cfg.colorMode, hyb: false },
+              { dpi: 105, q: 33, cm: cfg.colorMode, hyb: false },
+              { dpi: 96,  q: 28, cm: cfg.colorMode, hyb: false },
+              { dpi: 90,  q: 24, cm: cfg.colorMode, hyb: false },
+              { dpi: 85,  q: 22, cm: autoGray,      hyb: false },
+              { dpi: 75,  q: 20, cm: autoGray,      hyb: false },
+              { dpi: 65,  q: 18, cm: autoGray,      hyb: false },
+              { dpi: 55,  q: 16, cm: autoGray,      hyb: false },
+              { dpi: 48,  q: 14, cm: autoGray,      hyb: false },
             ];
-            let bestBytes = null;
-            let bestStep = ladder[ladder.length - 1];
-            let low = 0, high = ladder.length - 1, passNum = 0;
-            const estPasses = Math.max(1, Math.ceil(Math.log2(ladder.length + 1)));
 
-            while (low <= high) {
-              passNum++;
-              const mid = Math.floor((low + high) / 2);
-              const step = ladder[mid];
-              const candidate = await buildRasterCompressedPdf(
-                pages, cfg, step.dpi, step.q, 'jpeg',
-                'Auto-Fit Pass ' + passNum + '/~' + estPasses + ' (' + step.dpi + ' DPI, Q' + step.q + '%, ' + step.cm + ')',
-                step.cm, step.hyb
+            // Stage 1: Fast sample-page calibration (up to 3 representative pages: first, middle, last)
+            let calibratedIdx = ladder.length - 1;
+            if (pages.length > 3) {
+              const samplePages = Array.from(new Set([pages[0], pages[Math.floor(pages.length / 2)], pages[pages.length - 1]]));
+              let low = 0, high = ladder.length - 1, probeNum = 0;
+              let bestEstIdx = ladder.length - 1;
+              while (low <= high) {
+                probeNum++;
+                const mid = Math.floor((low + high) / 2);
+                const step = ladder[mid];
+                const samplePdf = await buildRasterCompressedPdf(
+                  samplePages, cfg, step.dpi, step.q, 'jpeg',
+                  'Calibrating (' + probeNum + '/4 • ' + step.dpi + ' DPI, Q' + step.q + '%)',
+                  step.cm, false
+                );
+                const estTotal = Math.round((samplePdf.length / samplePages.length) * pages.length * 1.04 + 4096);
+                if (estTotal <= targetBytes) {
+                  bestEstIdx = mid;
+                  high = mid - 1;
+                } else {
+                  low = mid + 1;
+                }
+              }
+              calibratedIdx = bestEstIdx;
+            } else {
+              // Small doc (<=3 pages): direct binary search on full pages
+              let low = 0, high = ladder.length - 1, passNum = 0;
+              let bestSmall = null, bestSmallIdx = ladder.length - 1;
+              while (low <= high) {
+                passNum++;
+                const mid = Math.floor((low + high) / 2);
+                const step = ladder[mid];
+                const cand = await buildRasterCompressedPdf(
+                  pages, cfg, step.dpi, step.q, 'jpeg',
+                  'Auto-Fit Pass ' + passNum + ' (' + step.dpi + ' DPI, Q' + step.q + '%)',
+                  step.cm, false
+                );
+                if (cand.length <= targetBytes) {
+                  bestSmall = cand;
+                  bestSmallIdx = mid;
+                  high = mid - 1;
+                } else {
+                  if (!bestSmall || cand.length < bestSmall.length) {
+                    bestSmall = cand;
+                    bestSmallIdx = mid;
+                  }
+                  low = mid + 1;
+                }
+              }
+              outBytes = bestSmall;
+              calibratedIdx = bestSmallIdx;
+            }
+
+            // Stage 2: Full-document build & exact convergence (for docs > 3 pages)
+            let bestStep = ladder[calibratedIdx];
+            if (pages.length > 3) {
+              let bestBytes = await buildRasterCompressedPdf(
+                pages, cfg, bestStep.dpi, bestStep.q, 'jpeg',
+                'Building Full PDF (' + bestStep.dpi + ' DPI, Q' + bestStep.q + '%, ' + bestStep.cm + ')',
+                bestStep.cm, false
               );
-              if (candidate.length <= targetBytes) {
-                bestBytes = candidate;
-                bestStep = step;
-                high = mid - 1;
-              } else {
-                if (!bestBytes || candidate.length < bestBytes.length) {
-                  bestBytes = candidate;
+              let curIdx = calibratedIdx;
+
+              // If full build overshot targetBytes, step down until it fits (max 3 refinement passes)
+              let refinePass = 0;
+              while (bestBytes.length > targetBytes && curIdx < ladder.length - 1 && refinePass < 3) {
+                refinePass++;
+                const overshootRatio = bestBytes.length / targetBytes;
+                const jump = overshootRatio > 1.8 ? 3 : overshootRatio > 1.3 ? 2 : 1;
+                curIdx = Math.min(ladder.length - 1, curIdx + jump);
+                const step = ladder[curIdx];
+                const cand = await buildRasterCompressedPdf(
+                  pages, cfg, step.dpi, step.q, 'jpeg',
+                  'Refining Fit #' + refinePass + ' (' + step.dpi + ' DPI, Q' + step.q + '%, ' + step.cm + ')',
+                  step.cm, false
+                );
+                if (cand.length < bestBytes.length) {
+                  bestBytes = cand;
                   bestStep = step;
                 }
-                low = mid + 1;
               }
+
+              // If still over target at step 14 (e.g. huge page count vs tiny MB), run final ultra-compact pass
+              if (bestBytes.length > targetBytes) {
+                const ultraStep = { dpi: 40, q: 12, cm: autoGray, hyb: false };
+                const cand = await buildRasterCompressedPdf(
+                  pages, cfg, ultraStep.dpi, ultraStep.q, 'jpeg',
+                  'Ultra-Compact Fit (' + ultraStep.dpi + ' DPI, Q' + ultraStep.q + '%, ' + ultraStep.cm + ')',
+                  ultraStep.cm, false
+                );
+                if (cand.length < bestBytes.length) {
+                  bestBytes = cand;
+                  bestStep = ultraStep;
+                }
+              } else if (bestBytes.length < targetBytes * 0.62 && curIdx > 0) {
+                // Unused byte budget (>38% headroom): try stepping UP 1 notch for sharper quality while staying <= targetBytes
+                const upStep = ladder[curIdx - 1];
+                const cand = await buildRasterCompressedPdf(
+                  pages, cfg, upStep.dpi, upStep.q, 'jpeg',
+                  'Upgrading Quality (' + upStep.dpi + ' DPI, Q' + upStep.q + '%, ' + upStep.cm + ')',
+                  upStep.cm, false
+                );
+                if (cand.length <= targetBytes) {
+                  bestBytes = cand;
+                  bestStep = upStep;
+                }
+              }
+              outBytes = bestBytes;
             }
-            outBytes = bestBytes;
             const hitTarget = outBytes.length <= targetBytes;
             summaryDetail = (hitTarget ? 'Hit target <= ' : 'Closest fit to ') + targetVal + ' ' + cfg.targetUnit + ' using ' + bestStep.dpi + ' DPI, Q' + bestStep.q + '% (' + bestStep.cm + ').';
+            }
             }
           }
 
@@ -22295,19 +22744,26 @@
           }
           else if (S.draggingFill) { S.fillTarget = { r, c }; }
         });
+        // v8.0-r20: Single tap/click strictly selects cell; Double tap (<=400ms on same cell) or mouse dblclick opens inline editor
         scroller.addEventListener('click', (e) => {
           if (e.shiftKey || S._didDragSel) return;
           if (e.target && e.target.closest && e.target.closest('input, button, select, textarea, .s5-fill-handle')) return;
           const cell = e.target.closest ? e.target.closest('.s5-cell') : null;
-          if (!cell) return;
+          if (!cell) { S._lastCellTap = null; return; }
           const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
-          const isTouch = (typeof window !== 'undefined') && ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator && navigator.maxTouchPoints > 0));
-          if (isTouch || S._wasSameCell) {
-            if (S.sel.r1 !== r || S.sel.c1 !== c) moveSelection(r, c, false);
+          const now = Date.now();
+          const prev = S._lastCellTap;
+          const isDoubleTap = Boolean(prev && prev.r === r && prev.c === c && (now - prev.t) <= 400);
+          if (S.sel.r1 !== r || S.sel.c1 !== c) moveSelection(r, c, false);
+          if (isDoubleTap) {
+            S._lastCellTap = null;
             openInlineEditor();
+          } else {
+            S._lastCellTap = { r, c, t: now };
           }
         });
         scroller.addEventListener('dblclick', (e) => {
+          S._lastCellTap = null;
           if (e.target.dataset && e.target.dataset.resizeCol !== undefined) {
             const col = Number(e.target.dataset.resizeCol), sh = activeSheet();
             if (sh) {
@@ -45451,21 +45907,95 @@ Van der Waals real gas</textarea></label>
   }
 
 
-    // E. 1-Tap Complete Refresh ("Fresh Start" -> clean first page with Upload option)
+    // E. v8.0-r20: 1-Tap Complete Refresh ("Fresh Start" -> wipes all open PDFs, Word/Sheets/Slides drafts & temp IDBs on 1st tap)
     var freshBtn = document.getElementById('freshRefreshTopBtn');
     if (freshBtn && !freshBtn.dataset.sdsFreshBound) {
       freshBtn.dataset.sdsFreshBound = '1';
+      freshBtn.style.touchAction = 'manipulation';
       freshBtn.addEventListener('click', async function () {
+        if (freshBtn.dataset.sdsFreshRunning === '1') return;
+        var _br = window.__studioBridge || window.__sdsPdfBridge;
         var hasLoaded = false;
         try {
-          if (window.__sdsPdfBridge && window.__sdsPdfBridge.state && window.__sdsPdfBridge.state.pdfDoc) hasLoaded = true;
+          if (_br && _br.state && (_br.state.pdfDoc || (_br.state.uploadedFiles && _br.state.uploadedFiles.length > 0))) hasLoaded = true;
         } catch (_) {}
         if (hasLoaded && window.__sdsDialog && typeof window.__sdsDialog.confirm === 'function') {
-          var ok = await window.__sdsDialog.confirm('Start a completely fresh session? This closes the current document and returns to the clean Upload home page.', 'Start Fresh');
+          var ok = await window.__sdsDialog.confirm('Start a completely fresh session? This clears all open PDFs, Word/Sheets/Slides drafts, and temp backups, and returns to the clean Upload home page.', 'Start Fresh');
           if (!ok) return;
         }
+        freshBtn.dataset.sdsFreshRunning = '1';
+        window.__sdsFreshResetting = true;
         try { if (window.__sdsR4 && typeof window.__sdsR4.freeRamNow === 'function') window.__sdsR4.freeRamNow(); } catch (_) {}
         try { sessionStorage.clear(); } catch (_) {}
+
+        // 1. Clear session/draft localStorage keys synchronously (preserving API key, Drive Client ID, Prefs, Presets, Vault, Eye Care)
+        try {
+          var clearExactKeys = [
+            'pdf_markup_studio_last_v1',
+            'sds_word_fallback_docs',
+            'sds_pdf_recent_projects_v1',
+            'sds_pdf_studio_clipboard_v12',
+            'sds_pdf_pack_photos',
+            'sds_v6_s17_project_tags'
+          ];
+          for (var ci = 0; ci < clearExactKeys.length; ci++) {
+            try { localStorage.removeItem(clearExactKeys[ci]); } catch (_) {}
+          }
+          var lsKeys = [];
+          for (var li = 0; li < localStorage.length; li++) {
+            var k = localStorage.key(li);
+            if (k && (k.indexOf('sds_pdf_toc_') === 0 || k.indexOf('sds_temp_') === 0 || k.indexOf('sds_draft_') === 0)) {
+              lsKeys.push(k);
+            }
+          }
+          for (var ri = 0; ri < lsKeys.length; ri++) {
+            try { localStorage.removeItem(lsKeys[ri]); } catch (_) {}
+          }
+        } catch (_) {}
+
+        // 2. Clear EVERY object store inside all 5 workspace IndexedDBs immediately (never hangs on open Safari connections!)
+        function clearAllStoresInDb(dbName) {
+          return new Promise(function (resolve) {
+            if (typeof indexedDB === 'undefined') { resolve(); return; }
+            try {
+              var req = indexedDB.open(dbName);
+              req.onerror = function () { resolve(); };
+              req.onblocked = function () { resolve(); };
+              req.onsuccess = function () {
+                var db = req.result;
+                try {
+                  var storeNames = Array.from(db.objectStoreNames || []);
+                  if (!storeNames.length) { db.close(); resolve(); return; }
+                  var tx = db.transaction(storeNames, 'readwrite');
+                  for (var si = 0; si < storeNames.length; si++) {
+                    try { tx.objectStore(storeNames[si]).clear(); } catch (_) {}
+                  }
+                  tx.oncomplete = function () { try { db.close(); } catch (_) {} resolve(); };
+                  tx.onerror = function () { try { db.close(); } catch (_) {} resolve(); };
+                  tx.onabort = function () { try { db.close(); } catch (_) {} resolve(); };
+                } catch (_) {
+                  try { db.close(); } catch (__) {}
+                  resolve();
+                }
+              };
+            } catch (_) { resolve(); }
+          });
+        }
+        try {
+          var workspaceDbs = [
+            'pdf_studio_temp_backup_v1',
+            'sds_pdf_studio_recent_v1',
+            'sds_word_docs_v1',
+            'sds_v6_sheets_db',
+            'sds_s7_decks_v1'
+          ];
+          await Promise.race([
+            Promise.all(workspaceDbs.map(clearAllStoresInDb)),
+            new Promise(function (r) { setTimeout(r, 1500); })
+          ]);
+        } catch (_) {}
+
+        // 3. Reload cleanly to fresh Upload home page
         try {
           if (window.location && window.location.protocol && window.location.protocol.indexOf('http') === 0) {
             window.location.replace(window.location.pathname + '?fresh=' + Date.now());
@@ -45782,8 +46312,9 @@ html, body {
         if (!val) { badge.textContent = ''; return; }
         var total = 0;
         try {
-          if (window.__sdsPdfBridge && window.__sdsPdfBridge.state && window.__sdsPdfBridge.state.pdfDoc) {
-            total = window.__sdsPdfBridge.state.pdfDoc.numPages || 0;
+          var _br = window.__studioBridge || window.__sdsPdfBridge;
+          if (_br && _br.state && _br.state.pdfDoc) {
+            total = _br.state.pdfDoc.numPages || _br.state.totalPages || 0;
           }
         } catch (_) {}
         if (!total) total = 100;
@@ -45880,19 +46411,34 @@ html, body {
       var mbInp = document.getElementById('v62TargetMbInput');
       var hintEl = document.getElementById('v62TargetHint');
       applyBtn.addEventListener('click', async function () {
-        var origBytes = 4 * 1024 * 1024;
-        try {
-          if (window.__sdsPdfBridge && window.__sdsPdfBridge.state && window.__sdsPdfBridge.state.pdfBytes) {
-            origBytes = window.__sdsPdfBridge.state.pdfBytes.length || origBytes;
-          }
-        } catch (_) {}
-        var est = await estimateTargetCompressionSettings(origBytes, parseFloat(mbInp.value) || 2.0, R4);
-        var qSlider = document.getElementById('compressQualitySlider');
-        var dSlider = document.getElementById('compressDpiSlider');
-        if (qSlider) { qSlider.value = String(est.qualityPct); qSlider.dispatchEvent(new Event('input', { bubbles: true })); }
-        if (dSlider) { dSlider.value = String(est.dpi); dSlider.dispatchEvent(new Event('input', { bubbles: true })); }
-        hintEl.style.color = est.reachable ? '#059669' : '#d97706';
-        hintEl.textContent = est.message;
+        var targetMb = Math.max(0.1, parseFloat(mbInp.value) || 2.0);
+        var _br = window.__studioBridge || window.__sdsPdfBridge;
+        var origBytes = (_br && _br.state && _br.state.pdfBytes && _br.state.pdfBytes.length) ? _br.state.pdfBytes.length : (4 * 1024 * 1024);
+        var pageCount = (_br && _br.state && _br.state.totalPages) ? _br.state.totalPages : 0;
+
+        // Arm the real Target-Size mode & sync its inputs so Compress actually calibrates to targetMb
+        var methodSel = document.getElementById('compressMethodSelect');
+        var targetValInp = document.getElementById('compressTargetValue');
+        var targetUnitSel = document.getElementById('compressTargetUnit');
+        if (targetUnitSel) {
+          targetUnitSel.value = 'MB';
+          targetUnitSel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        if (targetValInp) {
+          targetValInp.value = String(targetMb);
+          targetValInp.dispatchEvent(new Event('input', { bubbles: true }));
+          targetValInp.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        if (methodSel) {
+          methodSel.value = 'target';
+          methodSel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        var est = await estimateTargetCompressionSettings(origBytes, targetMb, R4);
+        hintEl.style.color = '#059669';
+        hintEl.textContent = est.alreadyUnder
+          ? est.message
+          : 'Target-Size mode armed for <= ' + targetMb.toFixed(1) + ' MB' + (pageCount ? (' across ' + pageCount + ' pages') : '') + ' — click Compress to auto-calibrate max quality.';
       });
     }
   }

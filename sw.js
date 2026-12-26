@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'sds-pdf-studio-shell-v8.0-r17';
-const CDN_CACHE = 'sds-pdf-studio-cdn-v8.0-r17';
+const SHELL_CACHE = 'sds-pdf-studio-shell-v8.0-r20';
+const CDN_CACHE = 'sds-pdf-studio-cdn-v8.0-r20';
 const SHELL_ASSETS = [
   './',
   './index.html',
