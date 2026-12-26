@@ -990,7 +990,33 @@
   transition: background-color 120ms ease, transform 80ms ease;
 }
 .sds-icon-btn:active { transform: scale(0.95); }
-#sdsMainHeaderControls { gap: 4px !important; }
+#sdsMainHeaderControls { gap: 3px !important; }
+
+/* v8.0-r30: Grouped symbol + short name header pills (zero scroll on iPad 1024px & Desktop) */
+.sds-hdr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 30px;
+  padding: 0 5px;
+  border-radius: 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.sds-hdr-sep {
+  display: inline-block;
+  width: 1px;
+  height: 18px;
+  background: #e2e8f0;
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+#sdsMainHeaderControls { gap: 3px !important; }
 </style>
 
 <style id="s12SlidesStyle">
@@ -1142,70 +1168,55 @@
     <div id="sdsMainHeaderControls" class="flex items-center gap-1 min-w-0 overflow-x-auto scrollbar-thin py-0.5 [&>button]:shrink-0" style="overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;">
       <input type="file" id="pdfFileInput" multiple class="hidden" />
       <input type="file" id="s1PhotoPickerInput" accept="image/*" multiple class="hidden" />
-      <button id="uploadPdfBtn" type="button" aria-label="Upload Files" class="sds-icon-btn bg-indigo-600 hover:bg-indigo-700 text-white" title="Upload PDFs, ZIPs, images, or docs">
-        <i data-lucide="upload" class="w-4 h-4"></i>
+
+      <!-- Group 1: File In/Out -->
+      <button id="uploadPdfBtn" type="button" aria-label="Upload Files" class="sds-hdr-pill bg-indigo-600 hover:bg-indigo-700 text-white" title="Upload PDFs, ZIPs, images, or docs">
+        <i data-lucide="upload" class="w-3.5 h-3.5"></i><span>Upload</span>
       </button>
-      <button id="uploadPhotosTopBtn" type="button" aria-label="Upload Photos" class="sds-icon-btn bg-sky-600 hover:bg-sky-700 text-white" title="Upload Photos (auto-packs 2+ photos into PDF)">
-        <i data-lucide="images" class="w-4 h-4"></i>
+      <button id="uploadPhotosTopBtn" type="button" aria-label="Upload Photos" class="sds-hdr-pill bg-sky-600 hover:bg-sky-700 text-white" title="Upload Photos (auto-packs 2+ photos into PDF)">
+        <i data-lucide="images" class="w-3.5 h-3.5"></i><span>Photos</span>
       </button>
-      <button id="pasteFilesTopBtn" type="button" aria-label="Paste Files" class="sds-icon-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200" title="Paste copied PDF, ZIP, image, or text (Ctrl+V)">
-        <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
+      <button id="downloadPdfTopBtn" type="button" aria-label="Save PDF" class="sds-hdr-pill bg-emerald-600 hover:bg-emerald-700 text-white relative" title="Save / Download active PDF">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Save</span>
+        <span id="unsavedDot" class="hidden w-2 h-2 rounded-full bg-amber-300 ring-1 ring-emerald-700" title="Unsaved changes"></span>
       </button>
-      <button id="s2NewPdfTopBtn" type="button" aria-label="New Blank PDF" class="sds-icon-btn bg-white hover:bg-slate-100 text-indigo-600 border border-slate-200" title="New Blank, Ruled, Dot Grid, or Graph PDF">
-        <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+
+      <span class="sds-hdr-sep" aria-hidden="true"></span>
+
+      <!-- Group 2: Core PDF Tools -->
+      <button id="compressPdfTopBtn" type="button" aria-label="Compress PDF" class="sds-hdr-pill bg-teal-600 hover:bg-teal-700 text-white" title="Compress PDF (Target MB &amp; Presets)">
+        <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i><span>Compress</span>
       </button>
-      <button id="downloadPdfTopBtn" type="button" aria-label="Save PDF" class="sds-icon-btn bg-emerald-600 hover:bg-emerald-700 text-white relative" title="Save / Download active PDF">
-        <i data-lucide="download" class="w-4 h-4"></i>
-        <span id="unsavedDot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-300 ring-2 ring-emerald-700" title="Unsaved changes"></span>
+      <button id="pdfToolsTopBtn" type="button" aria-label="PDF Tools" class="sds-hdr-pill bg-sky-600 hover:bg-sky-700 text-white" title="Direct PDF Tools (12 Tabs)">
+        <i data-lucide="wrench" class="w-3.5 h-3.5"></i><span>Tools</span>
       </button>
-      <button id="compressPdfTopBtn" type="button" aria-label="Compress PDF" class="sds-icon-btn bg-teal-600 hover:bg-teal-700 text-white" title="Compress PDF (Target MB, Presets)">
-        <i data-lucide="minimize-2" class="w-4 h-4"></i>
+      <button id="manageFilesTopBtn" type="button" aria-label="Manage Files" class="sds-hdr-pill bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200" title="Manage uploaded PDFs (#1, #2...)">
+        <i data-lucide="files" class="w-3.5 h-3.5 text-slate-600"></i><span>Files</span>
+        <span id="filesCountBadge" class="bg-slate-800 text-white text-[9px] font-bold px-1 rounded-full leading-tight">0</span>
       </button>
-      <button id="pdfToolsTopBtn" type="button" aria-label="PDF Tools" class="sds-icon-btn bg-sky-600 hover:bg-sky-700 text-white" title="Direct PDF Tools (12 Tabs)">
-        <i data-lucide="wrench" class="w-4 h-4"></i>
+      <button id="thumbGridTopBtn" type="button" aria-label="Visual Page Grid" class="sds-hdr-pill bg-white hover:bg-slate-100 text-slate-800 border border-slate-200" title="Visual Page Grid (Reorder / Rotate / Delete)">
+        <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-slate-600"></i><span>Pages</span>
       </button>
-      <button id="manageFilesTopBtn" type="button" aria-label="Manage Files" class="sds-icon-btn bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 relative" title="Manage uploaded PDFs (#1, #2...)">
-        <i data-lucide="files" class="w-4 h-4"></i>
-        <span id="filesCountBadge" class="absolute -top-1 -right-1 bg-slate-800 text-white text-[9px] font-bold px-1 rounded-full leading-tight min-w-[14px] text-center">0</span>
+      <button id="powerStudioTopBtn" type="button" aria-label="Pro Studio" class="sds-hdr-pill bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200" title="Pro Studio (Forms, OCR, True Redact)">
+        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-emerald-600"></i><span>Pro</span>
       </button>
-      <button id="thumbGridTopBtn" type="button" aria-label="Visual Page Grid" class="sds-icon-btn bg-white hover:bg-slate-100 text-slate-700 border border-slate-200" title="Visual Page Grid (Reorder / Rotate / Delete)">
-        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+
+      <span class="sds-hdr-sep" aria-hidden="true"></span>
+
+      <!-- Group 3: AI, Cloud & Reset -->
+      <button id="aiCommandTopBtn" type="button" aria-label="Gemini PDF Chat" class="sds-hdr-pill bg-fuchsia-600 hover:bg-fuchsia-700 text-white" title="Gemini PDF Chat &amp; Smart Code">
+        <i data-lucide="bot" class="w-3.5 h-3.5"></i><span>AI</span>
       </button>
-      <button id="splitCompareTopBtn" type="button" aria-label="Split-Screen Compare" class="sds-icon-btn bg-white hover:bg-slate-100 text-slate-700 border border-slate-200" title="Split-Screen Side-by-Side Compare">
-        <i data-lucide="columns-2" class="w-4 h-4"></i>
+      <button id="googleDriveTopBtn" type="button" aria-label="Google Drive" class="sds-hdr-pill bg-blue-600 hover:bg-blue-700 text-white" title="Google Drive (Import / Save)">
+        <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i><span>Drive</span>
+        <span id="driveStatusDot" class="w-2 h-2 rounded-full bg-amber-300" title="Not signed in to Google Drive"></span>
       </button>
-      <button id="powerStudioTopBtn" type="button" aria-label="Pro Studio" class="sds-icon-btn bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200" title="Pro Studio (Forms, OCR, True Redact, Presets)">
-        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+      <button id="freshRefreshTopBtn" type="button" aria-label="Fresh Start" class="sds-hdr-pill bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200" title="Fresh Start (Clear current session)">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i><span>Fresh</span>
       </button>
-      <button id="s2SynergyTopBtn" type="button" aria-label="PDF Synergy" class="sds-icon-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200" title="PDF Synergy (Crop, Split, Flatten, TOC)">
-        <i data-lucide="layers" class="w-4 h-4"></i>
-      </button>
-      <button id="s2RecentTopBtn" type="button" aria-label="Recent Projects" class="sds-icon-btn bg-white hover:bg-slate-100 text-slate-700 border border-slate-200" title="Recent Projects Shelf">
-        <i data-lucide="clock" class="w-4 h-4"></i>
-      </button>
-      <button id="sharePdfTopBtn" type="button" aria-label="Share Active PDF" class="sds-icon-btn bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200" title="Share Active PDF">
-        <i data-lucide="share-2" class="w-4 h-4"></i>
-      </button>
-      <button id="cmdPaletteTopBtn" type="button" aria-label="Command Palette" class="sds-icon-btn bg-white hover:bg-slate-100 text-slate-700 border border-slate-200" title="Command Palette (Ctrl+K)">
-        <i data-lucide="terminal" class="w-4 h-4"></i>
-      </button>
-      <button id="aiCommandTopBtn" type="button" aria-label="Gemini PDF Chat" class="sds-icon-btn bg-fuchsia-600 hover:bg-fuchsia-700 text-white" title="Gemini PDF Chat Assistant &amp; Smart Code">
-        <i data-lucide="bot" class="w-4 h-4"></i>
-      </button>
-      <button id="geminiApiBtn" type="button" aria-label="Gemini API Settings" class="sds-icon-btn bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 relative" title="Gemini API Key &amp; Settings">
-        <i data-lucide="key-round" class="w-4 h-4"></i>
-        <span id="apiStatusDot" class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 ring-1 ring-white"></span>
-      </button>
-      <button id="googleDriveTopBtn" type="button" aria-label="Google Drive" class="sds-icon-btn bg-blue-600 hover:bg-blue-700 text-white relative" title="Google Drive (Import / Save)">
-        <i data-lucide="hard-drive" class="w-4 h-4"></i>
-        <span id="driveStatusDot" class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-300 ring-1 ring-blue-700" title="Not signed in to Google Drive"></span>
-      </button>
-      <button id="freshRefreshTopBtn" type="button" aria-label="Fresh Start" class="sds-icon-btn bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200" title="Fresh Start (Clear current session)">
-        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-      </button>
-      <button id="s2MoreMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="s2MoreMenuPopover" aria-label="More Studio Tools" class="hidden sds-icon-btn bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 relative" title="More Tools">
-        <i data-lucide="more-horizontal" class="w-4 h-4"></i>
-        <span id="s2MoreIndicatorBadge" class="hidden">0</span>
+      <button id="s2MoreMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="s2MoreMenuPopover" aria-label="More Tools" class="sds-hdr-pill bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300" title="More: Paste, New PDF, Compare, Synergy, Recent, Share, Gemini Key">
+        <i data-lucide="more-horizontal" class="w-3.5 h-3.5"></i><span>More</span>
+        <span id="s2MoreIndicatorBadge" class="hidden bg-indigo-600 text-white text-[9px] px-1 rounded-full leading-tight">0</span>
       </button>
     </div>
     <button id="toggleSidebarBtn" type="button" aria-label="Toggle Sidebar Panel" class="lg:hidden shrink-0 inline-flex items-center justify-center p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700" title="Toggle Sidebar Panel">
@@ -1215,12 +1226,12 @@
 
   <!-- v6 Sprint S2-REDO Layer-2 Overflow Menu (zero clutter, dynamic top, 44px touch targets) -->
   <div id="s2MoreMenuPopover" role="menu" aria-label="More Studio Tools" class="hidden fixed z-50 w-72 max-w-[calc(100vw-1.5rem)] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 space-y-1">
-    <p class="px-2.5 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">Quick Actions &amp; Synergy</p>
-    <button id="s2MorePasteProxyBtn" type="button" role="menuitem" class="sm:hidden w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-indigo-50 text-indigo-800 text-xs font-semibold transition text-left">
+    <p class="px-2.5 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">Create &amp; Paste</p>
+    <button id="pasteFilesTopBtn" type="button" role="menuitem" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-indigo-50 text-indigo-800 text-xs font-semibold transition text-left" title="Paste copied PDF, ZIP, image, or text (Ctrl+V)">
       <i data-lucide="clipboard-paste" class="w-4 h-4 text-indigo-600 shrink-0"></i>
-      <span>Paste Copied Files</span>
+      <span>Paste Files (Ctrl+V)</span>
     </button>
-    <button id="s2MoreNewPdfProxyBtn" type="button" role="menuitem" class="md:hidden w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-indigo-50 text-slate-800 text-xs font-semibold transition text-left">
+    <button id="s2NewPdfTopBtn" type="button" role="menuitem" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-indigo-50 text-slate-800 text-xs font-semibold transition text-left">
       <i data-lucide="file-plus-2" class="w-4 h-4 text-indigo-600 shrink-0"></i>
       <span>New Blank / Ruled / Grid PDF</span>
     </button>
@@ -1228,19 +1239,41 @@
       <i data-lucide="file-text" class="w-4 h-4 text-indigo-600 shrink-0"></i>
       <span>New Word Document</span>
     </button>
-    <button id="s2MoreToolsProxyBtn" type="button" role="menuitem" class="sm:hidden w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-sky-50 text-sky-800 text-xs font-semibold transition text-left">
-      <i data-lucide="wrench" class="w-4 h-4 text-sky-600 shrink-0"></i>
-      <span>Direct PDF Tools (12 Tabs)</span>
+
+    <div class="border-t border-slate-100 my-1"></div>
+    <p class="px-2.5 pt-0.5 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">Compare, Synergy &amp; Share</p>
+    <button id="splitCompareTopBtn" type="button" role="menuitem" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-slate-100 text-slate-800 text-xs font-semibold transition text-left">
+      <i data-lucide="columns-2" class="w-4 h-4 text-slate-600 shrink-0"></i>
+      <span>Split-Screen Compare</span>
     </button>
+    <button id="s2SynergyTopBtn" type="button" role="menuitem" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-indigo-50 text-indigo-800 text-xs font-semibold transition text-left">
+      <i data-lucide="layers" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+      <span>PDF Synergy (Crop / Split / TOC)</span>
+    </button>
+    <button id="s2RecentTopBtn" type="button" role="menuitem" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-slate-100 text-slate-800 text-xs font-semibold transition text-left">
+      <i data-lucide="clock" class="w-4 h-4 text-slate-600 shrink-0"></i>
+      <span>Recent Projects Shelf</span>
+    </button>
+    <button id="sharePdfTopBtn" type="button" role="menuitem" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-emerald-50 text-emerald-800 text-xs font-semibold transition text-left">
+      <i data-lucide="share-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+      <span>Share Active PDF</span>
+    </button>
+
     <div class="border-t border-slate-100 my-1"></div>
-    <p class="px-2.5 pt-0.5 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">Studio Workspace</p>
-    <div class="border-t border-slate-100 my-1"></div>
-    <p class="px-2.5 pt-0.5 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">AI &amp; Continuity</p>
-    <button id="pauseCodeTopBtn" type="button" role="menuitem" class="hidden w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-amber-50 text-amber-800 text-xs font-semibold transition text-left" title="Generate a Pause Code or restore previous work">
+    <p class="px-2.5 pt-0.5 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">Workspace &amp; AI Settings</p>
+    <button id="cmdPaletteTopBtn" type="button" role="menuitem" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg hover:bg-slate-100 text-slate-800 text-xs font-semibold transition text-left">
+      <span class="inline-flex items-center gap-2"><i data-lucide="terminal" class="w-4 h-4 text-slate-600 shrink-0"></i><span>Command Palette</span></span>
+      <span class="text-[10px] font-mono text-slate-600">Ctrl+K</span>
+    </button>
+    <button id="geminiApiBtn" type="button" role="menuitem" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg hover:bg-violet-50 text-violet-800 text-xs font-semibold transition text-left">
+      <span class="inline-flex items-center gap-2"><i data-lucide="key-round" class="w-4 h-4 text-violet-600 shrink-0"></i><span>Gemini API Settings</span></span>
+      <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+    </button>
+    <button id="pauseCodeTopBtn" type="button" role="menuitem" class="hidden w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-amber-50 text-amber-800 text-xs font-semibold transition text-left">
       <i data-lucide="pause-circle" class="w-4 h-4 text-amber-600 shrink-0"></i>
       <span>Pause Code (PDFEDIT1)</span>
     </button>
-    <button id="copyPromptTopBtn" type="button" role="menuitem" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg hover:bg-slate-100 text-slate-800 text-xs font-semibold transition text-left">
+    <button id="copyPromptTopBtn" type="button" role="menuitem" class="hidden w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg hover:bg-slate-100 text-slate-800 text-xs font-semibold transition text-left">
       <span class="inline-flex items-center gap-2"><i data-lucide="copy" class="w-4 h-4 text-slate-600 shrink-0"></i><span>Copy Gemini Brief</span></span>
       <span id="totalEditsBadge" class="bg-indigo-600 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
     </button>
