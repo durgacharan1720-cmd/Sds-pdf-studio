@@ -1,19 +1,19 @@
-const SHELL_CACHE = 'sds-pdf-studio-shell-v9.7-f-tested';
-const MODULES_CACHE = 'sds-pdf-studio-modules-v9.7-f-tested';
-const CDN_CACHE = 'sds-pdf-studio-cdn-v9.7-f-tested';
+const SHELL_CACHE = 'sds-pdf-studio-shell-v9.49';
+const MODULES_CACHE = 'sds-pdf-studio-modules-v9.49';
+const CDN_CACHE = 'sds-pdf-studio-cdn-v9.49';
 
 // Tier 1: Cold-boot core shell ONLY (lazy module chunks are cached on-demand in Tier 2)
 const SHELL_ASSETS = [
   './',
   './index.html',
-  './commands.json?v=v9.7-f-tested',
-  './core/cmd-bus.js?v=v9.7-f-tested',
-  './core/store.js?v=v9.7-f-tested',
-  './core/cdn-loader.js?v=v9.7-f-tested',
-  './core/export-pipe.js?v=v9.7-f-tested',
-  './core/module-loader.js?v=v9.7-f-tested',
-  './core/ipad-pwa.js?v=v9.7-f-tested',
-  './core/sds-core.js?v=v9.7-f-tested'
+  './commands.json?v=v9.49',
+  './core/cmd-bus.js?v=v9.49',
+  './core/store.js?v=v9.49',
+  './core/cdn-loader.js?v=v9.49',
+  './core/export-pipe.js?v=v9.49',
+  './core/module-loader.js?v=v9.49',
+  './core/ipad-pwa.js?v=v9.49',
+  './core/sds-core.js?v=v9.49'
 ];
 
 const CDN_PRECACHE_URLS = [

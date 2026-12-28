@@ -1228,11 +1228,20 @@
         <i data-lucide="more-horizontal" class="w-3.5 h-3.5"></i><span>More</span>
         <span id="s2MoreIndicatorBadge" class="hidden bg-indigo-600 text-white text-[9px] px-1 rounded-full leading-tight">0</span>
       </button>
+      <span class="sds-hdr-sep" aria-hidden="true"></span>
+      <select id="sdsStudioModeSelect" aria-label="Studio Mode" title="Switch Studio Mode (Standard, Engineer, Business, Project)" class="sds-hdr-pill bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold cursor-pointer shrink-0" style="height:28px;max-height:32px;font-size:12px;padding:0 6px;">
+        <option value="Standard">Mode: Standard</option>
+        <option value="Engineer">Mode: Engineer</option>
+        <option value="Business">Mode: Business</option>
+        <option value="Project">Mode: Project</option>
+      </select>
+      <button type="button" id="sdsZeroPiiDiagBtn" onclick="window.SDS_ZERO_PII_DIAG&&window.SDS_ZERO_PII_DIAG.open()" title="Copy Zero-PII Sanitized Diagnostics &amp; Report Bug" aria-label="Zero-PII Diagnostics" class="sds-hdr-pill bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold cursor-pointer shrink-0" style="height:28px;max-height:32px;font-size:11px;padding:0 7px;">Diag</button>
     </div>
     <button id="toggleSidebarBtn" type="button" aria-label="Toggle Sidebar Panel" class="lg:hidden shrink-0 inline-flex items-center justify-center p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700" title="Toggle Sidebar Panel">
       <i data-lucide="panel-right" class="w-4 h-4"></i>
     </button>
   </header>
+  <nav id="sdsModeTabBar" aria-label="Active Mode Tabs" class="hidden flex items-center gap-1.5 px-3 py-1 border-b border-slate-200 overflow-x-auto scrollbar-thin shrink-0 z-10" style="height:34px;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;"></nav>
 
   <!-- v6 Sprint S2-REDO Layer-2 Overflow Menu (zero clutter, dynamic top, 44px touch targets) -->
   <div id="s2MoreMenuPopover" role="menu" aria-label="More Studio Tools" class="hidden fixed z-50 w-72 max-w-[calc(100vw-1.5rem)] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 space-y-1">
@@ -1280,8 +1289,8 @@
             <span class="inline-flex items-center gap-2"><span aria-hidden="true">⌨️</span><span>Dynamic Cheat Sheet &amp; fx:</span></span>
             <span class="text-[10px] font-mono text-indigo-600">?</span>
           </button>
-          <div class="px-2 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-t border-slate-100 mt-1 flex items-center justify-between"><span>Office &amp; Pro Suite (152 Tools)</span><span id="sdsProMenuCountBadge" class="text-[10px] font-mono text-slate-400">Lazy</span></div>
-          <div class="px-1 pb-1"><input id="sdsProMenuFilter" type="search" autocomplete="off" placeholder="Filter 152 Pro tools…" class="w-full min-h-[36px] px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none focus:border-indigo-400" /></div>
+          <div class="px-2 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-t border-slate-100 mt-1 flex items-center justify-between"><span>Office &amp; Pro Suite (156 Tools)</span><span id="sdsProMenuCountBadge" class="text-[10px] font-mono text-slate-400">Lazy</span></div>
+          <div class="px-1 pb-1"><input id="sdsProMenuFilter" type="search" autocomplete="off" placeholder="Filter 156 Pro tools…" class="w-full min-h-[36px] px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none focus:border-indigo-400" /></div>
           <div id="sdsProMenuLazyHost" class="grid grid-cols-2 gap-1 px-1 pb-1 max-h-[42vh] overflow-y-auto" data-lazy-commands="pending">
             <div class="col-span-2 px-2 py-3 text-center text-xs text-slate-500">Loading Pro Suite catalog…</div>
           </div>
@@ -2348,7 +2357,7 @@
       <div class="p-4 overflow-y-auto scrollbar-thin flex-1 space-y-3">
         <!-- Tab 1: Organize Pages -->
         <div id="tkPanelOrganize" class="tk-panel space-y-3">
-          <div class="tk-tab-guide bg-sky-50/80 border border-sky-200/80 rounded-lg px-3 py-2 text-[11px] leading-snug text-slate-700"><span class="font-bold text-sky-900">What it does:</span> Reorder, rotate, duplicate, or delete pages with live thumbnails. <span class="font-bold text-sky-900">How to use:</span> Use the quick buttons or per-page controls (↺, ↻, ↑, ↓, +, ×), then click Apply &amp; Load or Download.</div>
+          <div class="tk-tab-guide bg-sky-50/80 border border-sky-200/80 rounded-lg px-3 py-2 text-[11px] leading-snug text-slate-700"><span class="font-bold text-sky-900">What it does:</span> Reorder, rotate, duplicate, or delete pages with live thumbnails. <span class="font-bold text-sky-900">How to use:</span> Use the quick buttons or per-page controls (Rotate L, Rotate R, Up, Down, +, ×), then click Apply &amp; Load or Download.</div>
           <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs">
             <span class="font-bold text-slate-700">Bulk Actions:</span>
             <div class="flex flex-wrap gap-1.5">
@@ -3251,13 +3260,13 @@
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg z-[100001] transition"></div>
 
     <!-- SDS PDF Studio v9.4-r3 Modular Core Shell -->
-  <script src="./core/cmd-bus.js?v=v9.7-f-tested"></script>
-  <script src="./core/store.js?v=v9.7-f-tested"></script>
-  <script src="./core/cdn-loader.js?v=v9.7-f-tested"></script>
-  <script src="./core/export-pipe.js?v=v9.7-f-tested"></script>
-  <script src="./core/module-loader.js?v=v9.7-f-tested"></script>
-  <script src="./core/ipad-pwa.js?v=v9.7-f-tested"></script>
-  <script src="./core/sds-core.js?v=v9.7-f-tested"></script>
+  <script src="./core/cmd-bus.js?v=v9.49"></script>
+  <script src="./core/store.js?v=v9.49"></script>
+  <script src="./core/cdn-loader.js?v=v9.49"></script>
+  <script src="./core/export-pipe.js?v=v9.49"></script>
+  <script src="./core/module-loader.js?v=v9.49"></script>
+  <script src="./core/ipad-pwa.js?v=v9.49"></script>
+  <script src="./core/sds-core.js?v=v9.49"></script>
 
   <!-- In-App Custom Bookmark Modal (replaces window.prompt for iPad PWA) -->
   <div id="customBookmarkModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
@@ -3394,7 +3403,7 @@
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" id="tgBulkAllBtn" class="px-2 py-1 rounded bg-white border border-slate-300 hover:bg-slate-50 font-semibold text-slate-700">All</button>
           <button type="button" id="tgBulkClearBtn" class="px-2 py-1 rounded bg-white border border-slate-300 hover:bg-slate-50 font-semibold text-slate-700">Clear</button>
-          <button type="button" id="tgBulkRotBtn" class="px-2 py-1 rounded bg-sky-50 border border-sky-200 hover:bg-sky-100 font-semibold text-sky-800 disabled:opacity-40" disabled>Rotate ↻</button>
+          <button type="button" id="tgBulkRotBtn" class="px-2 py-1 rounded bg-sky-50 border border-sky-200 hover:bg-sky-100 font-semibold text-sky-800 disabled:opacity-40" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><polyline points="21 3 21 8 16 8"/></svg><span>Rotate</span></button>
           <button type="button" id="tgBulkExtractBtn" class="px-2 py-1 rounded bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 font-semibold text-emerald-800 disabled:opacity-40" disabled>Extract</button>
           <button type="button" id="tgBulkDelBtn" class="px-2 py-1 rounded bg-rose-50 border border-rose-200 hover:bg-rose-100 font-semibold text-rose-800 disabled:opacity-40" disabled>Delete</button>
         </div>
@@ -3821,8 +3830,8 @@
     </div>
 
     <div id="s3WordRibbon" class="bg-slate-50 border-b border-slate-200 px-2 py-1 flex items-center gap-1 overflow-x-auto scrollbar-thin shrink-0">
-      <button id="s3UndoBtn" type="button" class="s3-rbtn" title="Undo (Ctrl+Z)">↶</button>
-      <button id="s3RedoBtn" type="button" class="s3-rbtn" title="Redo (Ctrl+Y)">↷</button>
+      <button id="s3UndoBtn" type="button" class="s3-rbtn" title="Undo (Ctrl+Z)" aria-label="Undo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg></button>
+      <button id="s3RedoBtn" type="button" class="s3-rbtn" title="Redo (Ctrl+Y)" aria-label="Redo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg></button>
       <span class="w-px h-5 bg-slate-300 mx-0.5 shrink-0"></span>
       <select id="s3StyleSelect" aria-label="Paragraph Style" class="text-[11px] bg-white border border-slate-200 rounded-md px-1.5 py-1 text-slate-800 font-medium shrink-0">
         <option value="p">Normal</option><option value="title">Title</option><option value="subtitle">Subtitle</option>
@@ -3867,8 +3876,8 @@
       <button type="button" data-wcmd="insertUnorderedList" class="s3-rbtn" title="Bulleted List">•</button>
       <button type="button" data-wcmd="insertOrderedList" class="s3-rbtn" title="Numbered List">1.</button>
       <button id="s3ChecklistBtn" type="button" class="s3-rbtn" title="Insert Checklist Item">☑</button>
-      <button type="button" data-wcmd="outdent" class="s3-rbtn" title="Outdent (Shift+Tab)">⇤</button>
-      <button type="button" data-wcmd="indent" class="s3-rbtn" title="Indent (Tab)">⇥</button>
+      <button type="button" data-wcmd="outdent" class="s3-rbtn" title="Outdent (Shift+Tab)" aria-label="Outdent"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 8 3 12 7 16"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="18" x2="11" y2="18"/></svg></button>
+      <button type="button" data-wcmd="indent" class="s3-rbtn" title="Indent (Tab)" aria-label="Indent"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 8 7 12 3 16"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="18" x2="11" y2="18"/></svg></button>
       <span class="w-px h-5 bg-slate-300 mx-0.5 shrink-0"></span>
       <button id="s3LinkBtn" type="button" class="s3-rbtn" title="Insert Link">Link</button>
       <button id="s3ImgBtn" type="button" class="s3-rbtn" title="Insert Image">Img</button>
@@ -4124,8 +4133,8 @@
       <button id="s5DupWbBtn" type="button" class="s5-btn" title="Duplicate Workbook">Dup</button>
       <button id="s5DelWbBtn" type="button" class="s5-btn text-red-700" title="Delete Workbook">Del</button>
       <span class="s5-sep"></span>
-      <button id="s5UndoBtn" type="button" class="s5-btn" title="Undo (Ctrl+Z)">↶ Undo</button>
-      <button id="s5RedoBtn" type="button" class="s5-btn" title="Redo (Ctrl+Y)">↷ Redo</button>
+      <button id="s5UndoBtn" type="button" class="s5-btn" title="Undo (Ctrl+Z)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg><span>Undo</span></button>
+      <button id="s5RedoBtn" type="button" class="s5-btn" title="Redo (Ctrl+Y)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg><span>Redo</span></button>
       <span class="s5-sep"></span>
       <button id="s5RowAboveBtn" type="button" class="s5-btn" title="Insert Row Above">+Row ↑</button>
       <button id="s5RowBelowBtn" type="button" class="s5-btn" title="Insert Row Below">+Row ↓</button>
@@ -4141,7 +4150,7 @@
       <button id="s5FreezeRowBtn" type="button" class="s5-btn" title="Freeze Top Row">❄ Row 1</button>
       <button id="s5FreezeColBtn" type="button" class="s5-btn" title="Freeze First Column">❄ Col A</button>
       <button id="s5NumpadToggleBtn" type="button" class="s5-btn" title="Toggle Big-Button Tablet Numpad">⌨ Numpad</button>
-      <button id="s5RecalcBtn" type="button" class="s5-btn" title="Recalculate Workbook">↻ Recalc</button>
+      <button id="s5RecalcBtn" type="button" class="s5-btn" title="Recalculate Workbook"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><polyline points="21 3 21 8 16 8"/></svg><span>Recalc</span></button>
     </div>
 
     <div class="s6-ribbon2" role="toolbar" aria-label="Formatting, Data and Interop">
@@ -4164,9 +4173,9 @@
       <button id="s6UnderlineBtn" type="button" class="s5-btn underline" title="Underline">U</button>
       <label class="s5-btn" title="Text Color">A<input id="s6TextColorInput" type="color" value="#0f172a" class="w-4 h-4 border-0 p-0 bg-transparent cursor-pointer" /></label>
       <label class="s5-btn" title="Fill Color">Fill<input id="s6FillColorInput" type="color" value="#fef08a" class="w-4 h-4 border-0 p-0 bg-transparent cursor-pointer" /></label>
-      <button id="s6AlignLBtn" type="button" class="s5-btn" title="Align Left">⫷</button>
-      <button id="s6AlignCBtn" type="button" class="s5-btn" title="Align Center">⫶</button>
-      <button id="s6AlignRBtn" type="button" class="s5-btn" title="Align Right">⫸</button>
+      <button id="s6AlignLBtn" type="button" class="s5-btn" title="Align Left" aria-label="Align Left"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg></button>
+      <button id="s6AlignCBtn" type="button" class="s5-btn" title="Align Center" aria-label="Align Center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
+      <button id="s6AlignRBtn" type="button" class="s5-btn" title="Align Right" aria-label="Align Right"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/></svg></button>
       <button id="s6VAlignBtn" type="button" class="s5-btn" title="Cycle Vertical Align (Top/Mid/Bot)">↕</button>
       <button id="s6WrapBtn" type="button" class="s5-btn" title="Wrap Text">Wrap</button>
       <select id="s6BorderSelect" title="Cell Borders" class="text-[11px] font-semibold px-1.5 py-1 rounded border border-slate-300 bg-white">
@@ -4534,8 +4543,8 @@
         <div class="s7-rail-hdr">
           <span id="s7SlideCountLabel">Slides (1)</span>
           <div class="flex gap-1">
-            <button id="s7RailDupBtn" type="button" class="s7-btn" style="padding:2px 5px;" title="Duplicate Slide">⧉</button>
-            <button id="s7RailDelBtn" type="button" class="s7-btn text-red-600" style="padding:2px 5px;" title="Delete Slide">✕</button>
+            <button id="s7RailDupBtn" type="button" class="s7-btn" style="padding:2px 5px;" title="Duplicate Slide" aria-label="Duplicate Slide"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+            <button id="s7RailDelBtn" type="button" class="s7-btn text-red-600" style="padding:2px 5px;" title="Delete Slide" aria-label="Delete Slide"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
           </div>
         </div>
         <div id="s7RailList" class="s7-rail-list"></div>
@@ -5169,7 +5178,7 @@
     <div class="flex items-center justify-between px-3 py-2 bg-slate-800 text-white text-xs font-bold">
       <span>👁 Watch Window</span>
       <div class="flex gap-2">
-        <button id="s10WatchRefreshBtn" type="button" class="hover:text-indigo-300" title="Refresh">↻</button>
+        <button id="s10WatchRefreshBtn" type="button" class="hover:text-indigo-300" title="Refresh" aria-label="Refresh"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><polyline points="21 3 21 8 16 8"/></svg></button>
         <button id="s10WatchCloseBtn" type="button" class="hover:text-rose-300">×</button>
       </div>
     </div>
