@@ -1,4 +1,4 @@
-/* === SDS PDF Studio v9.7-f-tested — core/module-loader.js ===
+/* === SDS PDF Studio v9.7-g — core/module-loader.js ===
  * On-demand Per-Category Lazy Module Loader, Lazy commands.json Pro Menu,
  * Global Input-Focus Shortcut Guard, and ? / Shift+? 4-Zone Dynamic Cheat Sheet.
  */
@@ -6,23 +6,11 @@
   'use strict';
   if (window.SDSModules) return;
 
-  const VERSION = 'v9.7-f-tested';
-  const MANIFEST = {
-    word: { src: './modules/word-studio.js?v=' + VERSION, label: 'Word Studio', deps: [] },
-    sheet: { src: './modules/sheet-studio.js?v=' + VERSION, label: 'Sheet Studio', deps: [] },
-    slide: { src: './modules/slide-studio.js?v=' + VERSION, label: 'Slide Studio', deps: [] },
-    collab: { src: './modules/collab-suite.js?v=' + VERSION, label: 'Collaboration & AI Suite', deps: [] },
-    extras: { src: './modules/extras-suite.js?v=' + VERSION, label: 'Templates, Charts & Equations', deps: [] },
-    'pdf-pro-core': { src: './modules/pdf-pro-core.js?v=' + VERSION, label: 'PDF Pro Core & Waves 1–5', deps: [] },
-    'pdf-pro-primitives': { src: './modules/pdf-pro-primitives.js?v=' + VERSION, label: 'PDF Core Primitives', deps: [] },
-    'pdf-pro-forms': { src: './modules/pdf-pro-forms.js?v=' + VERSION, label: 'PDF Forms, Signatures & /OCG', deps: ['pdf-pro-primitives'] },
-    'pdf-pro-ocr': { src: './modules/pdf-pro-ocr.js?v=' + VERSION, label: 'PDF OCR, Layout & Tables', deps: ['pdf-pro-primitives'] },
-    'pdf-pro-security': { src: './modules/pdf-pro-security.js?v=' + VERSION, label: 'PDF Security & Redaction', deps: ['pdf-pro-primitives'] },
-    'pdf-pro-a11y': { src: './modules/pdf-pro-a11y.js?v=' + VERSION, label: 'PDF Accessibility (PDF/UA)', deps: ['pdf-pro-primitives'] },
-    'pdf-pro-diff': { src: './modules/pdf-pro-diff.js?v=' + VERSION, label: 'PDF Diff, Redline & XRef', deps: ['pdf-pro-primitives'] },
-    'pdf-pro-prepress': { src: './modules/pdf-pro-prepress.js?v=' + VERSION, label: 'PDF Preflight & Prepress', deps: ['pdf-pro-primitives'] },
-    'pdf-pro-perf': { src: './modules/pdf-pro-perf.js?v=' + VERSION, label: 'PDF Streaming & iPad Perf', deps: ['pdf-pro-primitives'] }
-  };
+  const VERSION = 'v9.49';
+  const MANIFEST = {};
+  [["word","Word Studio","word-studio",[]],["sheet","Sheet Studio","sheet-studio",[]],["slide","Slide Studio","slide-studio",[]],["collab","Collaboration & AI Suite","collab-suite",[]],["extras","Templates, Charts & Equations","extras-suite",[]],["pdf-pro-core","PDF Pro Core & Waves 1\u20135"],["pdf-pro-primitives","PDF Core Primitives"],["pdf-pro-forms","PDF Forms, Signatures & /OCG","",["pdf-pro-primitives"]],["pdf-pro-ocr","PDF OCR, Layout & Tables","",["pdf-pro-primitives"]],["pdf-pro-security","PDF Security & Redaction","",["pdf-pro-primitives"]],["pdf-pro-a11y","PDF Accessibility (PDF/UA)","",["pdf-pro-primitives"]],["pdf-pro-diff","PDF Diff, Redline & XRef","",["pdf-pro-primitives"]],["pdf-pro-prepress","PDF Preflight & Prepress","",["pdf-pro-primitives"]],["pdf-pro-perf","PDF Streaming & iPad Perf","",["pdf-pro-primitives"]],["pdf-pro-collab","Zero-Server Live Collaboration"],["pdf-pro-indic","Indic / Anu Script & iPad Keyboard"],["pdf-pro-office","Engine Hardening & Office Parity"],["pdf-pro-flagship","Flagship Studios Batch 1"],["pdf-pro-flagship2","Flagship Studios Batch 2"],["pdf-pro-engine","Engine Hardening & Excel-365"],["pdf-pro-excel365","Excel-365 Formula Parity (+255)"],["pdf-pro-suite","Word, Slides, Sheets BI & PDF Macros"],["pdf-pro-excel365b","Excel-365 Formula Parity Batch 2 (+160)"],["pdf-pro-suite2","Academic Word, Teleprompter, Solver & AcroForm"],["pdf-pro-parity3","Long-Tail Word, Slides & Sheets Parity"],["pdf-pro-automate","PDF Automation & 530+ Formula Index"],["pdf-pro-design","Design, Diagrams & Vector Stamp Studio"],["pdf-pro-pub","E-Book, Imposition, LaTeX, Comic & Resume"],["pdf-pro-data","SQL, Stats, Fuzzy-Join, Monte Carlo & Geo-Maps"],["pdf-pro-dev","Wiki, Schema Diff, OpenAPI, Git Diff & Vault"],["pdf-pro-legal","Contract Risk, Court Bundle, Forensics & DPDP"],["pdf-pro-ops","Gantt CPM, Kanban, MoM, Form DB & Mail-Merge"],["pdf-pro-stem","CAS-Lite, Vector Diagrams, Units, Lab Fit & FSRS"],["pdf-pro-study","Bionic/RSVP, PDF/UA, Bilingual, CBT Sim & Voice"],["pdf-pro-os","4-Pane OS, BM25 Search, Vim Macros, Themes & Time-Machine"],["pdf-pro-ext","Mini-Plugins, Batch Hub, Cache Warmer, Profiler & Regression"],["pdf-pro-prepress2","CMYK Plates, PDF/X Preflight, Vector Path, Font Subset & Overprint"],["pdf-pro-acrobat","Byte-Range Reader, Incremental Save, XFA, PAdES-LTA & Action Wizard"],["pdf-pro-desktop","Desktop Mode, Hot-Folder Batch, System Fonts, Worker Pool & 1M Sheet"],["pdf-pro-desktop-gpu","WebGPU AI, 8K Blueprint Canvas, Dual-Monitor, Doc PiP & WebUSB"],["pdf-pro-word-typo","Knuth-Plass, OpenType/Liang, Baseline Grid, Float Wrap & Polish"],["pdf-pro-slides-cinema","60FPS Timeline, Morph/3D, Auto-Designer, Triggers & Video Export"],["pdf-pro-india-dtp","Legacy Indic, Shaper/ActualText, Matra Repair, ISO 15919 & DTP"],["pdf-pro-india-biz","GST BigInt/UPI, TallyPrime XML, e-Filing, SHCIL & QR Seal"],["pdf-pro-scan-print","Dewarp/Sauvola, Lossless CCITT G4 MRC, Spread Split, Imposition & TAC"],["pdf-pro-academic","LaTeX Math-SVG, BibTeX, 2-Col Journal, SI-Unit/Booktabs & Thesis PDF/A"],["pdf-pro-media","Rich-Media/VTT, Interactive Quiz, FSRS-4.5 Anki, Occlusion & Transcript"],["pdf-pro-cad-gis","ASCII DXF, Blueprint BOQ, Geodesic WGS84 GIS, UTM/GeoPDF & CAD Diff"],["pdf-pro-know-macro","Wiki-Links/Graph, BM25 Search, Safe Sheet Macros, Power-Query ETL & Vault"],["pdf-pro-enterprise-byob","BYOB S3/WebDAV Sync, Zero-Trust AES-GCM, WebRTC Leaf/Reaper, RBAC/DLP & Batch SLA"],["pdf-pro-orig-ux","Delta-Branches, Ghost-Paste, 1-Tap Rescue, Pin-Rail, Loupe & Slide Drift Heal"],["pdf-pro-orig-india-forensics","Suraksha Copy, FormFit KB/Duplex, KhulJa PDF, PayTrap UPI, TypoGraph & ChartCal"],["pdf-pro-orig-spec-doc","Margin Diff, Clause-DNA, Acronym Guard, Table-to-Formula, Citations & Fog Distiller"],["pdf-pro-orig-spec-ops","Bates-Plus Packet, Booklet Imposition, OMR Grader, Expense Ledger & Asset-Tag Sheet"],["pdf-pro-multi-sci","Beam FEA, Thermo/Psychro, Chem Stoichiometry, Biostats & WGS84 Survey"],["pdf-pro-multi-pro","Quant Finance, EOQ/M/M/1 Queue, RF/Acoustics, HVAC/Solar PV & CIDR/SRE"],["pdf-pro-multi-spec-eng","Fluids/Pumps, 3-Phase PF/Cable, PID/Bode & Materials Fatigue"],["pdf-pro-multi-spec-dom","Pharmacokinetics, Agronomy/NPK, ESG Scope 1-3 & WCAG/CMYK TAC"],["sds-mode-host","Unified Mode Workbench Host (Engineer / Business / Project)"],["biz-payroll-2026","Business Mode: People, Tax (2 packs)"],["biz-tax-captable","Business Mode: Tax, Board (2 packs)"],["proj-script-prompter","Project Mode: Hub, Script (2 packs)"],["proj-pack-rights","Project Mode: Assets, Publish (2 packs)"],["eng-core-ee","Engineer Mode: Calc, Circuit, CAD, Dev (8 packs)"],["eng-systems","Engineer Mode: Calc, Circuit, CAD, Signals, Dev, Labs (6 packs)"],["eng-specialists","Engineer Mode: Calc, Circuit, CAD, Signals, Dev, Labs (14 packs)"],["eng-frontier","Engineer Mode: Calc, Circuit, CAD, Signals, Dev, Labs (16 packs)"],["biz-money-ops","Business Mode: Money, CRM, Stock, People, Board (9 packs)"],["proj-studio-media","Project Mode: Studio, Board, Assets, Publish (7 packs)"],["heavy-bigdata-sql","Standard Mode: Sheets, Dev, Board (3 packs)"],["heavy-creative-pack","Standard Mode: PDF, Slides, Board, Assets (5 packs)"],["auto-v942-power-utils","Cross-Mode Power Utilities: QR/Code128, FFT, GSTIN/FX & SMPTE EDL"],["opt-v942-resilience-ux","Ultra-Hard File Resilience, OOXML Guard & v9.39/v9.40 Hardening"],["auto-v943-domain-engines","Cross-Mode Domain Engines: SHA-256/Merkle, ISO 286/GD&T, EMI/XIRR & Optics/Storage"],["opt-v943-v942audit-ux","v9.42 Cross-Audit Hardening & 1-Click Smart File Preflight UX"],["coord-v944-pro-engines","Forensic Diff, MNA Circuit Solver, DCF/Monte Carlo & CPM/PERT Gantt"],["opt-v944-pdf-engine-ux","Byte-Level PDF Repair, Privacy Sanitizer, Page-Tree Auditor & 1-Click Triage"],["opt-v944-office-mega-harden","Streaming OOXML Inspector, XLSX Formula Auditor, DOCX/PPTX Isolator & Batch Queue"],["auto-v944-std-pdf-automation","PDF AcroForm Inspector, Batch Bates/Watermark Planner & Forensic PII Redactor"],["auto-v944-eng-control-fea","2D Truss/Beam FEA Stiffness Solver & Routh-Hurwitz / RK4 PID Simulator"],["auto-v944-biz-proj-ops","Exact BigInt Double-Entry Ledger, SaaS Cohort LTV/CAC & SRT/VTT Chapter Syncer"],["opt-v945-v943audit-render-ux","v9.43 Hardening & Virtualized Page Grid / Tile-LRU Render Governor"],["opt-v945-a11y-mobile-workflows","Fuzzy Command Palette, Shortcut Auditor, Offline Draft Recovery & Mobile A11y"],["auto-v945-std-crypto-tables","Pure-JS AES-GCM/PBKDF2/HKDF/JWT Vault & Multi-Page PDF Table Extractor/Profiler"],["auto-v945-eng-thermo-fluids","IAPWS-IF97 Steam/Psychrometrics/HVAC & Darcy-Weisbach/Moody/NPSH/Orifice Solver"],["auto-v945-biz-proj-analytics","Multi-Warehouse EOQ/ABC-XYZ, GSTR-2B/HSN BigInt Recon & WCAG 2.2/APCA Palette"],["opt-v946-whitebox-v944-audit","v9.44 White-Box Audit & 9 Live Runtime Bug Patches"],["opt-v946-export-print-worker-ux","Print/PDF Preflight, 45s Blob Lifecycle Guard, Worker Pool & Export UX"],["opt-v947-ocr-scan-pipeline-ux","Phone-Scan Deskew, Adaptive Sauvola Binarizer, CCITT G4 MRC & 1-Click Fix"],["opt-v947-forms-annot-sync-ux","Bounded Undo Stack, True-Redact Verifier, Form Mask Navigator & UX Panel"],["auto-v946-std-regex-regexdiff","Thompson-NFA Linear-Time Regex Extractor & PDF Bookmark/TOC Builder"],["auto-v946-eng-geo-optics","WGS-84 Vincenty Geodesic/Ellipsoidal Area/UTM & ABCD Optical Bench + Fresnel"],["auto-v946-biz-proj-pricing","Indian TDS/TCS & Advance Tax BigInt, SaaS/Agency Pricing & Storyboard Lighting SVG"],["opt-v948-pwa-offline-sync-ux","PWA Quota LRU Pruner, Workspace Backup Bundle & 3-Way Drive Sync UX"],["opt-v948-tables-charts-export-ux","BOM/Delimiter Table Detector, Streaming CSV, OWASP Sanitizer & Wide Paginator"],["auto-v947-std-qr-barcode-vector","Offline QR Vector SVG (ISO 18004), UPI/vCard/Wi-Fi, Code128/EAN-13 & Label Sheets"],["auto-v947-eng-dsp-rf-antenna","FIR/IIR Butterworth Digital Filter Designer, RF Link/Fresnel & Microstrip/Antenna"],["auto-v947-biz-proj-legal-hr","India CTC Payroll & FY26-27 Tax BigInt, Contract Risk Scorer, SEO JSON-LD & Sitemap"],["opt-v949-whitebox-v945-audit","v9.45 White-Box Audit & 9 Live Runtime Bug Patches"],["opt-v949-touch-gesture-perf-ux","Pinch-Zoom Physics, Stylus Ink Smoothing & Touch Page-Reorder UX"],["opt-v950-whitebox-v946-audit","v9.46 White-Box Audit & 8 Live Runtime Bug Patches"],["opt-v950-search-compare-ux","Sub-10ms Trigram PDF Search, Indic NFC & Myers Revision Diff UX"],["auto-v948-std-markdown-epub-pack","CommonMark/GFM-to-Print-HTML, EPUB 3.0 Packager, BibTeX/RIS & APA/IEEE/MLA Citations"],["auto-v948-eng-chem-stoich-kinetics","Exact BigInt-RREF Chemical Balancer, Acid-Base Titration pH, Kinetics & Van der Waals"],["auto-v948-biz-proj-supply-gantt","Two-Phase Simplex LP, VAM Transportation, EOQ/ABC-XYZ, PERT/CPM & Monte-Carlo Gantt"],["opt-v951-whitebox-v947-audit","v9.47 White-Box Audit & 8 Live Runtime Patches (2 CRITICAL)"],["opt-v951-batch-memory-recovery-ux","Multi-File Batch Queue, iPad OOM Governor & Crash Checkpoint Recovery UX"],["coord-v949-frontier-engines","Booklet Imposition, Leak-Trace Watermark, QR/RKF45, Black-Scholes & CIEDE2000 LUT"],["auto-v949-std-diagnostics-pdf-audit","Zero-PII Sanitized Diagnostics, PDF Preflight, True-Redaction & /JS Threat Scanner"],["auto-v949-eng-biz-reliability-risk","Weibull Reliability/MTBF, System RBD, VaR/CVaR, Portfolio Correlation & Stress Lab"]].forEach(function (r) {
+    MANIFEST[r[0]] = { src: './modules/' + (r[2] || r[0]) + '.js?v=' + VERSION, label: r[1], deps: r[3] || [] };
+  });
 
   const loaded = new Set();
   const inflight = new Map();
@@ -321,15 +309,33 @@
     if (target.id === 'sdsCheatSheetTopBtn') {
       const pop = document.getElementById('s2MoreMenuPopover');
       if (pop) pop.classList.add('hidden');
-      openCheatSheet();
+      openUniversalOrFallbackCheatSheet();
+      return;
+    }
+    if (target.id === 'powerStudioTopBtn') {
+      const psM = document.getElementById('powerStudioModal');
+      if (psM && psM.classList.contains('hidden')) {
+        if (typeof window.openPowerStudio === 'function') {
+          window.openPowerStudio('forms');
+        } else {
+          psM.classList.remove('hidden');
+        }
+      }
       return;
     }
     if (target.id === 'sdsRealDeviceSelfCheckBtn') {
+      e.preventDefault();
+      e.stopPropagation();
       const pop = document.getElementById('s2MoreMenuPopover');
       if (pop) pop.classList.add('hidden');
       SDSModules.ensure('pdf-pro-perf').then(() => {
-        if (window.SDSRealDeviceCheck) window.SDSRealDeviceCheck.open();
-      }).catch(() => {});
+        if (window.SDSRealDeviceCheck && typeof window.SDSRealDeviceCheck.open === 'function') {
+          window.SDSRealDeviceCheck.open();
+        }
+      }).catch((err) => {
+        if (typeof showModRetryBanner === 'function') showModRetryBanner('pdf-pro-perf', () => SDSModules.ensure('pdf-pro-perf'));
+        else console.error('Self-Check load failed:', err);
+      });
       return;
     }
     const modKey = target.getAttribute('data-sds-module') || TRIGGER_MAP[target.id];
@@ -765,7 +771,19 @@
       z4.appendChild(b);
     });
   }
-  window.SDSOpenCheatSheet = openCheatSheet;
+  function openUniversalOrFallbackCheatSheet() {
+    if (window.SDSUniversalCheatSheet && typeof window.SDSUniversalCheatSheet.open === 'function') {
+      return window.SDSUniversalCheatSheet.open();
+    }
+    SDSModules.ensure('pdf-pro-core').then(() => {
+      if (window.SDSUniversalCheatSheet && typeof window.SDSUniversalCheatSheet.open === 'function') {
+        window.SDSUniversalCheatSheet.open();
+      } else {
+        openUniversalOrFallbackCheatSheet();
+      }
+    }).catch(() => openCheatSheet());
+  }
+  window.SDSOpenCheatSheet = openUniversalOrFallbackCheatSheet;
 
   // Global ? / Shift+? listener with strict Input-Focus Shortcut Guard
   document.addEventListener('keydown', (e) => {
@@ -790,4 +808,33 @@
   });
 
   window.SDSModules = SDSModules;
+
+  // Unified End-of-Scrollbar Mode Switcher (0 KB cold-boot mode tax: lazy-loads sds-mode-host only on non-Standard mode)
+  (function initModeSwitcher() {
+    const sel = document.getElementById('sdsStudioModeSelect');
+    if (!sel) return;
+    const applyMode = (mode) => {
+      if (mode === 'Standard') {
+        try { localStorage.setItem('sds_studio_mode', 'Standard'); } catch (_) {}
+        if (window.SDSModeHost) window.SDSModeHost.setMode('Standard');
+        else {
+          const bar = document.getElementById('sdsModeTabBar');
+          if (bar) { bar.classList.add('hidden'); bar.textContent = ''; }
+        }
+        return;
+      }
+      SDSModules.ensure('sds-mode-host').then(() => {
+        if (window.SDSModeHost) window.SDSModeHost.setMode(mode);
+      }).catch(() => {});
+    };
+    sel.addEventListener('change', () => applyMode(sel.value));
+    try {
+      const saved = localStorage.getItem('sds_studio_mode');
+      if (saved && saved !== 'Standard' && ['Engineer', 'Business', 'Project'].includes(saved)) {
+        sel.value = saved;
+        applyMode(saved);
+      }
+    } catch (_) {}
+  })();
+
 })();
