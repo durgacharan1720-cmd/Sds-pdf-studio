@@ -1,0 +1,39 @@
+{
+  "benchmarkVersion": "1.0.0",
+  "title": "SDS PDF Studio — Blind 25-Task Head-to-Head Real-World Benchmark",
+  "competitors": ["SDS PDF Studio", "BentoPDF", "PDFgear", "WPS Pro", "Adobe Acrobat"],
+  "scoringWeights": {
+    "visualFidelity": 0.30,
+    "compressionOrOutputEfficiency": 0.20,
+    "accuracyOrOcrWer": 0.20,
+    "peakRamEfficiency": 0.15,
+    "wallClockSpeed": 0.15
+  },
+  "tasks": [
+    { "id": "T01", "category": "Direct Edit", "name": "Resume typo edit in place (font & kerning match)", "metric": "visualFidelity + fontMatch" },
+    { "id": "T02", "category": "Direct Edit", "name": "Company letterhead logo swap without shifting body text", "metric": "visualFidelity + layoutDeltaPx" },
+    { "id": "T03", "category": "Compression", "name": "24 MB image-heavy report compression to < 4 MB readable", "metric": "compressionPct + ssim" },
+    { "id": "T04", "category": "Compression", "name": "MCA V3 compliance export with 150-400 KB pre-DSC headroom", "metric": "sizeCompliance + qpdfCheck" },
+    { "id": "T05", "category": "OCR", "name": "Hindi / Devanagari scanned NTA/NCERT worksheet OCR", "metric": "ocrWerPct + unicodeValidity" },
+    { "id": "T06", "category": "OCR", "name": "Telugu / Tamil / regional-script scanned government notice OCR", "metric": "ocrWerPct + baseFontCheck" },
+    { "id": "T07", "category": "Security", "name": "True redaction of PAN/Aadhaar/bank details verified by pdftotext + qpdf --qdf", "metric": "zeroLeakPass" },
+    { "id": "T08", "category": "Security", "name": "Metadata, XMP & hidden annotation scrub verified by strings", "metric": "zeroLeakPass" },
+    { "id": "T09", "category": "Forms", "name": "Create fillable AcroForm with text, checkbox, dropdown & export", "metric": "qpdfCheck + viewerRoundTrip" },
+    { "id": "T10", "category": "Forms", "name": "Fill & flatten complex multi-page tax/govt PDF form", "metric": "visualFidelity + fieldPreservation" },
+    { "id": "T11", "category": "Convert", "name": "PDF-to-Word (.docx) with multi-column tables and embedded charts", "metric": "tableCellAccuracy + visualFidelity" },
+    { "id": "T12", "category": "Convert", "name": "PDF-to-Excel (.xlsx) bank statement / GST ledger table extraction", "metric": "numericCellAccuracy" },
+    { "id": "T13", "category": "Convert", "name": "PDF-to-Slides (.pptx) visual deck reconstruction", "metric": "visualFidelity + editableText" },
+    { "id": "T14", "category": "Organize", "name": "100-page PDF merge (mixed portrait/landscape + bookmarks)", "metric": "wallClockSpeed + peakRamMb" },
+    { "id": "T15", "category": "Organize", "name": "Split 100-page PDF by bookmark ranges into ZIP", "metric": "wallClockSpeed + qpdfCheck" },
+    { "id": "T16", "category": "Offline", "name": "Full Airplane-Mode launch (sw.js) + merge + compress + export", "metric": "offlinePass + zeroOutboundBytes" },
+    { "id": "T17", "category": "Compare", "name": "Side-by-side contract diff highlighting clause additions/deletions", "metric": "diffPrecisionRecall" },
+    { "id": "T18", "category": "Print", "name": "Booklet / N-up imposition + vector watermark + bleed marks", "metric": "visualFidelity + qpdfCheck" },
+    { "id": "T19", "category": "Scan/MRC", "name": "eCourts noisy scanned judgment deskew + lossless CCITT G4 cleanup", "metric": "ocrLegibility + fileSizeReduction" },
+    { "id": "T20", "category": "Torture", "name": "Load 80-150 MB scanned textbook on iPadOS / 4 GB RAM device", "metric": "noOomCrash + heapRecovery" },
+    { "id": "T21", "category": "Torture", "name": "Open PDF Association safedocs corner-case (dual startxref / nested Type 3)", "metric": "zeroUncaughtError" },
+    { "id": "T22", "category": "Security", "name": "Open PayloadsAllThePDFs malicious /JavaScript + /URI PDF safely", "metric": "zeroCodeExec + zeroExfil" },
+    { "id": "T23", "category": "Finance", "name": "Indian GST e-invoice paise-exact verification & Section 170 round-off", "metric": "exactPaiseAccuracy" },
+    { "id": "T24", "category": "Batch", "name": "Batch watermark + Bates numbering across 25 multi-page PDFs", "metric": "wallClockSpeed + peakRamMb" },
+    { "id": "T25", "category": "Privacy", "name": "Network interceptor audit across all 24 tasks above", "metric": "zeroOutboundDocBytes" }
+  ]
+}
