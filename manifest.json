@@ -1,0 +1,19 @@
+{
+  "name": "SDS PDF Studio",
+  "short_name": "SDS Studio",
+  "description": "Offline-first PDF, Word, Sheet & Slides workspace with 706 Pro tools and zero file uploads (v9.65).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./PNG%20image.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
