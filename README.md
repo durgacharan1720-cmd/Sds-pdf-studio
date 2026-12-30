@@ -1,13 +1,13 @@
-[![SDS PDF Studio v9.76.1 — Free Offline PDF Editor, Browser PDF Redaction, AcroForm Filler, iPad PDF PWA & Telugu Anu 7.0 Typing](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/icon-512.png)](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/)
+[![SDS PDF Studio v9.76.2 — Free Offline PDF Editor, Browser PDF Redaction, AcroForm Filler, iPad PDF PWA & Telugu Anu 7.0 Typing](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/icon-512.png)](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/)
 
-# SDS PDF Studio `v9.76.1`
+# SDS PDF Studio `v9.76.2`
 
 ### Document editing, without the upload.
 
 **701 offline tools across PDF, Word, Sheets & Slides in a ~276 KiB cold-boot PWA.**
 100% Free · Zero Sign-Up · Zero Watermarks · Zero Server Uploads
 
-[![Launch Live App](https://img.shields.io/badge/LAUNCH%20LIVE%20APP-No%20Login%20%E2%86%92-2563EB?style=for-the-badge&logo=googlechrome&logoColor=white)](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/) [![Star on GitHub](https://img.shields.io/badge/STAR%20ON%20GITHUB-v9.76.1-111827?style=for-the-badge&logo=github&logoColor=white)](https://github.com/durgacharan1720-cmd/Sds-pdf-studio)
+[![Launch Live App](https://img.shields.io/badge/LAUNCH%20LIVE%20APP-No%20Login%20%E2%86%92-2563EB?style=for-the-badge&logo=googlechrome&logoColor=white)](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/) [![Star on GitHub](https://img.shields.io/badge/STAR%20ON%20GITHUB-v9.76.2-111827?style=for-the-badge&logo=github&logoColor=white)](https://github.com/durgacharan1720-cmd/Sds-pdf-studio)
 
 ![100% Free](https://img.shields.io/badge/Price-100%25%20Free-16A34A?style=flat-square) ![~276 KiB Cold-Boot Gzip](https://img.shields.io/badge/Cold--Boot-~276%20KiB%20Gzip-0EA5E9?style=flat-square) ![701 Offline Tools](https://img.shields.io/badge/Offline%20Tools-701-7C3AED?style=flat-square) ![Zero Server Uploads](https://img.shields.io/badge/Server%20Uploads-Zero-DC2626?style=flat-square) ![iPadOS and Desktop PWA](https://img.shields.io/badge/Installable-iPadOS%20%26%20Desktop%20PWA-111827?style=flat-square)
 
@@ -33,9 +33,9 @@ No install. No login. No credit card. No upload spinner.
 
 ## 🛑 Stop Uploading Private PDFs to Random Servers
 
-Most "free" PDF websites force a bad trade: upload your bank statement, ID, or contract to a remote server, wait in a queue, then hit a paywall or watermark. **SDS PDF Studio `v9.76.1`** is a fast, **free offline PDF editor** and **Adobe Acrobat free alternative** built as a complete **4-studio offline Office OS** (**PDF + Word + Sheets + Slides**).
+Most "free" PDF websites force a bad trade: upload your bank statement, ID, or contract to a remote server, wait in a queue, then hit a paywall or watermark. **SDS PDF Studio `v9.76.2`** is a fast, **free offline PDF editor** and **Adobe Acrobat free alternative** built as a complete **4-studio offline Office OS** (**PDF + Word + Sheets + Slides**).
 
-| Capability | **SDS PDF Studio `v9.76.1`** | Adobe Acrobat Pro | Smallpdf / iLovePDF |
+| Capability | **SDS PDF Studio `v9.76.2`** | Adobe Acrobat Pro | Smallpdf / iLovePDF |
 | :--- | :---: | :---: | :---: |
 | **Price** | **100% Free** | Paid subscription | Freemium / daily limits |
 | **Sign-Up Required** | **Zero sign-up** | Account required | Account for full use |
@@ -124,7 +124,7 @@ Verified **`0px` horizontal overflow** across phone, tablet, and desktop viewpor
 ## ❓ Frequently Asked Questions
 
 **Is SDS PDF Studio really a free offline PDF editor with zero uploads?**
-Yes. `v9.76.1` is **100% free** with **zero sign-up**, **zero watermarks**, and **zero server uploads**. Core editing runs locally in your browser as an offline PWA (~276 KiB cold-boot gzip). Google Drive sync and Gemini AI Command Router are strictly opt-in.
+Yes. `v9.76.2` is **100% free** with **zero sign-up**, **zero watermarks**, and **zero server uploads**. Core editing runs locally in your browser as an offline PWA (~276 KiB cold-boot gzip). Google Drive sync and Gemini AI Command Router are strictly opt-in.
 
 **How is this browser PDF redaction different from drawing a black box?**
 Black boxes leave the underlying text selectable and copyable. SDS PDF Studio performs **True Redaction** via content-stream byte removal (**0 leaked chars**), paired with **Auto-Scan PII** and **Metadata & XMP Scrubbing**.
@@ -145,6 +145,6 @@ Portable session codes that let you freeze an in-progress editing session and re
 
 ### Open the file. Keep the control.
 
-[![Open SDS PDF Studio v9.76.1](https://img.shields.io/badge/OPEN%20SDS%20PDF%20STUDIO%20v9.76.1-%E2%86%92-2563EB?style=for-the-badge)](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/) [![Star Repository](https://img.shields.io/badge/STAR%20REPOSITORY-%E2%AD%90-111827?style=for-the-badge)](https://github.com/durgacharan1720-cmd/Sds-pdf-studio)
+[![Open SDS PDF Studio v9.76.2](https://img.shields.io/badge/OPEN%20SDS%20PDF%20STUDIO%20v9.76.2-%E2%86%92-2563EB?style=for-the-badge)](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/) [![Star Repository](https://img.shields.io/badge/STAR%20REPOSITORY-%E2%AD%90-111827?style=for-the-badge)](https://github.com/durgacharan1720-cmd/Sds-pdf-studio)
 
 *100% Free · Zero Sign-Up · Zero Watermarks · Zero Server Uploads · 701 Offline Tools · Offline PWA (~276 KiB Gzip)*
