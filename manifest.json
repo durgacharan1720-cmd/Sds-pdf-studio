@@ -1,17 +1,1 @@
-{
-  "name": "SDS PDF Studio",
-  "short_name": "SDS Studio",
-  "description": "Offline-first PDF, Word, Sheet & Slides Studio with Anu 7.0 & 12-Script Indic Typing",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0d9488",
-  "icons": [
-    {
-      "src": "./PNG%20image.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
-}
+{"name":"SDS PDF Studio","short_name":"SDS Studio","description":"Offline-first PDF, Word, Sheet & Slides Studio with Anu 7.0 & 12-Script Indic Typing","start_url":"./index.html","display":"standalone","background_color":"#0f172a","theme_color":"#0d9488","icons":[{"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
