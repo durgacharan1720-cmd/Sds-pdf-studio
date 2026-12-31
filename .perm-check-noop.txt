@@ -1,1 +1,0 @@
-Permission check marker on non-main branch (safe to delete).
