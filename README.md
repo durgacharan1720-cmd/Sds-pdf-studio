@@ -1,17 +1,17 @@
-[![SDS PDF Studio v9.76.2 — Free Offline PDF Editor, Browser PDF Redaction, AcroForm Filler, iPad PDF PWA & Telugu Anu 7.0 Typing](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/icon-512.png)](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/)
+[![SDS PDF Studio v9.76.24 — Free Offline PDF Editor, Browser PDF Redaction, AcroForm Filler, iPad PDF PWA & Telugu Anu 7.0 Typing](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/icon-512.png)](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/)
 
-# SDS PDF Studio `v9.76.2`
+# SDS PDF Studio `v9.76.24`
 
 ### Document editing, without the upload.
 
-**701 offline tools across PDF, Word, Sheets & Slides in a ~276 KiB cold-boot PWA.**
+**703 offline tools across PDF, Word, Sheets & Slides in a ~276 KiB cold-boot PWA.**
 100% Free · Zero Sign-Up · Zero Watermarks · Zero Server Uploads
 
-[![Launch Live App](https://img.shields.io/badge/LAUNCH%20LIVE%20APP-No%20Login%20%E2%86%92-2563EB?style=for-the-badge&logo=googlechrome&logoColor=white)](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/) [![Star on GitHub](https://img.shields.io/badge/STAR%20ON%20GITHUB-v9.76.2-111827?style=for-the-badge&logo=github&logoColor=white)](https://github.com/durgacharan1720-cmd/Sds-pdf-studio)
+[![Launch Live App](https://img.shields.io/badge/LAUNCH%20LIVE%20APP-No%20Login%20%E2%86%92-2563EB?style=for-the-badge&logo=googlechrome&logoColor=white)](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/) [![Star on GitHub](https://img.shields.io/badge/STAR%20ON%20GITHUB-v9.76.24-111827?style=for-the-badge&logo=github&logoColor=white)](https://github.com/durgacharan1720-cmd/Sds-pdf-studio)
 
-![100% Free](https://img.shields.io/badge/Price-100%25%20Free-16A34A?style=flat-square) ![~276 KiB Cold-Boot Gzip](https://img.shields.io/badge/Cold--Boot-~276%20KiB%20Gzip-0EA5E9?style=flat-square) ![701 Offline Tools](https://img.shields.io/badge/Offline%20Tools-701-7C3AED?style=flat-square) ![Zero Server Uploads](https://img.shields.io/badge/Server%20Uploads-Zero-DC2626?style=flat-square) ![iPadOS and Desktop PWA](https://img.shields.io/badge/Installable-iPadOS%20%26%20Desktop%20PWA-111827?style=flat-square)
+![100% Free](https://img.shields.io/badge/Price-100%25%20Free-16A34A?style=flat-square) ![~276 KiB Cold-Boot Gzip](https://img.shields.io/badge/Cold--Boot-~276%20KiB%20Gzip-0EA5E9?style=flat-square) ![703 Offline Tools](https://img.shields.io/badge/Offline%20Tools-703-7C3AED?style=flat-square) ![Zero Server Uploads](https://img.shields.io/badge/Server%20Uploads-Zero-DC2626?style=flat-square) ![iPadOS and Desktop PWA](https://img.shields.io/badge/Installable-iPadOS%20%26%20Desktop%20PWA-111827?style=flat-square)
 
-| **701** | **~276 KiB** | **0** | **100%** |
+| **703** | **~276 KiB** | **0** | **100%** |
 | :---: | :---: | :---: | :---: |
 | Offline Office Tools | Cold-Boot Gzip Shell | Server Uploads & Leaked Chars | Free · No Sign-Up · No Watermarks |
 
@@ -25,7 +25,7 @@ No install. No login. No credit card. No upload spinner.
 
 1. **Open** **[durgacharan1720-cmd.github.io/Sds-pdf-studio/](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/)** — cold-boots in **~276 KiB gzip**.
 2. **Drop** any PDF, Word, Sheet, or Slide file — everything processes locally inside your browser.
-3. **Press `Ctrl+K`** to open the Command Palette and jump straight to any of the **701 offline tools**.
+3. **Press `Ctrl+K`** to open the Command Palette and jump straight to any of the **703 offline tools**.
 
 > **The 3-Second Privacy Proof:** Load the app, **turn your Wi-Fi off**, and edit, redact, or compress a PDF. It keeps working at full speed because your file never leaves your device.
 
@@ -33,9 +33,9 @@ No install. No login. No credit card. No upload spinner.
 
 ## 🛑 Stop Uploading Private PDFs to Random Servers
 
-Most "free" PDF websites force a bad trade: upload your bank statement, ID, or contract to a remote server, wait in a queue, then hit a paywall or watermark. **SDS PDF Studio `v9.76.2`** is a fast, **free offline PDF editor** and **Adobe Acrobat free alternative** built as a complete **4-studio offline Office OS** (**PDF + Word + Sheets + Slides**).
+Most "free" PDF websites force a bad trade: upload your bank statement, ID, or contract to a remote server, wait in a queue, then hit a paywall or watermark. **SDS PDF Studio `v9.76.24`** is a fast, **free offline PDF editor** and **Adobe Acrobat free alternative** built as a complete **4-studio offline Office OS** (**PDF + Word + Sheets + Slides**).
 
-| Capability | **SDS PDF Studio `v9.76.2`** | Adobe Acrobat Pro | Smallpdf / iLovePDF |
+| Capability | **SDS PDF Studio `v9.76.24`** | Adobe Acrobat Pro | Smallpdf / iLovePDF |
 | :--- | :---: | :---: | :---: |
 | **Price** | **100% Free** | Paid subscription | Freemium / daily limits |
 | **Sign-Up Required** | **Zero sign-up** | Account required | Account for full use |
@@ -54,7 +54,7 @@ Most "free" PDF websites force a bad trade: upload your bank statement, ID, or c
 | :--- | :--- |
 | **📝 Precision PDF Editing & Forms** | **Direct In-Place PDF Text Edit** (`Ctrl+Z` undo) · **AcroForm Filler** (fill & persist text/checkboxes directly into saved PDFs) · **Target-Size Compression** (hit exact portal caps like **under 200 KB**) |
 | **🛡️ True Security & Session Control** | **True Browser PDF Redaction** (permanent content-stream byte removal, **0 leaked chars**) · **Auto-Scan PII** · **Metadata & XMP Scrubber** · **AES-256 Vault** · **`PDFEDIT1` Pause/Resume Codes** |
-| **🧭 4 Studios & 4 Workspace Modes** | **4 Studios:** PDF, Word, Sheets, Slides · **4 Modes:** Standard, Engineer, Business, Project · **`Ctrl+K` Command Palette** across all **701 offline tools** |
+| **🧭 4 Studios & 4 Workspace Modes** | **4 Studios:** PDF, Word, Sheets, Slides · **4 Modes:** Standard, Engineer, Business, Project · **`Ctrl+K` Command Palette** across all **703 offline tools** |
 | **💼 Career, Tax & Optional Cloud/AI** | **ATS Resume & GST Invoice Studio** · **Optional Google Drive Sync** (off by default) · **Optional Gemini AI Command Router** (bring-your-own-key) |
 
 ---
@@ -124,7 +124,7 @@ Verified **`0px` horizontal overflow** across phone, tablet, and desktop viewpor
 ## ❓ Frequently Asked Questions
 
 **Is SDS PDF Studio really a free offline PDF editor with zero uploads?**
-Yes. `v9.76.2` is **100% free** with **zero sign-up**, **zero watermarks**, and **zero server uploads**. Core editing runs locally in your browser as an offline PWA (~276 KiB cold-boot gzip). Google Drive sync and Gemini AI Command Router are strictly opt-in.
+Yes. `v9.76.24` is **100% free** with **zero sign-up**, **zero watermarks**, and **zero server uploads**. Core editing runs locally in your browser as an offline PWA (~276 KiB cold-boot gzip). Google Drive sync and Gemini AI Command Router are strictly opt-in.
 
 **How is this browser PDF redaction different from drawing a black box?**
 Black boxes leave the underlying text selectable and copyable. SDS PDF Studio performs **True Redaction** via content-stream byte removal (**0 leaked chars**), paired with **Auto-Scan PII** and **Metadata & XMP Scrubbing**.
@@ -145,6 +145,6 @@ Portable session codes that let you freeze an in-progress editing session and re
 
 ### Open the file. Keep the control.
 
-[![Open SDS PDF Studio v9.76.2](https://img.shields.io/badge/OPEN%20SDS%20PDF%20STUDIO%20v9.76.2-%E2%86%92-2563EB?style=for-the-badge)](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/) [![Star Repository](https://img.shields.io/badge/STAR%20REPOSITORY-%E2%AD%90-111827?style=for-the-badge)](https://github.com/durgacharan1720-cmd/Sds-pdf-studio)
+[![Open SDS PDF Studio v9.76.24](https://img.shields.io/badge/OPEN%20SDS%20PDF%20STUDIO%20v9.76.24-%E2%86%92-2563EB?style=for-the-badge)](https://durgacharan1720-cmd.github.io/Sds-pdf-studio/) [![Star Repository](https://img.shields.io/badge/STAR%20REPOSITORY-%E2%AD%90-111827?style=for-the-badge)](https://github.com/durgacharan1720-cmd/Sds-pdf-studio)
 
-*100% Free · Zero Sign-Up · Zero Watermarks · Zero Server Uploads · 701 Offline Tools · Offline PWA (~276 KiB Gzip)*
+*100% Free · Zero Sign-Up · Zero Watermarks · Zero Server Uploads · 703 Offline Tools · Offline PWA (~276 KiB Gzip)*
