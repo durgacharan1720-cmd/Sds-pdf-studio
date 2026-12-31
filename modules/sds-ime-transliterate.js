@@ -573,3 +573,148 @@ function Q(e,t,n){if(!e)return"";const a=t||K.lang||"te",o=n||K.mode||"phonetic1
     }).observe(document.documentElement, { childList: true, subtree: true });
   }
 })();
+
+
+
+;(function(){
+  if(typeof window==="undefined"||window.__sdsAnuAllFontsV982)return;
+  window.__sdsAnuAllFontsV982=true;
+  var GROUPS=[
+    {label:"Telugu & Anu (22)",fallback:"'Noto Sans Telugu',sans-serif",fonts:[
+      "Noto Sans Telugu","Noto Serif Telugu","Tiro Telugu","Anek Telugu","Mandali","Ramabhadra","Mallanna","NTR",
+      "Potti Sreeramulu","Tenali Ramakrishna","Timmana","Sree Krushnadevaraya","Suranna","Suravaram","Peddana",
+      "Dhurjati","Gidugu","Gurajada","Lakki Reddy","Chathura","Ramaraja","Akaya Telivigala"
+    ]},
+    {label:"Hindi / Devanagari / Sanskrit (14)",fallback:"'Noto Sans Devanagari',sans-serif",fonts:[
+      "Noto Sans Devanagari","Noto Serif Devanagari","Tiro Devanagari Hindi","Tiro Devanagari Marathi",
+      "Tiro Devanagari Sanskrit","Anek Devanagari","Hind","Poppins","Mukta","Teko","Rozha One","Kalam","Yatra One","Amita"
+    ]},
+    {label:"Tamil (9)",fallback:"'Noto Sans Tamil',sans-serif",fonts:[
+      "Noto Sans Tamil","Noto Serif Tamil","Tiro Tamil","Anek Tamil","Hind Madurai","Catamaran","Arima","Kavivanar","Meera Inimai"
+    ]},
+    {label:"Kannada (6)",fallback:"'Noto Sans Kannada',sans-serif",fonts:[
+      "Noto Sans Kannada","Noto Serif Kannada","Tiro Kannada","Anek Kannada","Baloo Tamma 2","Hubballi"
+    ]},
+    {label:"Malayalam (7)",fallback:"'Noto Sans Malayalam',sans-serif",fonts:[
+      "Noto Sans Malayalam","Noto Serif Malayalam","Tiro Malayalam","Anek Malayalam","Manjari","Gayathri","Chilanka"
+    ]},
+    {label:"Bengali / Assamese (7)",fallback:"'Noto Sans Bengali',sans-serif",fonts:[
+      "Noto Sans Bengali","Noto Serif Bengali","Tiro Bangla","Anek Bangla","Hind Siliguri","Baloo Da 2","Galada"
+    ]},
+    {label:"Gujarati (6)",fallback:"'Noto Sans Gujarati',sans-serif",fonts:[
+      "Noto Sans Gujarati","Noto Serif Gujarati","Anek Gujarati","Hind Vadodara","Baloo Bhai 2","Rasa"
+    ]},
+    {label:"Punjabi / Gurmukhi (6)",fallback:"'Noto Sans Gurmukhi',sans-serif",fonts:[
+      "Noto Sans Gurmukhi","Noto Serif Gurmukhi","Tiro Gurmukhi","Anek Gurmukhi","Mukta Mahee","Baloo Paaji 2"
+    ]},
+    {label:"Odia (4)",fallback:"'Noto Sans Oriya',sans-serif",fonts:[
+      "Noto Sans Oriya","Noto Serif Oriya","Anek Odia","Baloo Bhaina 2"
+    ]},
+    {label:"Urdu (3)",fallback:"'Noto Nastaliq Urdu',serif",fonts:[
+      "Noto Nastaliq Urdu","Noto Naskh Arabic","Gulzar"
+    ]}
+  ];
+  var LOCAL_ANU_ALIASES=[
+    "Anu 7.0","Anu Script","Nandi","Gowthami","Gautami","Vani","Eenadu","Priyadarshini","Priyaanka",
+    "Pothana2000","Vemana2000","Latha","Siri","Raga","Chaya","Jyothi","Kala","Saraswati","Teja","Uma",
+    "Varun","Deepika","Bhavana","Kavya","Madhuri","Nikhil","Padma","Rekha","Swapna","Triveni","Vidya"
+  ];
+  var ALL_WEB_FONTS=[];
+  GROUPS.forEach(function(g){g.fonts.forEach(function(f){ALL_WEB_FONTS.push(f);});});
+  var SEL_QUERY="#s3FontSelect,#s7FontSelect,#s7FontFamily,#s7FontFamilySelect,select[aria-label='Font Family'],select[title*='Font Family']";
+
+  function loadGoogleIndicFonts(){
+    GROUPS.forEach(function(g,idx){
+      var id="sdsAnuFontsCss_"+idx;
+      if(document.getElementById(id))return;
+      var fams=g.fonts.map(function(f){return "family="+encodeURIComponent(f).replace(/%20/g,"+");}).join("&");
+      var lk=document.createElement("link");
+      lk.id=id;lk.rel="stylesheet";
+      lk.href="https://fonts.googleapis.com/css2?"+fams+"&display=swap";
+      document.head.appendChild(lk);
+    });
+  }
+  function triggerLocalFontUpload(sel){
+    var inp=document.createElement("input");
+    inp.type="file";
+    inp.accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2";
+    inp.multiple=true;
+    inp.onchange=async function(){
+      var files=Array.from(inp.files||[]);
+      for(var i=0;i<files.length;i++){
+        var f=files[i];
+        try{
+          var fam=f.name.replace(/\.(ttf|otf|woff2?)$/i,"").trim()||("CustomAnuFont"+Date.now());
+          var buf=await f.arrayBuffer();
+          var ff=new FontFace(fam,buf);
+          await ff.load();
+          document.fonts.add(ff);
+          document.querySelectorAll(SEL_QUERY).forEach(function(s){
+            var grp=s.querySelector("optgroup[data-sds-custom-anu]");
+            if(!grp){grp=document.createElement("optgroup");grp.label="Loaded Local Fonts";grp.setAttribute("data-sds-custom-anu","1");s.appendChild(grp);}
+            var op=document.createElement("option");
+            op.value="'"+fam+"', 'Noto Sans Telugu', sans-serif";
+            op.textContent=fam+" (Local)";
+            grp.appendChild(op);
+          });
+          if(sel){sel.value="'"+fam+"', 'Noto Sans Telugu', sans-serif";sel.dispatchEvent(new Event("change",{bubbles:true}));}
+          if(window.__sdsDialog&&window.__sdsDialog.toast)window.__sdsDialog.toast("Loaded font: "+fam);
+        }catch(err){
+          if(window.__sdsDialog&&window.__sdsDialog.alert)window.__sdsDialog.alert("Could not load font "+f.name+": "+(err&&err.message?err.message:err));
+        }
+      }
+    };
+    inp.click();
+  }
+  function populateSelect(sel){
+    if(!sel||sel.dataset.sdsAnuAllPopulated)return;
+    sel.dataset.sdsAnuAllPopulated="1";
+    // Remove previous Telugu-only optgroups if present
+    sel.querySelectorAll("optgroup[data-sds-anu-grp]").forEach(function(g){g.remove();});
+    GROUPS.forEach(function(g){
+      var og=document.createElement("optgroup");
+      og.label=g.label;
+      og.setAttribute("data-sds-anu-grp","1");
+      g.fonts.forEach(function(f){
+        var op=document.createElement("option");
+        op.value="'"+f+"', "+g.fallback;
+        op.textContent=f;
+        op.style.fontFamily="'"+f+"', "+g.fallback;
+        og.appendChild(op);
+      });
+      sel.appendChild(og);
+    });
+    var gl=document.createElement("optgroup");
+    gl.label="Local Anu / System Fonts (31)";
+    gl.setAttribute("data-sds-anu-grp","1");
+    LOCAL_ANU_ALIASES.forEach(function(f){
+      var op=document.createElement("option");
+      op.value="'"+f+"', 'Noto Sans Telugu', sans-serif";
+      op.textContent=f+" (Local)";
+      gl.appendChild(op);
+    });
+    sel.appendChild(gl);
+    var gc=document.createElement("optgroup");
+    gc.label="Custom Font Files";
+    gc.setAttribute("data-sds-anu-grp","1");
+    var upl=document.createElement("option");
+    upl.value="__SDS_LOAD_LOCAL_FONT__";
+    upl.textContent="+ Load Local Anu Font (.ttf/.otf/.woff2)...";
+    gc.appendChild(upl);
+    sel.appendChild(gc);
+    sel.addEventListener("change",function(){
+      if(sel.value==="__SDS_LOAD_LOCAL_FONT__"){sel.selectedIndex=0;triggerLocalFontUpload(sel);}
+    },true);
+  }
+  function init(){
+    loadGoogleIndicFonts();
+    document.querySelectorAll(SEL_QUERY).forEach(populateSelect);
+  }
+  window.__sdsAnuFonts={groups:GROUPS,webFonts:ALL_WEB_FONTS,localAliases:LOCAL_ANU_ALIASES,loadLocalFont:triggerLocalFontUpload,refresh:init};
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
+  else init();
+  setTimeout(init,400);
+  if(typeof MutationObserver!=="undefined"){
+    new MutationObserver(function(){document.querySelectorAll(SEL_QUERY).forEach(populateSelect);}).observe(document.documentElement,{childList:true,subtree:true});
+  }
+})();

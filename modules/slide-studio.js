@@ -42,3 +42,147 @@
 ;(function(){try{if(!document.getElementById("s12SlidesStyle")){var _s=document.createElement("style");_s.id="s12SlidesStyle";_s.textContent=".s12-is-locked.is-selected{outline:2px dashed #f59e0b !important;}@keyframes s12FadeIn{from{opacity:0;}to{opacity:1;}}@keyframes s12PushLeft{from{transform:translateX(60px);opacity:0.4;}to{transform:translateX(0);opacity:1;}}@keyframes s12PushRight{from{transform:translateX(-60px);opacity:0.4;}to{transform:translateX(0);opacity:1;}}@keyframes s12PushUp{from{transform:translateY(50px);opacity:0.4;}to{transform:translateY(0);opacity:1;}}@keyframes s12PushDown{from{transform:translateY(-50px);opacity:0.4;}to{transform:translateY(0);opacity:1;}}@keyframes s12WipeLeft{from{clip-path:inset(0 0 0 100%);}to{clip-path:inset(0 0 0 0);}}@keyframes s12WipeRight{from{clip-path:inset(0 100% 0 0);}to{clip-path:inset(0 0 0 0);}}.s12-tr-fade{animation-name:s12FadeIn;animation-timing-function:ease-out;}.s12-tr-push-left{animation-name:s12PushLeft;animation-timing-function:cubic-bezier(0.22,1,0.36,1);}.s12-tr-push-right{animation-name:s12PushRight;animation-timing-function:cubic-bezier(0.22,1,0.36,1);}.s12-tr-push-up{animation-name:s12PushUp;animation-timing-function:cubic-bezier(0.22,1,0.36,1);}.s12-tr-push-down{animation-name:s12PushDown;animation-timing-function:cubic-bezier(0.22,1,0.36,1);}.s12-tr-wipe-left{animation-name:s12WipeLeft;animation-timing-function:ease-out;}.s12-tr-wipe-right{animation-name:s12WipeRight;animation-timing-function:ease-out;}@media (prefers-reduced-motion:reduce){.s12-tr-fade,.s12-tr-push-left,.s12-tr-push-right,.s12-tr-push-up,.s12-tr-push-down,.s12-tr-wipe-left,.s12-tr-wipe-right{animation:none !important;}}";document.head.appendChild(_s);}if(!document.getElementById("s17SlidesPwaStyle")){var _s=document.createElement("style");_s.id="s17SlidesPwaStyle";_s.textContent="body.s17-zen-mode header,body.s17-zen-mode .top-bar{display:none !important;}.s17-slash,.s17-ai{font-size:11px;}";document.head.appendChild(_s);}}catch(_){}})();
 ;(function(){try{if(!document.getElementById("s7SlidesCoreCss")){var s=document.createElement("style");s.id="s7SlidesCoreCss";s.textContent="body.s7-slides-mode #uploadPdfBtn,body.s7-slides-mode #uploadPhotosTopBtn,body.s7-slides-mode #pasteFilesTopBtn,body.s7-slides-mode #s2NewPdfTopBtn,body.s7-slides-mode #downloadPdfTopBtn,body.s7-slides-mode #pdfToolsTopBtn,body.s7-slides-mode #compressPdfTopBtn,body.s7-slides-mode #manageFilesTopBtn,body.s7-slides-mode #thumbGridTopBtn,body.s7-slides-mode #splitCompareTopBtn,body.s7-slides-mode #powerStudioTopBtn,body.s7-slides-mode #s2SynergyTopBtn,body.s7-slides-mode #toggleSidebarBtn,body.s7-slides-mode #s1QuickActionPill,body.s7-slides-mode #exitEditModePill{display:none !important}#s7SlidesWorkspace{position:fixed;inset:48px 0 0 0;z-index:35;display:flex;flex-direction:column;background:#f1f5f9;color:#0f172a;font-family:Inter,system-ui,-apple-system,sans-serif}#s7SlidesWorkspace.hidden{display:none !important}.s7-ribbon{display:flex;align-items:center;gap:4px;padding:5px 10px;background:#ffffff;border-bottom:1px solid #e2e8f0;overflow-x:auto;flex-shrink:0;white-space:nowrap}.s7-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:6px;border:1px solid #e2e8f0;background:#ffffff;color:#1e293b;font-size:11px;font-weight:600;cursor:pointer;transition:background 0.12s,border-color 0.12s}.s7-btn:hover{background:#f8fafc;border-color:#cbd5e1}.s7-btn.is-active{background:#eef2ff;border-color:#6366f1;color:#4338ca}.s7-btn-primary{background:#4f46e5;border-color:#4f46e5;color:#ffffff}.s7-btn-primary:hover{background:#4338ca;border-color:#4338ca}.s7-sep{width:1px;height:20px;background:#e2e8f0;margin:0 3px;flex-shrink:0}.s7-select{height:26px;padding:0 6px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:11px;font-weight:600}.s7-body{flex:1;min-height:0;display:flex;overflow:hidden;position:relative}.s7-rail{width:192px;background:#ffffff;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}.s7-rail-hdr{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-bottom:1px solid #e2e8f0;font-size:11px;font-weight:700;color:#475569}.s7-rail-list{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:8px}.s7-thumb-card{border:2px solid #e2e8f0;border-radius:8px;padding:4px;background:#f8fafc;cursor:pointer;position:relative;transition:border-color 0.12s,box-shadow 0.12s}.s7-thumb-card.is-active{border-color:#4f46e5;box-shadow:0 0 0 2px rgba(79,70,229,0.18)}.s7-thumb-stage{width:100%;aspect-ratio:16 / 9;border-radius:4px;overflow:hidden;position:relative;background:#ffffff;border:1px solid #e2e8f0;pointer-events:none}.s7-thumb-meta{display:flex;align-items:center;justify-content:space-between;margin-top:3px;font-size:10px;font-weight:700;color:#64748b}.s7-center{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}.s7-stage-wrap{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;background:#e2e8f0}.s7-stage-scaler{position:relative;box-shadow:0 14px 36px rgba(15,23,42,0.18);border-radius:4px;overflow:visible;flex-shrink:0}.s7-stage{width:1280px;height:720px;position:relative;transform-origin:top left;overflow:hidden;background:#ffffff;user-select:none}.s7-el{position:absolute;box-sizing:border-box;cursor:move;border:1px solid transparent}.s7-el.is-selected{border:1.5px dashed #4f46e5}.s7-el-text{width:100%;height:100%;outline:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;padding:6px 8px;background:transparent;border:none}.s7-el.is-editing{cursor:text;user-select:text}.s7-handle{position:absolute;width:10px;height:10px;background:#ffffff;border:2px solid #4f46e5;border-radius:2px;z-index:20}.s7-handle[data-h=\"nw\"]{top:-6px;left:-6px;cursor:nwse-resize}.s7-handle[data-h=\"n\"]{top:-6px;left:calc(50% - 5px);cursor:ns-resize}.s7-handle[data-h=\"ne\"]{top:-6px;right:-6px;cursor:nesw-resize}.s7-handle[data-h=\"e\"]{top:calc(50% - 5px);right:-6px;cursor:ew-resize}.s7-handle[data-h=\"se\"]{bottom:-6px;right:-6px;cursor:nwse-resize}.s7-handle[data-h=\"s\"]{bottom:-6px;left:calc(50% - 5px);cursor:ns-resize}.s7-handle[data-h=\"sw\"]{bottom:-6px;left:-6px;cursor:nesw-resize}.s7-handle[data-h=\"w\"]{top:calc(50% - 5px);left:-6px;cursor:ew-resize}.s7-rot-handle{position:absolute;top:-26px;left:calc(50% - 7px);width:14px;height:14px;border-radius:999px;background:#4f46e5;border:2px solid #ffffff;cursor:grab;z-index:22;box-shadow:0 1px 4px rgba(0,0,0,0.25);touch-action:none}.s7-guide-v{position:absolute;top:0;bottom:0;width:1.5px;background:#ec4899;pointer-events:none;z-index:50}.s7-guide-h{position:absolute;left:0;right:0;height:1.5px;background:#ec4899;pointer-events:none;z-index:50}.s7-notes-drawer{background:#ffffff;border-top:1px solid #e2e8f0;padding:6px 12px;display:flex;flex-direction:column;gap:4px;flex-shrink:0}.s7-notes-drawer.is-collapsed textarea{display:none}.s7-notes-drawer textarea{width:100%;height:64px;resize:vertical;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font-size:12px;outline:none}.s7-sorter-grid{flex:1;overflow-y:auto;padding:18px;background:#e2e8f0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;align-content:start}.s7-sorter-grid.hidden{display:none !important}.s7-table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed;font-size:16px}.s7-table td,.s7-table th{border:1px solid #94a3b8;padding:6px 8px;vertical-align:middle;overflow:hidden;word-break:break-word}.s7-table th{background:#e2e8f0;font-weight:700}.s7-present-hud{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(15,23,42,0.82);color:#f8fafc;font-size:12px;font-weight:600;z-index:10002;backdrop-filter:none}.s7-present-notes{position:fixed;bottom:calc(64px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);max-width:680px;width:calc(100vw - 32px);max-height:140px;overflow-y:auto;padding:10px 14px;border-radius:10px;background:rgba(15,23,42,0.92);color:#e2e8f0;font-size:13px;border:1px solid rgba(148,163,184,0.3);z-index:10002}.s7-modal-backdrop{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,0.48);display:flex;align-items:center;justify-content:center;padding:16px}.s7-modal-backdrop.hidden{display:none !important}.s7-modal-card{background:#ffffff;color:#0f172a;border-radius:12px;width:100%;max-width:480px;box-shadow:0 20px 50px rgba(15,23,42,0.28);overflow:hidden}.s7-modal-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:14px}.s7-modal-body{padding:14px 16px;font-size:13px;max-height:70vh;overflow-y:auto}.s7-modal-ftr{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid #e2e8f0;background:#f8fafc}";document.head.appendChild(s);}}catch(_){}})();
 ;(function(){if(typeof document==="undefined"||document.getElementById("sdsV977SlideCss"))return;var s=document.createElement("style");s.id="sdsV977SlideCss";s.textContent="#slidesStudioContainer .s7-toolbar,#slidesStudioContainer [class*=toolbar],#slidesStudioContainer [class*=ribbon]{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none!important;max-width:100vw!important}#slidesStudioContainer button{flex-shrink:0!important}#slidesStudioContainer select{height:28px!important;font-size:12px!important;padding:0 22px 0 8px!important}#slidesStudioContainer input[type=text]{min-width:128px!important}#s7NotesInput,.s7-notes{padding-bottom:28px!important}";document.head.appendChild(s);})();
+
+
+;(function(){
+  if(typeof window==="undefined"||window.__sdsAnuAllFontsV982)return;
+  window.__sdsAnuAllFontsV982=true;
+  var GROUPS=[
+    {label:"Telugu & Anu (22)",fallback:"'Noto Sans Telugu',sans-serif",fonts:[
+      "Noto Sans Telugu","Noto Serif Telugu","Tiro Telugu","Anek Telugu","Mandali","Ramabhadra","Mallanna","NTR",
+      "Potti Sreeramulu","Tenali Ramakrishna","Timmana","Sree Krushnadevaraya","Suranna","Suravaram","Peddana",
+      "Dhurjati","Gidugu","Gurajada","Lakki Reddy","Chathura","Ramaraja","Akaya Telivigala"
+    ]},
+    {label:"Hindi / Devanagari / Sanskrit (14)",fallback:"'Noto Sans Devanagari',sans-serif",fonts:[
+      "Noto Sans Devanagari","Noto Serif Devanagari","Tiro Devanagari Hindi","Tiro Devanagari Marathi",
+      "Tiro Devanagari Sanskrit","Anek Devanagari","Hind","Poppins","Mukta","Teko","Rozha One","Kalam","Yatra One","Amita"
+    ]},
+    {label:"Tamil (9)",fallback:"'Noto Sans Tamil',sans-serif",fonts:[
+      "Noto Sans Tamil","Noto Serif Tamil","Tiro Tamil","Anek Tamil","Hind Madurai","Catamaran","Arima","Kavivanar","Meera Inimai"
+    ]},
+    {label:"Kannada (6)",fallback:"'Noto Sans Kannada',sans-serif",fonts:[
+      "Noto Sans Kannada","Noto Serif Kannada","Tiro Kannada","Anek Kannada","Baloo Tamma 2","Hubballi"
+    ]},
+    {label:"Malayalam (7)",fallback:"'Noto Sans Malayalam',sans-serif",fonts:[
+      "Noto Sans Malayalam","Noto Serif Malayalam","Tiro Malayalam","Anek Malayalam","Manjari","Gayathri","Chilanka"
+    ]},
+    {label:"Bengali / Assamese (7)",fallback:"'Noto Sans Bengali',sans-serif",fonts:[
+      "Noto Sans Bengali","Noto Serif Bengali","Tiro Bangla","Anek Bangla","Hind Siliguri","Baloo Da 2","Galada"
+    ]},
+    {label:"Gujarati (6)",fallback:"'Noto Sans Gujarati',sans-serif",fonts:[
+      "Noto Sans Gujarati","Noto Serif Gujarati","Anek Gujarati","Hind Vadodara","Baloo Bhai 2","Rasa"
+    ]},
+    {label:"Punjabi / Gurmukhi (6)",fallback:"'Noto Sans Gurmukhi',sans-serif",fonts:[
+      "Noto Sans Gurmukhi","Noto Serif Gurmukhi","Tiro Gurmukhi","Anek Gurmukhi","Mukta Mahee","Baloo Paaji 2"
+    ]},
+    {label:"Odia (4)",fallback:"'Noto Sans Oriya',sans-serif",fonts:[
+      "Noto Sans Oriya","Noto Serif Oriya","Anek Odia","Baloo Bhaina 2"
+    ]},
+    {label:"Urdu (3)",fallback:"'Noto Nastaliq Urdu',serif",fonts:[
+      "Noto Nastaliq Urdu","Noto Naskh Arabic","Gulzar"
+    ]}
+  ];
+  var LOCAL_ANU_ALIASES=[
+    "Anu 7.0","Anu Script","Nandi","Gowthami","Gautami","Vani","Eenadu","Priyadarshini","Priyaanka",
+    "Pothana2000","Vemana2000","Latha","Siri","Raga","Chaya","Jyothi","Kala","Saraswati","Teja","Uma",
+    "Varun","Deepika","Bhavana","Kavya","Madhuri","Nikhil","Padma","Rekha","Swapna","Triveni","Vidya"
+  ];
+  var ALL_WEB_FONTS=[];
+  GROUPS.forEach(function(g){g.fonts.forEach(function(f){ALL_WEB_FONTS.push(f);});});
+  var SEL_QUERY="#s3FontSelect,#s7FontSelect,#s7FontFamily,#s7FontFamilySelect,select[aria-label='Font Family'],select[title*='Font Family']";
+
+  function loadGoogleIndicFonts(){
+    GROUPS.forEach(function(g,idx){
+      var id="sdsAnuFontsCss_"+idx;
+      if(document.getElementById(id))return;
+      var fams=g.fonts.map(function(f){return "family="+encodeURIComponent(f).replace(/%20/g,"+");}).join("&");
+      var lk=document.createElement("link");
+      lk.id=id;lk.rel="stylesheet";
+      lk.href="https://fonts.googleapis.com/css2?"+fams+"&display=swap";
+      document.head.appendChild(lk);
+    });
+  }
+  function triggerLocalFontUpload(sel){
+    var inp=document.createElement("input");
+    inp.type="file";
+    inp.accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2";
+    inp.multiple=true;
+    inp.onchange=async function(){
+      var files=Array.from(inp.files||[]);
+      for(var i=0;i<files.length;i++){
+        var f=files[i];
+        try{
+          var fam=f.name.replace(/\.(ttf|otf|woff2?)$/i,"").trim()||("CustomAnuFont"+Date.now());
+          var buf=await f.arrayBuffer();
+          var ff=new FontFace(fam,buf);
+          await ff.load();
+          document.fonts.add(ff);
+          document.querySelectorAll(SEL_QUERY).forEach(function(s){
+            var grp=s.querySelector("optgroup[data-sds-custom-anu]");
+            if(!grp){grp=document.createElement("optgroup");grp.label="Loaded Local Fonts";grp.setAttribute("data-sds-custom-anu","1");s.appendChild(grp);}
+            var op=document.createElement("option");
+            op.value="'"+fam+"', 'Noto Sans Telugu', sans-serif";
+            op.textContent=fam+" (Local)";
+            grp.appendChild(op);
+          });
+          if(sel){sel.value="'"+fam+"', 'Noto Sans Telugu', sans-serif";sel.dispatchEvent(new Event("change",{bubbles:true}));}
+          if(window.__sdsDialog&&window.__sdsDialog.toast)window.__sdsDialog.toast("Loaded font: "+fam);
+        }catch(err){
+          if(window.__sdsDialog&&window.__sdsDialog.alert)window.__sdsDialog.alert("Could not load font "+f.name+": "+(err&&err.message?err.message:err));
+        }
+      }
+    };
+    inp.click();
+  }
+  function populateSelect(sel){
+    if(!sel||sel.dataset.sdsAnuAllPopulated)return;
+    sel.dataset.sdsAnuAllPopulated="1";
+    // Remove previous Telugu-only optgroups if present
+    sel.querySelectorAll("optgroup[data-sds-anu-grp]").forEach(function(g){g.remove();});
+    GROUPS.forEach(function(g){
+      var og=document.createElement("optgroup");
+      og.label=g.label;
+      og.setAttribute("data-sds-anu-grp","1");
+      g.fonts.forEach(function(f){
+        var op=document.createElement("option");
+        op.value="'"+f+"', "+g.fallback;
+        op.textContent=f;
+        op.style.fontFamily="'"+f+"', "+g.fallback;
+        og.appendChild(op);
+      });
+      sel.appendChild(og);
+    });
+    var gl=document.createElement("optgroup");
+    gl.label="Local Anu / System Fonts (31)";
+    gl.setAttribute("data-sds-anu-grp","1");
+    LOCAL_ANU_ALIASES.forEach(function(f){
+      var op=document.createElement("option");
+      op.value="'"+f+"', 'Noto Sans Telugu', sans-serif";
+      op.textContent=f+" (Local)";
+      gl.appendChild(op);
+    });
+    sel.appendChild(gl);
+    var gc=document.createElement("optgroup");
+    gc.label="Custom Font Files";
+    gc.setAttribute("data-sds-anu-grp","1");
+    var upl=document.createElement("option");
+    upl.value="__SDS_LOAD_LOCAL_FONT__";
+    upl.textContent="+ Load Local Anu Font (.ttf/.otf/.woff2)...";
+    gc.appendChild(upl);
+    sel.appendChild(gc);
+    sel.addEventListener("change",function(){
+      if(sel.value==="__SDS_LOAD_LOCAL_FONT__"){sel.selectedIndex=0;triggerLocalFontUpload(sel);}
+    },true);
+  }
+  function init(){
+    loadGoogleIndicFonts();
+    document.querySelectorAll(SEL_QUERY).forEach(populateSelect);
+  }
+  window.__sdsAnuFonts={groups:GROUPS,webFonts:ALL_WEB_FONTS,localAliases:LOCAL_ANU_ALIASES,loadLocalFont:triggerLocalFontUpload,refresh:init};
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
+  else init();
+  setTimeout(init,400);
+  if(typeof MutationObserver!=="undefined"){
+    new MutationObserver(function(){document.querySelectorAll(SEL_QUERY).forEach(populateSelect);}).observe(document.documentElement,{childList:true,subtree:true});
+  }
+})();
