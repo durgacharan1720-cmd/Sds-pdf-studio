@@ -549,7 +549,7 @@ function Q(e,t,n){if(!e)return"";const a=t||K.lang||"te",o=n||K.mode||"phonetic1
     sec.querySelectorAll("[data-tile-insert]").forEach(btn => {
       btn.onclick = () => {
         const sb = document.getElementById("sdsImeGuideSandbox") || document.activeElement;
-        if(sb && "value" in sb){ sb.value += btn.getAttribute("data-tile-insert"); sb.focus(); }
+        if(sb && "value" in sb){ sb.value += btn.getAttribute("data-tile-insert"); sb.focus({preventScroll:!0}); }
       };
     });
   };

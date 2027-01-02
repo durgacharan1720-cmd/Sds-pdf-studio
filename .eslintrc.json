@@ -1,0 +1,30 @@
+{
+  "env": {
+    "browser": true,
+    "es2022": true,
+    "worker": true
+  },
+  "parserOptions": {
+    "ecmaVersion": 2022,
+    "sourceType": "script"
+  },
+  "rules": {
+    "no-eval": "error",
+    "no-implied-eval": "error",
+    "no-new-func": "error",
+    "no-script-url": "error",
+    "no-restricted-properties": [
+      "error",
+      {
+        "object": "document",
+        "property": "write",
+        "message": "Use Blob URL or DOM APIs instead of document.write"
+      },
+      {
+        "object": "document",
+        "property": "writeln",
+        "message": "Use Blob URL or DOM APIs instead of document.writeln"
+      }
+    ]
+  }
+}

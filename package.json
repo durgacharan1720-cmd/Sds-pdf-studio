@@ -1,0 +1,13 @@
+{
+  "name": "sds-pdf-studio",
+  "version": "9.83.0",
+  "private": true,
+  "description": "SDS PDF Studio client-side PWA",
+  "scripts": {
+    "audit:security": "node scripts/preflight-audit.js .",
+    "test:sw": "node scripts/test-sw-atomic.js"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0"
+  }
+}

@@ -75,6 +75,7 @@ const jsFiles = [
 const FORBIDDEN_CODE = [
   ['eval()', /(?<![.\w$])eval\s*\(/],
   ['new Function()', /\bnew\s+Function\s*\(/],
+  ['document.write()', /\bdocument\.write\w*\s*\(/],
   ['native alert()', /(?<![.\w$])(?:window\.)?alert\s*\((?![^)]*\)\s*\{)/],
   ['native confirm()', /(?<![.\w$])(?:window\.)?confirm\s*\((?![^)]*\)\s*\{)/],
   ['native prompt()', /(?<![.\w$])(?:window\.)?prompt\s*\((?![^)]*\)\s*\{)/]
@@ -105,6 +106,9 @@ if (indexHtml.includes('eTPKmxMDSKdKFUwURxrHQUWpzEYJCXRbL3G7IqaqmRw')) pass('GSC
 else fail('GSC meta missing');
 if (indexHtml.includes('icon-512.png')) pass('OG/Twitter image icon-512.png preserved');
 else fail('OG/Twitter image missing');
+if (indexHtml.includes('Content-Security-Policy')) pass('CSP meta tag present'); else fail('CSP meta tag missing');
+const sriCount = (indexHtml.match(/integrity="sha384-[^"]+"/g) || []).length;
+if (sriCount >= 5) pass('Verified SRI hashes on ' + sriCount + ' CORS CDN scripts'); else fail('Expected >=5 SRI hashes, got ' + sriCount);
 
 const idRx = /\bid\s*=\s*"([^"]+)"/g;
 const idCounts = Object.create(null);
@@ -113,6 +117,8 @@ while ((m = idRx.exec(indexHtml)) !== null) idCounts[m[1]] = (idCounts[m[1]] || 
 const dupIds = Object.keys(idCounts).filter((k) => idCounts[k] > 1);
 if (dupIds.length === 0) pass('0 duplicate HTML IDs in index.html');
 else fail('Duplicate HTML IDs: ' + dupIds.join(', '));
+const mangledCss = indexHtml.match(/env\(\s*safe\s+-\s+area|var\(\s+-\s+-/g) || [];
+if (mangledCss.length) fail('Mangled CSS in index.html: ' + mangledCss.length); else pass('0 mangled CSS tokens in index.html');
 
 // 3. Cold-boot gzip budget <= 281.0 KB
 const coldFiles = ['index.html', 'core/sds-core.js', 'core/module-loader.js', 'core/cdn-loader.js', 'commands.json', 'sw.js', 'core/cmd-bus.js', 'core/export-pipe.js', 'core/ipad-pwa.js', 'core/store.js'];

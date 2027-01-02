@@ -11,7 +11,7 @@ var activeThreats=Array.isArray(e.activeThreats)?e.activeThreats:[];
 var hasActive=Boolean(e.hasActiveScript||activeThreats.length>0);
 if(isFlat){
 if(hasActive){l=!0;var tl=activeThreats.length?activeThreats.join(", "):"/JavaScript /OpenAction";s.push({area:"Active Scripts",level:"RED",label:"Threat: "+tl});i.push({priority:0,category:"security",summary:"Strip active script/action threats ("+tl+") via 1-Click Deep Sanitize before sharing.",autoFixable:!0})}
-else s.push({area:"Active Scripts",level:"GREEN",label:"0 active script threats"});
+else if(e.scanIncomplete){l=!0;s.push({area:"Active Scripts",level:"RED",label:"Unverified (BigPDF Stream — middle not inspected)"});}else s.push({area:"Active Scripts",level:"GREEN",label:"0 active script threats"});
 if(e.hasRedactionLeaks){l=!0;s.push({area:"Redaction",level:"RED",label:"Surviving text leak(s) found"});i.push({priority:1,category:"redaction",summary:"Remove surviving sensitive text via True Redact.",autoFixable:!0})}
 else s.push({area:"Redaction",level:"GREEN",label:"0 text leaks"});
 if(e.hasInvalidSignature){l=!0;s.push({area:"Signature",level:"RED",label:"Invalid / tampered signature"});i.push({priority:1,category:"signature",summary:"Digital signature is invalid or incomplete; re-sign cleanly.",autoFixable:!1})}
@@ -20,7 +20,7 @@ if(e.hasUnscrubbedMetadata){d=!0;s.push({area:"Metadata",level:"AMBER",label:"Au
 else s.push({area:"Metadata",level:"GREEN",label:"Metadata clean"});
 if(e.hasEditableAcroForm){d=!0;s.push({area:"Forms",level:"AMBER",label:"Editable AcroForm fields"});i.push({priority:2,category:"forms",summary:"Flatten editable form fields before external sharing.",autoFixable:!0})}
 }else{
-if(hasActive){l=!0;var tl2=activeThreats.length?activeThreats.join(", "):"/JavaScript /OpenAction";s.push({area:"Active Scripts",level:"RED",label:"Threat: "+tl2});i.push({priority:0,category:"security",summary:"Strip active script/action threats ("+tl2+") via Deep Sanitize.",autoFixable:!0})}
+if(hasActive){l=!0;var tl2=activeThreats.length?activeThreats.join(", "):"/JavaScript /OpenAction";s.push({area:"Active Scripts",level:"RED",label:"Threat: "+tl2});i.push({priority:0,category:"security",summary:"Strip active script/action threats ("+tl2+") via Deep Sanitize.",autoFixable:!0})}else if(e.scanIncomplete){l=!0;s.push({area:"Active Scripts",level:"RED",label:"Unverified (BigPDF Stream — middle not inspected)"});}
 if(r&&"object"==typeof r&&r.ok){var f=u(r.leakCount)?r.leakCount:r.clean?0:1;!r.clean||f>0?(l=!0,s.push({area:"Redaction",level:"RED",label:f+" text leak(s) found"}),i.push({priority:1,category:"redaction",summary:"Remove "+f+" surviving sensitive text leak(s) via True Redact (rasterize + scrub streams).",autoFixable:!0})):s.push({area:"Redaction",level:"GREEN",label:"0 text leaks"})}else d=!0,s.push({area:"Redaction",level:"AMBER",label:"Not scanned"}),i.push({priority:2,category:"redaction",summary:"Run a Redaction Leak Scan if this PDF contains sensitive names, IDs, or financials.",autoFixable:!0});
 if(t&&"object"==typeof t&&t.ok){var p=u(t.riskScore)?t.riskScore:0,g=u(t.findingCount)?t.findingCount:Array.isArray(t.findings)?t.findings.length:0;"HIGH"===t.riskTier||p>=60?(l=!0,s.push({area:"Metadata",level:"RED",label:g+" high-risk leak(s)"}),i.push({priority:1,category:"metadata",summary:"Strip "+g+" high-risk hidden metadata/XMP/GPS field(s) before sharing.",autoFixable:!0})):p>0||g>0?(d=!0,s.push({area:"Metadata",level:"AMBER",label:g+" metadata field(s)"}),i.push({priority:2,category:"metadata",summary:"Optional: strip "+g+" author/software metadata field(s) for cleaner privacy.",autoFixable:!0})):s.push({area:"Metadata",level:"GREEN",label:"Metadata clean"})}else d=!0,s.push({area:"Metadata",level:"AMBER",label:"Not scanned"}),i.push({priority:3,category:"metadata",summary:"Run Metadata Privacy Scrub check to verify no hidden Author/GPS tags remain.",autoFixable:!0});
 if(a&&"object"==typeof a&&a.ok){var h=u(a.signatureCount)?a.signatureCount:0;h>0?Boolean(a.hasUnsignedTrailingBytes)||!a.allFullCoverage?(l=!0,s.push({area:"Signature",level:"RED",label:"Tamper / shadow-byte warning"}),i.push({priority:1,category:"signature",summary:"Digital signature does not cover full file or has unsigned trailing bytes; re-sign cleanly before sending.",autoFixable:!1})):s.push({area:"Signature",level:"GREEN",label:h+" valid full-file sig(s)"}):o?(d=!0,s.push({area:"Signature",level:"AMBER",label:"Unsigned (required)"}),i.push({priority:2,category:"signature",summary:"Document is unsigned; apply a digital signature before external delivery.",autoFixable:!1})):s.push({area:"Signature",level:"GREEN",label:"Unsigned (OK)"})}else d=!0,s.push({area:"Signature",level:"AMBER",label:"Not checked"});
@@ -30,11 +30,12 @@ var m=l?"RED":d?"AMBER":"GREEN",k="GREEN"===m?"Safe to share — 0 active threat
 return{ok:!0,status:m,light:m,rating:m,safeToShare:"GREEN"===m,headline:k,verdict:k,summary:k,activeThreats:activeThreats,actionCount:i.length,pills:s,actions:i,svg:y}}
 async function deepSanitizePdfBytes(bytes){
 if(!bytes||!bytes.length)return{ok:!1,error:"No active PDF bytes to sanitize"};
+if(bytes.byteLength>268435456)return{ok:!1,code:"FILE_TOO_LARGE",error:"PDF exceeds 256 MB in-RAM sanitizer limit."};
 var PL=typeof window!=="undefined"&&window.PDFLib;
 if(!PL||!PL.PDFDocument)return{ok:!1,error:"PDFLib not loaded"};
 var doc=await PL.PDFDocument.load(bytes,{ignoreEncryption:!0,updateMetadata:!1});
 var PDFName=PL.PDFName,PDFDict=PL.PDFDict,stripped=0;
-var badKeys=["OpenAction","AA","JavaScript","JS","Launch","Metadata","SubmitForm","ImportData","RichMedia","RichMediaExecute","GoToR","XFA","URI"];
+var badKeys=["OpenAction","AA","JavaScript","JS","Launch","Metadata","SubmitForm","ImportData","RichMedia","RichMediaExecute","GoToR","XFA","URI","OCProperties","StructTreeRoot","Outlines","PieceInfo","MarkInfo","Threads","NeedsRendering","CustomNote","Popup","Subj","RC"];try{var _af=doc.catalog&&doc.catalog.lookup(PDFName.of("AcroForm"),PDFDict);if(_af){_af.delete(PDFName.of("XFA"));_af.delete(PDFName.of("NeedsRendering"));var _flds=_af.lookup(PDFName.of("Fields"));if(_flds&&typeof _flds.size==="function"){for(var _fi=0;_fi<_flds.size();_fi++){var _fd=doc.context.lookup(_flds.get(_fi));if(_fd instanceof PDFDict){["V","DV","AS","AP"].forEach(function(k){if(_fd.has(PDFName.of(k))){_fd.delete(PDFName.of(k));stripped++;}});}}}}}catch(_){}
 function isHostileAction(dict){
 if(!dict||typeof dict.get!=="function")return false;
 var sVal=dict.get(PDFName.of("S"));
@@ -123,7 +124,54 @@ var kn=PDFName.of(k);if(infoDict.has(kn)){infoDict.delete(kn);stripped++}
 }
 }
 }catch(_){}
-var out=await doc.save({useObjectStreams:!1,updateFieldAppearances:!1});
+try{
+  var _scrubField=function(fd,d){
+    if(!fd||d>12||!(fd instanceof PDFDict))return;
+    var kids=doc.context.lookup(fd.get(PDFName.of("Kids")));
+    if(kids&&typeof kids.size==="function"){for(var i=0;i<kids.size();i++)_scrubField(doc.context.lookup(kids.get(i)),d+1);}
+    ["V","DV","AS","AP","T","TU","TM","AA","A","Contents","Popup","Subj","RC","CustomNote","P","Parent","Kids","FS"].forEach(function(k){
+      var kn=PDFName.of(k);if(fd.has(kn)){fd.delete(kn);stripped++;}
+    });
+  };
+  var _pages=doc.getPages();
+  for(var pi=0;pi<_pages.length;pi++){
+    var _pn=_pages[pi].node;
+    var _an=doc.context.lookup(_pn.get(PDFName.of("Annots")));
+    if(_an&&typeof _an.size==="function"){
+      for(var ai=_an.size()-1;ai>=0;ai--){
+        var _ao=doc.context.lookup(_an.get(ai));
+        if(_ao instanceof PDFDict){
+          var _st=String(_ao.get(PDFName.of("Subtype"))||"");
+          if(_st==="/Text"||_st==="/Popup"||_st==="/FileAttachment"){if(typeof _an.remove==="function")_an.remove(ai);stripped++;continue;}
+          _scrubField(_ao,0);
+        }
+      }
+      if(_an.size()===0)_pn.delete(PDFName.of("Annots"));
+    }
+  }
+  ["AcroForm","Names","Outlines","StructTreeRoot","OCProperties","MarkInfo","AF","PageLabels","ViewerPreferences","Dests","Perms","Metadata","PieceInfo","OpenAction","AA","JavaScript"].forEach(function(ck){try{doc.catalog.delete(PDFName.of(ck));}catch(_){}});
+  for(var pi2=0;pi2<_pages.length;pi2++){
+    var pn2=_pages[pi2].node;
+    ["StructParents","Tabs","B","AF","Metadata","PieceInfo","AA","Thumb","OC"].forEach(function(pk){try{pn2.delete(PDFName.of(pk));}catch(_){}});
+    try{var res2=doc.context.lookup(pn2.get(PDFName.of("Resources")));if(res2&&typeof res2.delete==="function"){res2.delete(PDFName.of("Properties"));}}catch(_){}
+  }
+  if(doc.context.trailerInfo&&doc.context.trailerInfo.Info){
+    try{doc.context.delete(doc.context.trailerInfo.Info);}catch(_){}
+    delete doc.context.trailerInfo.Info;
+  }
+}catch(_){}
+var cleanDoc=await PL.PDFDocument.create();
+var copiedPages=await cleanDoc.copyPages(doc,doc.getPageIndices());
+for(var ci=0;ci<copiedPages.length;ci++)cleanDoc.addPage(copiedPages[ci]);
+["AcroForm","Names","Outlines","StructTreeRoot","OCProperties","MarkInfo","AF","PageLabels","ViewerPreferences","Dests","Perms","Metadata","PieceInfo","OpenAction","AA","JavaScript"].forEach(function(ck){try{cleanDoc.catalog.delete(PDFName.of(ck));}catch(_){}});
+try{
+  cleanDoc.setTitle("");cleanDoc.setAuthor("");cleanDoc.setSubject("");cleanDoc.setKeywords([]);cleanDoc.setCreator("");cleanDoc.setProducer("");
+  if(cleanDoc.context.trailerInfo&&cleanDoc.context.trailerInfo.Info){
+    try{cleanDoc.context.delete(cleanDoc.context.trailerInfo.Info);}catch(_){}
+    delete cleanDoc.context.trailerInfo.Info;
+  }
+}catch(_){}
+var out=await cleanDoc.save({useObjectStreams:!1,updateFieldAppearances:!1});
 return{ok:!0,bytes:out,strippedCount:stripped}}
 function _decodePdfNameHex(str){
 return String(str||"").replace(/\/([A-Za-z0-9_#-]{2,64})/g,function(m,nm){
@@ -154,19 +202,26 @@ if(/\/(?:Author|Creator|Producer)\s*\((?!\s*\)|pdf-lib\b)[^)]+\)/i.test(dec)||/<
 }
 async function _scanObjStmInBytes(u8,thSet,flags){
 try{
-var lat=new TextDecoder("latin1").decode(u8);
-var re=/\/ObjStm\b[\s\S]{0,400}?stream\r?\n/g,m;
-var lim=0;
+var td=new TextDecoder("latin1"),CHK=4194304,OVL=512,lim=0,off=0;
+while(off<u8.length&&lim<64){
+var end=Math.min(u8.length,off+CHK),lat=td.decode(u8.subarray(off,end));
+var re=/\/ObjStm\b[\s\S]{0,600}?stream\r?\n/g,m;
 while((m=re.exec(lat))!==null&&lim<64){
 lim++;
-var st=m.index+m[0].length,en=lat.indexOf("endstream",st);
-if(en<=st)continue;
+var st=off+m.index+m[0].length,enRel=lat.indexOf("endstream",m.index+m[0].length),en=enRel>0?off+enRel:-1;
+if(en<=st){var tail=td.decode(u8.subarray(st,Math.min(u8.length,st+2097152))),ti=tail.indexOf("endstream");if(ti>0)en=st+ti;}
+if(en<=st){if(flags)flags.objStmError=!0;continue;}
 while(en>st&&(u8[en-1]===10||u8[en-1]===13))en--;
 var slice=u8.subarray(st,en);
+if(slice.length>33554432){if(flags)flags.incomplete=!0;continue;}
 var inf=await _inflateRawBytes(slice);
-if(inf&&inf.length)_scanDecodedTextThreats(new TextDecoder("latin1").decode(inf),thSet,flags);
+if(inf&&inf.length){var _infTxt=td.decode(inf.length>33554432?inf.subarray(0,33554432):inf);_scanDecodedTextThreats(_infTxt,thSet,flags);var _extM=m[0].match(/\/Extends\s+(\d+)\s+\d+\s+R/);if(_extM&&flags)flags.hasObjStmExtends=!0;}
 else if(flags)flags.objStmError=!0;
 }
+if(end>=u8.length)break;
+off=end-OVL;
+}
+if(lim>=64&&flags)flags.incomplete=!0;
 }catch(_){if(flags)flags.objStmError=!0;}
 }
 async function renderSafeToShareModal(bodyEl,studioState,bannerMsg){
@@ -194,8 +249,8 @@ if(o.length>2097152){
 var _rawTail=new TextDecoder("latin1").decode(o.subarray(Math.max(0,o.length-1048576)));
 _scanDecodedTextThreats(_rawTail, _thSet, i);
 }
-await _scanObjStmInBytes(o.length<=4194304?o:o.subarray(0,Math.min(o.length,524288)),_thSet,i);
-if(o.length>4194304)await _scanObjStmInBytes(o.subarray(Math.max(0,o.length-524288)),_thSet,i);
+await _scanObjStmInBytes(o.length<=16777216?o:o.subarray(0,Math.min(o.length,2097152)),_thSet,i);
+if(o.length>16777216)await _scanObjStmInBytes(o.subarray(Math.max(0,o.length-2097152)),_thSet,i);
 if(o&&o.length&&!_bigPartial&&typeof window!=="undefined"&&window.PDFLib&&window.PDFLib.PDFDocument){
 try{
 var _pd=await window.PDFLib.PDFDocument.load(o,{ignoreEncryption:!0,updateMetadata:!1});
@@ -240,16 +295,16 @@ try{var _bjs=await window.__sdsBigPdfDoc.getJavaScript();if(_bjs&&_bjs.length)_t
 }
 }
 if(_thSet.size){i.hasActiveScript=!0;i.activeThreats=Array.from(_thSet);}
-var u=i.hasActiveScript||i.hasRedactionLeaks||i.hasInvalidSignature?"RED":(_scanIncomplete||i.hasAuthor||i.hasAcro||i.hasSig?"AMBER":"GREEN");
+var u=i.hasActiveScript||i.hasRedactionLeaks||i.hasInvalidSignature||_scanIncomplete||i.objStmError?"RED":(i.hasAuthor||i.hasAcro||i.hasSig?"AMBER":"GREEN");
 var bg=u==="RED"?"bg-rose-50 border-rose-300 text-rose-900":u==="AMBER"?"bg-amber-50 border-amber-300 text-amber-900":"bg-emerald-50 border-emerald-300 text-emerald-900";
 var ico=u==="RED"?"🔴 RED":u==="AMBER"?"🟡 AMBER":"🟢 GREEN";
-var sum=u==="RED"?"Do not share — active script/action threat, leak, or signature issue found.":(_scanIncomplete?_incompleteReason:(u==="AMBER"?"Review metadata, form fields, or signatures before sharing.":"Safe to share — 0 active threats, 0 text leaks, and clean metadata."));
+var sum=(_scanIncomplete&&!i.hasActiveScript&&!i.hasRedactionLeaks&&!i.hasInvalidSignature)?_incompleteReason:(u==="RED"?"Do not share — active script/action threat, leak, or signature issue found.":(u==="AMBER"?"Review metadata, form fields, or signatures before sharing.":"Safe to share — 0 active threats, 0 text leaks, and clean metadata."));
 var thList=(i.activeThreats&&i.activeThreats.length)?i.activeThreats.join(", "):"None";
 var html='<div class="space-y-2.5 text-xs">';
 if(bannerMsg)html+='<div class="p-2 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 font-semibold">'+c(bannerMsg)+'</div>';
 html+='<div class="p-3 rounded-xl border '+bg+'"><div class="font-extrabold text-sm">'+ico+'</div><div class="mt-0.5">'+c(sum)+'</div></div>';
 html+='<div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white">';
-html+='<div class="px-3 py-2 flex justify-between gap-2"><span class="text-slate-600">Active Scripts (/JS /OpenAction /AA /Launch /URI /XFA)</span><span class="font-bold '+(i.hasActiveScript?'text-rose-700':'text-emerald-700')+'">'+(i.hasActiveScript?'THREAT: '+c(thList):'Clean')+'</span></div>';
+html+='<div class="px-3 py-2 flex justify-between gap-2"><span class="text-slate-600">Active Scripts (/JS /OpenAction /AA /Launch /URI /XFA)</span><span class="font-bold '+(i.hasActiveScript?'text-rose-700':(_scanIncomplete?'text-amber-700':'text-emerald-700'))+'">'+(i.hasActiveScript?'THREAT: '+c(thList):(_scanIncomplete?'Unverified (BigPDF Stream)':'Clean'))+'</span></div>';
 html+='<div class="px-3 py-2 flex justify-between gap-2"><span class="text-slate-600">Metadata (/Author /Creator)</span><span class="font-semibold">'+(i.hasAuthor?'Present — consider scrubbing':'Clean')+'</span></div>';
 html+='<div class="px-3 py-2 flex justify-between gap-2"><span class="text-slate-600">Fillable Form (/AcroForm)</span><span class="font-semibold">'+(i.hasAcro?'Editable fields present':'None')+'</span></div>';
 html+='<div class="px-3 py-2 flex justify-between gap-2"><span class="text-slate-600">Digital Signature (/Sig)</span><span class="font-semibold">'+(i.hasSig?'Signature detected':'None')+'</span></div>';
@@ -274,9 +329,15 @@ return;
 }
 sbtn.disabled=!0;sbtn.textContent="Sanitizing…";
 try{
-var res=await deepSanitizePdfBytes(st.pdfBytes);
+var _liveSt=(typeof window!=="undefined"&&window.__studioState)||st;
+var _srcBytes=(_liveSt&&_liveSt.pdfBytes&&_liveSt.pdfBytes.length)?_liveSt.pdfBytes:st.pdfBytes;
+if(_liveSt&&Array.isArray(_liveSt.uploadedFiles)&&_liveSt.activeFileId){
+  var _af=_liveSt.uploadedFiles.find(function(x){return x&&x.id===_liveSt.activeFileId});
+  if(_af&&_af.bytes&&_af.bytes.length&&(!_srcBytes||(_af.redactionEpoch&&_af.redactionEpoch>=(_liveSt.redactionEpoch||0)))){_srcBytes=_af.bytes;}
+}
+var res=await deepSanitizePdfBytes(_srcBytes);
 if(!res.ok)throw new Error(res.error||"Sanitize failed");
-st.pdfBytes=res.bytes;
+st.pdfBytes=res.bytes;if(typeof window!=="undefined"&&window.__studioState)window.__studioState.pdfBytes=res.bytes;
 if(Array.isArray(st.uploadedFiles)&&st.activeFileId){
 for(var fi=0;fi<st.uploadedFiles.length;fi++){if(st.uploadedFiles[fi]&&st.uploadedFiles[fi].id===st.activeFileId){st.uploadedFiles[fi].bytes=res.bytes;st.uploadedFiles[fi].size=res.bytes.length;break}}
 }
@@ -398,69 +459,52 @@ return Object.freeze({moduleId:e,version:r,round:25,license:"MIT",normalizeCheck
         incompleteReason = String(err && err.message || err || "ObjStm/PDF parse error");
       }
     }
+    if (base.baselineObjStm) { base.objStmError = false; delete base.baselineObjStm; }
+    const _dec983 = new TextDecoder("latin1");
+    const _lat983 = _dec983.decode(u8.subarray(0, Math.min(u8.length, 16777216)));
+    if (_lat983.includes("/ObjStm")) {
+      const _re = /\/ObjStm\b[\s\S]{0,500}?stream\r?\n/g;
+      let _m, _anyErr = typeof DecompressionStream !== "function";
+      while (!_anyErr && (_m = _re.exec(_lat983)) !== null) {
+        const st = _m.index + _m[0].length, en = _lat983.indexOf("endstream", st);
+        if (en <= st) { _anyErr = true; continue; }
+        let e = en; while (e > st && (u8[e-1] === 10 || u8[e-1] === 13)) e--;
+        const slice = u8.subarray(st, e);
+        let inf = null;
+        for (const mode of ["deflate", "deflate-raw"]) {
+          try {
+            const ds = new DecompressionStream(mode), w = ds.writable.getWriter();
+            w.closed.catch(function(){});
+            const wp = w.write(slice).catch(function(){}), cp = w.close().catch(function(){});
+            const ab = await new Response(ds.readable).arrayBuffer().catch(function(){ return null; });
+            await Promise.allSettled([wp, cp, w.closed]);
+            inf = ab && ab.byteLength ? new Uint8Array(ab) : null;
+            if (inf && inf.length) break;
+          } catch (_) { inf = null; }
+        }
+        if (!inf || !inf.length) { _anyErr = true; }
+        else {
+          const txt = _dec983.decode(inf).replace(/#([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+          for (const [rx, tag] of [[/\/OpenAction\b/,"/OpenAction"],[/\/JavaScript\b/,"/JavaScript"],[/\/JS\b/,"/JS"],[/\/Launch\b/,"/Launch"],[/\/AA\b/,"/AA"],[/\/SubmitForm\b/,"/SubmitForm"],[/\/ImportData\b/,"/ImportData"],[/\/GoToR\b/,"/GoToR"],[/\/RichMedia\b/,"/RichMedia"],[/\/XFA\b/,"/XFA"]]) {
+            if (rx.test(txt)) thSet.add(tag);
+          }
+        }
+      }
+      if (_anyErr) { base.objStmError = true; incomplete = true; if (!incompleteReason) incompleteReason = "Corrupt or undecodable /ObjStm stream"; }
+    }
+    if (base.hasAuthor && !/\/(?:Author|Creator|Producer)\s*\((?!\s*\)|pdf-lib\b)[^)]+\)/i.test(_lat983) && !/<dc:creator>\s*[^<\s]/i.test(_lat983)) {
+      base.hasAuthor = false;
+    }
     const threats = Array.from(thSet);
     base.threats = threats;
     base.activeThreats = threats;
     base.hasActiveScript = threats.length > 0;
     base.incomplete = incomplete;
     base.incompleteReason = incompleteReason;
-    base.risk = threats.length > 0 ? "red" : (incomplete || base.hasEnc || base.hasAcro || base.hasAuthor || base.hasEmbeddedFiles ? "amber" : "green");
+    base.risk = (threats.length > 0 || base.objStmError || incomplete) ? "red" : (base.hasEnc || base.hasAcro || base.hasSig || base.hasAuthor || base.hasEmbeddedFiles ? "amber" : "green");
     return base;
   };
+  window.__sdsFastScanPdfV978 = true;
 })();
 
-;(function(){
-  if(window.__sdsFastScanPdfV978) return;
-  window.__sdsFastScanPdfV978 = true;
-  const prevScan = window.__sdsFastScanPdf;
-  window.__sdsFastScanPdf = async function(inputBytes){
-    const u8 = (inputBytes && inputBytes.length) ? inputBytes : ((window.__studioState && window.__studioState.pdfBytes) || new Uint8Array(0));
-    const base = typeof prevScan === "function" ? await prevScan(u8) : { risk: "green", threats: [], hasActiveScript: false, activeThreats: [], hasAuthor: false, hasAcro: false, hasSig: false, hasEmbeddedFiles: false };
-    if(!u8 || !u8.length) return base;
-    const dec = new TextDecoder("latin1");
-    const lat = dec.decode(u8.subarray(0, Math.min(u8.length, 16777216)));
-    // Ignore default pdf-lib /Producer & /Creator when checking hasAuthor
-    if(base.hasAuthor && !/\/(?:Author|Creator|Producer)\s*\((?!\s*\)|pdf-lib\b)[^)]+\)/i.test(lat) && !/<dc:creator>\s*[^<\s]/i.test(lat)){
-      base.hasAuthor = false;
-      if(!base.threats.length && !base.hasAcro && !base.hasSig && !base.hasEncrypt) base.risk = "green";
-    }
-    if(lat.includes("/ObjStm")){
-      const re = /\/ObjStm\b[\s\S]{0,500}?stream\r?\n/g;
-      let m, anyErr = false;
-      while((m = re.exec(lat)) !== null){
-        const st = m.index + m[0].length, en = lat.indexOf("endstream", st);
-        if(en <= st){ anyErr = true; continue; }
-        let e = en; while(e > st && (u8[e-1] === 10 || u8[e-1] === 13)) e--;
-        const slice = u8.subarray(st, e);
-        let inf = null;
-        if(typeof DecompressionStream === "function"){
-          for(const mode of ["deflate", "deflate-raw"]){
-            try{
-              const ds = new DecompressionStream(mode), w = ds.writable.getWriter();
-              w.closed.catch(function(){});
-              const wp = w.write(slice).catch(function(){}), cp = w.close().catch(function(){});
-              const ab = await new Response(ds.readable).arrayBuffer().catch(function(){return null;});
-              await Promise.allSettled([wp, cp, w.closed]);
-              inf = ab && ab.byteLength ? new Uint8Array(ab) : null;
-              if(inf && inf.length) break;
-            }catch(_){ inf = null; }
-          }
-        }
-        if(!inf || !inf.length){
-          anyErr = true;
-        } else {
-          const txt = dec.decode(inf).replace(/#([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
-          for(const [rx, tag] of [[/\/OpenAction\b/,"/OpenAction"],[/\/JavaScript\b/,"/JavaScript"],[/\/JS\b/,"/JS"],[/\/Launch\b/,"/Launch"],[/\/AA\b/,"/AA"],[/\/SubmitForm\b/,"/SubmitForm"],[/\/ImportData\b/,"/ImportData"],[/\/GoToR\b/,"/GoToR"],[/\/RichMedia\b/,"/RichMedia"],[/\/XFA\b/,"/XFA"]]){
-            if(rx.test(txt) && !base.threats.includes(tag)){ base.threats.push(tag); base.activeThreats = base.threats; base.hasActiveScript = true; base.risk = "red"; }
-          }
-        }
-      }
-      if(anyErr){
-        base.objStmError = true;
-        base.incomplete = true;
-        if(base.risk === "green") base.risk = "amber";
-      }
-    }
-    return base;
-  };
-})();
+;(function(){window.__sdsOpenSafeToShare=async function(){let e=document.getElementById("sdsSafeToShareModal");e||(e=document.createElement("div"),e.id="sdsSafeToShareModal",e.className="fixed inset-0 bg-slate-900/50 z-[99995] flex items-center justify-center p-4",e.innerHTML='<div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden"><div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50"><h3 class="text-sm font-bold text-slate-900">Is My PDF Safe to Share?</h3><button type="button" id="sdsSafeCloseBtn" class="px-2 py-0.5 rounded hover:bg-slate-200 text-slate-600 font-bold text-base">&times;</button></div><div id="sdsSafeBody" class="p-4 space-y-3 text-xs text-slate-700">Analyzing active PDF…</div></div>',document.body.appendChild(e),e.querySelector("#sdsSafeCloseBtn").onclick=()=>e.classList.add("hidden"),e.addEventListener("click",(t=>{t.target===e&&e.classList.add("hidden")})));e.classList.remove("hidden");const t=e.querySelector("#sdsSafeBody");try{if(!(window.SDSOptV964PdfFormRedactPauseHardening||window.__SDS_MODE_CHUNKS&&window.__SDS_MODE_CHUNKS["opt-v964-pdf-form-redact-pause-hardening"])){const n="modules/opt-v964-pdf-form-redact-pause-hardening.js";await new Promise(((e,t)=>{if(document.querySelector('script[data-sds-lazy="'+n+'"]'))return e();const a=document.createElement("script");a.src=n,a.async=!0,a.setAttribute("data-sds-lazy",n),a.onload=()=>e(),a.onerror=()=>t(new Error("Offline: "+n)),document.head.appendChild(a)}))}const m=window.SDSOptV964PdfFormRedactPauseHardening||window.__SDS_MODE_CHUNKS&&window.__SDS_MODE_CHUNKS["opt-v964-pdf-form-redact-pause-hardening"];return m&&"function"==typeof m.renderSafeToShareModal?await m.renderSafeToShareModal(t,window.__studioState||{}):{ok:!1,error:"Scanner unavailable"}}catch(e){t.textContent=String(e&&e.message||e);return{ok:!1,error:String(e)}}},window.__sdsStartQuickSignDrop=function(){const e=document.getElementById("pdfToolsModal");e&&e.classList.add("hidden"),window.__sdsQuickSignArmed=!0;const t=document.getElementById("pagesStack")||document.getElementById("canvasStage");let n=document.getElementById("sdsQuickSignDragChip");n||(n=document.createElement("div"),n.id="sdsQuickSignDragChip",n.setAttribute("draggable","true"),n.textContent="Drag & Drop Signature / Image onto PDF Page",n.style.cssText="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99990;background:#4f46e5;color:#fff;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:700;cursor:grab;box-shadow:0 8px 24px rgba(0,0,0,0.28);",n.addEventListener("dragstart",(e=>{e.dataTransfer&&(e.dataTransfer.setData("text/plain","sds-quick-sign"),e.dataTransfer.effectAllowed="copy")})),document.body.appendChild(n)),n.classList.remove("hidden"),t&&!t.__sdsDropWired&&(t.__sdsDropWired=!0,t.addEventListener("dragover",(e=>{window.__sdsQuickSignArmed&&(e.preventDefault(),e.dataTransfer&&(e.dataTransfer.dropEffect="copy"))})),t.addEventListener("drop",(e=>{if(!window.__sdsQuickSignArmed)return;e.preventDefault();const a=t.getBoundingClientRect(),o=Math.max(0,Math.min(95,Math.round((e.clientX-a.left)/Math.max(1,a.width)*100))),i=Math.max(0,Math.min(95,Math.round((e.clientY-a.top)/Math.max(1,a.height)*100))),s=document.getElementById("tkMediaX"),r=document.getElementById("tkMediaY");s&&(s.value=String(o)),r&&(r.value=String(i)),window.__sdsQueuedSignPlacements=window.__sdsQueuedSignPlacements||[],window.__sdsQueuedSignPlacements.push({xPct:o,yPct:i,ts:Date.now()});let d=document.getElementById("sdsQuickSignMarker");d||(d=document.createElement("div"),d.id="sdsQuickSignMarker",d.style.cssText="position:absolute;z-index:45;padding:4px 8px;border-radius:6px;background:rgba(79,70,229,0.92);color:#fff;font-size:11px;font-weight:700;pointer-events:none;",t.style.position=t.style.position||"relative",t.appendChild(d)),d.style.left=o+"%",d.style.top=i+"%",d.textContent="Signature Placed ("+o+"%, "+i+"%)",window.__sdsQuickSignArmed=!1,n&&n.classList.add("hidden")})));const a=document.getElementById("toast");a&&(a.textContent="Click or drag anywhere on Page 1 to place your signature/image",a.classList.remove("hidden"));const o=document.getElementById("pagesStack")||document.body,i=e=>{if(!window.__sdsQuickSignArmed)return;const t=e.target&&e.target.closest?e.target.closest("[data-page]"):null,n=t||document.getElementById("pagesStack");if(!n)return;const s=n.getBoundingClientRect(),r=Math.max(0,Math.min(90,Math.round((e.clientX-s.left)/Math.max(1,s.width)*100))),d=Math.max(0,Math.min(90,Math.round((e.clientY-s.top)/Math.max(1,s.height)*100))),l=t&&Number(t.getAttribute("data-page"))||1,c=document.getElementById("tkMediaPage"),p=document.getElementById("tkMediaX"),u=document.getElementById("tkMediaY");c&&(c.value=String(l)),p&&(p.value=String(r)),u&&(u.value=String(d)),window.__sdsQuickSignArmed=!1,o.removeEventListener("pointerup",i,!0),a&&(a.textContent="Placed on Page "+l+" ("+r+"%, "+d+"%) — ready to apply!",a.classList.remove("hidden"),setTimeout((()=>a.classList.add("hidden")),3200)),window.__sdsShowUndoSnackbar?.("Signature placed at "+r+"%, "+d+"%")};o.addEventListener("pointerup",i,!0)};})();
